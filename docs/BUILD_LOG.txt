@@ -4,12 +4,12 @@ Lazarus / lazbuild: 4.8
 FPC: 3.2.2
 
 === 1. Clean Build: KJVTruth.lpi (lazbuild -B) ===
-Hint: (lazbuild) Primary config path: "C:\Users\User\AppData\Local\lazarus"
+Hint: (lazbuild) Primary config path: "<lazarus-config>"
 Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
 Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
 Hint: (lazarus) Project needs building: Compile was incomplete for Project
-Info: (lazarus) Execute Title="Compile Project, Target: C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.exe"
-Info: (lazarus) Working Directory="C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\"
+Info: (lazarus) Execute Title="Compile Project, Target: <repo>\KJVTruth.exe"
+Info: (lazarus) Working Directory="<repo>\"
 Info: (lazarus) Executable="C:\lazarus\fpc\3.2.2\bin\i386-win32\fpc.exe"
 Info: (lazarus) Param[0]="-MObjFPC"
 Info: (lazarus) Param[1]="-Scghi"
@@ -19,9 +19,9 @@ Info: (lazarus) Param[4]="-gl"
 Info: (lazarus) Param[5]="-WG"
 Info: (lazarus) Param[6]="-l"
 Info: (lazarus) Param[7]="-vewnhibq"
-Info: (lazarus) Param[8]="-FiC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\lib\i386-win32"
-Info: (lazarus) Param[9]="-FuC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\"
-Info: (lazarus) Param[10]="-FuC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\src"
+Info: (lazarus) Param[8]="-Fi<repo>\lib\i386-win32"
+Info: (lazarus) Param[9]="-Fu<repo>\"
+Info: (lazarus) Param[10]="-Fu<repo>\src"
 Info: (lazarus) Param[11]="-FuC:\lazarus\components\synedit\units\i386-win32\win32"
 Info: (lazarus) Param[12]="-FuC:\lazarus\components\lazcontrols\lib\i386-win32\win32"
 Info: (lazarus) Param[13]="-FuC:\lazarus\lcl\units\i386-win32\win32"
@@ -30,9 +30,9 @@ Info: (lazarus) Param[15]="-FuC:\lazarus\components\lazedit\lib\i386-win32"
 Info: (lazarus) Param[16]="-FuC:\lazarus\components\freetype\lib\i386-win32"
 Info: (lazarus) Param[17]="-FuC:\lazarus\components\lazutils\lib\i386-win32"
 Info: (lazarus) Param[18]="-FuC:\lazarus\packager\units\i386-win32"
-Info: (lazarus) Param[19]="-FUC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\lib\i386-win32\"
-Info: (lazarus) Param[20]="-FEC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\"
-Info: (lazarus) Param[21]="-oC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.exe"
+Info: (lazarus) Param[19]="-FU<repo>\lib\i386-win32\"
+Info: (lazarus) Param[20]="-FE<repo>\"
+Info: (lazarus) Param[21]="-o<repo>\KJVTruth.exe"
 Info: (lazarus) Param[22]="-dLCL"
 Info: (lazarus) Param[23]="-dLCLwin32"
 Info: (lazarus) Param[24]="KJVTruth.lpr"
@@ -44,7 +44,7 @@ Copyright (c) 1993-2021 by Florian Klaempfl and others
 (1002) Target OS: Win32 for i386
 (3104) Compiling KJVTruth.lpr
 (3104) Compiling .\src\kjvunitmain.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(26,12) Warning: (5079) Unit "SynEditWrappedView" is experimental
+src\kjvunitmain.pas(26,12) Warning: (5079) Unit "SynEditWrappedView" is experimental
 (3104) Compiling .\src\bibledata.pas
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
@@ -59,29 +59,29 @@ C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:gene
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcEC33368C>;<var AnsiString>):AnsiString;
 Hint: (5024) Parameter "AFrom" not used
 Hint: (5024) Parameter "ATo" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\bibledata.pas(153,16) Hint: (5091) Local variable "S" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\bibledata.pas(327,21) Hint: (5091) Local variable "LastSeen" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\bibledata.pas(350,17) Hint: (5091) Local variable "Fill" of a managed type does not seem to be initialized
+src\bibledata.pas(153,16) Hint: (5091) Local variable "S" of a managed type does not seem to be initialized
+src\bibledata.pas(327,21) Hint: (5091) Local variable "LastSeen" of a managed type does not seem to be initialized
+src\bibledata.pas(350,17) Hint: (5091) Local variable "Fill" of a managed type does not seem to be initialized
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.AnsiString,BIBLEDATA.TCustomList$1$crc6824777A.PT>.T" never used
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.LongInt,BIBLEDATA.TCustomList$1$crc9F312717.PT>.T" never used
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>,BIBLEDATA.TCustomList$1$crc44EAE47B.PT>.T" never used
 (3104) Compiling .\src\searchengine.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(396,17) Hint: (5091) Local variable "Inc_" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(585,20) Hint: (5091) Local variable "TermOcc" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(586,28) Hint: (5091) Local variable "LastTermChapter" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(587,25) Hint: (5091) Local variable "LastTermBook" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(742,17) Hint: (5091) Local variable "Inc_" of a managed type does not seem to be initialized
+src\searchengine.pas(396,17) Hint: (5091) Local variable "Inc_" of a managed type does not seem to be initialized
+src\searchengine.pas(585,20) Hint: (5091) Local variable "TermOcc" of a managed type does not seem to be initialized
+src\searchengine.pas(586,28) Hint: (5091) Local variable "LastTermChapter" of a managed type does not seem to be initialized
+src\searchengine.pas(587,25) Hint: (5091) Local variable "LastTermBook" of a managed type does not seem to be initialized
+src\searchengine.pas(742,17) Hint: (5091) Local variable "Inc_" of a managed type does not seem to be initialized
 (3104) Compiling .\src\compareengine.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(155,17) Hint: (5091) Local variable "Seen" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(174,23) Hint: (5091) Local variable "Candidates" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(187,20) Hint: (5091) Local variable "Present" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(254,18) Hint: (5092) Variable "Idx" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(270,19) Hint: (5091) Local variable "SrcIds" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(276,23) Hint: (5091) Local variable "Candidates" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(292,17) Hint: (5091) Local variable "Prev" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(293,16) Hint: (5091) Local variable "Cur" of a managed type does not seem to be initialized
+src\compareengine.pas(155,17) Hint: (5091) Local variable "Seen" of a managed type does not seem to be initialized
+src\compareengine.pas(174,23) Hint: (5091) Local variable "Candidates" of a managed type does not seem to be initialized
+src\compareengine.pas(187,20) Hint: (5091) Local variable "Present" of a managed type does not seem to be initialized
+src\compareengine.pas(254,18) Hint: (5092) Variable "Idx" of a managed type does not seem to be initialized
+src\compareengine.pas(270,19) Hint: (5091) Local variable "SrcIds" of a managed type does not seem to be initialized
+src\compareengine.pas(276,23) Hint: (5091) Local variable "Candidates" of a managed type does not seem to be initialized
+src\compareengine.pas(292,17) Hint: (5091) Local variable "Prev" of a managed type does not seem to be initialized
+src\compareengine.pas(293,16) Hint: (5091) Local variable "Cur" of a managed type does not seem to be initialized
 (3104) Compiling .\src\crossrefs.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\crossrefs.pas(176,17) Hint: (5091) Local variable "Fill" of a managed type does not seem to be initialized
+src\crossrefs.pas(176,17) Hint: (5091) Local variable "Fill" of a managed type does not seem to be initialized
 (3104) Compiling .\src\highlightrules.pas
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
@@ -101,102 +101,102 @@ C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:gene
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<HIGHLIGHTRULES.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>,HIGHLIGHTRULES.TCustomList$1$crc84860B83.PT>.T" never used
 (3104) Compiling .\src\kjvhighlighter.pas
 (3104) Compiling .\src\apptheme.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\apptheme.pas(23,22) Hint: (5023) Unit "Math" not used in AppTheme
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvhighlighter.pas(68,34) Hint: (5024) Parameter "Index" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvhighlighter.pas(23,61) Hint: (5023) Unit "SynEditTypes" not used in KJVHighlighter
+src\apptheme.pas(23,22) Hint: (5023) Unit "Math" not used in AppTheme
+src\kjvhighlighter.pas(68,34) Hint: (5024) Parameter "Index" not used
+src\kjvhighlighter.pas(23,61) Hint: (5023) Unit "SynEditTypes" not used in KJVHighlighter
 (3104) Compiling .\src\appsettings.pas
 (3104) Compiling .\src\resultview.pas
 (3104) Compiling .\src\numberstats.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\numberstats.pas(133,17) Hint: (5091) Local variable "Seen" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\numberstats.pas(134,20) Hint: (5091) Local variable "InVerse" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\numberstats.pas(135,22) Hint: (5091) Local variable "WordOrder" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\numberstats.pas(169,10) Hint: (4079) Converting the operands to "Int64" before doing the add could prevent overflow errors.
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\numberstats.pas(172,10) Hint: (4079) Converting the operands to "Int64" before doing the add could prevent overflow errors.
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(180,10) Hint: (4080) Converting the operands to "Int64" before doing the subtract could prevent overflow errors.
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(225,18) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(266,18) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(293,19) Hint: (5091) Local variable "Seen" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(294,22) Hint: (5091) Local variable "InVerse" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(296,20) Hint: (5091) Local variable "Words" of a managed type does not seem to be initialized
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(313,18) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(336,18) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\numberstats.pas(133,17) Hint: (5091) Local variable "Seen" of a managed type does not seem to be initialized
+src\numberstats.pas(134,20) Hint: (5091) Local variable "InVerse" of a managed type does not seem to be initialized
+src\numberstats.pas(135,22) Hint: (5091) Local variable "WordOrder" of a managed type does not seem to be initialized
+src\numberstats.pas(169,10) Hint: (4079) Converting the operands to "Int64" before doing the add could prevent overflow errors.
+src\numberstats.pas(172,10) Hint: (4079) Converting the operands to "Int64" before doing the add could prevent overflow errors.
+src\resultview.pas(180,10) Hint: (4080) Converting the operands to "Int64" before doing the subtract could prevent overflow errors.
+src\resultview.pas(225,18) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\resultview.pas(266,18) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\resultview.pas(293,19) Hint: (5091) Local variable "Seen" of a managed type does not seem to be initialized
+src\resultview.pas(294,22) Hint: (5091) Local variable "InVerse" of a managed type does not seem to be initialized
+src\resultview.pas(296,20) Hint: (5091) Local variable "Words" of a managed type does not seem to be initialized
+src\resultview.pas(313,18) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\resultview.pas(336,18) Hint: (4055) Conversion between ordinals and pointers is not portable
 (3104) Compiling .\src\settingsform.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(92,26) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(94,30) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(90,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(91,39) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(91,56) Hint: (5024) Parameter "User" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(83,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(84,35) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(88,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(87,33) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(85,35) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(93,30) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(86,37) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(89,34) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(92,26) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(94,30) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(90,34) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(91,39) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(91,56) Hint: (5024) Parameter "User" not used
+src\settingsform.pas(83,32) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(84,35) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(88,31) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(87,33) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(85,35) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(93,30) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(86,37) Hint: (5024) Parameter "Sender" not used
+src\settingsform.pas(89,34) Hint: (5024) Parameter "Sender" not used
 (3104) Compiling .\src\pdfreport.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\pdfreport.pas(487,14) Hint: (4080) Converting the operands to "Int64" before doing the subtract could prevent overflow errors.
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(294,21) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(310,6) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(311,6) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(214,26) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(215,27) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(213,30) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(216,37) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(230,33) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(212,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(603,24) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(608,26) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(614,24) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(744,23) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(233,41) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(210,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(211,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(211,64) Hint: (5024) Parameter "Shift" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(225,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(207,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(189,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(194,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(209,60) Hint: (5024) Parameter "Handled" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(204,39) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(202,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(198,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(201,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(197,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(195,29) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(203,35) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(226,29) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(227,29) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(227,61) Hint: (5024) Parameter "Shift" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(200,38) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(228,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(1171,17) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(217,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(223,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(190,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(205,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(192,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(193,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(196,39) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(206,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(191,29) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(208,33) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(188,30) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(199,35) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(229,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(13,36) Hint: (5023) Unit "SettingsForm" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(13,61) Hint: (5023) Unit "SearchEngine" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,3) Hint: (5023) Unit "CompareEngine" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,18) Hint: (5023) Unit "CrossRefs" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,29) Hint: (5023) Unit "HighlightRules" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,45) Hint: (5023) Unit "KJVHighlighter" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,61) Hint: (5023) Unit "AppSettings" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(15,3) Hint: (5023) Unit "ResultView" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(15,15) Hint: (5023) Unit "NumberStats" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(15,28) Hint: (5023) Unit "PdfReport" not used in KJVTruth
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(15,39) Hint: (5023) Unit "AppTheme" not used in KJVTruth
-(9022) Compiling resource C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\lib\i386-win32\KJVTruth.or
-(9015) Linking C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.exe
+src\pdfreport.pas(487,14) Hint: (4080) Converting the operands to "Int64" before doing the subtract could prevent overflow errors.
+src\kjvunitmain.pas(294,21) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(310,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(311,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(214,26) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(215,27) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(213,30) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(216,37) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(230,33) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(212,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(603,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(608,26) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(614,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(744,23) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(233,41) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(210,31) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(211,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(211,64) Hint: (5024) Parameter "Shift" not used
+src\kjvunitmain.pas(225,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(207,31) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(189,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(194,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(209,60) Hint: (5024) Parameter "Handled" not used
+src\kjvunitmain.pas(204,39) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(202,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(198,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(201,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(197,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(195,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(203,35) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(226,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(227,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(227,61) Hint: (5024) Parameter "Shift" not used
+src\kjvunitmain.pas(200,38) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(228,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(1171,17) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(217,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(223,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(190,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(205,31) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(192,31) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(193,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(196,39) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(206,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(191,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(208,33) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(188,30) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(199,35) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(229,32) Hint: (5024) Parameter "Sender" not used
+<repo>\KJVTruth.lpr(13,36) Hint: (5023) Unit "SettingsForm" not used in KJVTruth
+<repo>\KJVTruth.lpr(13,61) Hint: (5023) Unit "SearchEngine" not used in KJVTruth
+<repo>\KJVTruth.lpr(14,3) Hint: (5023) Unit "CompareEngine" not used in KJVTruth
+<repo>\KJVTruth.lpr(14,18) Hint: (5023) Unit "CrossRefs" not used in KJVTruth
+<repo>\KJVTruth.lpr(14,29) Hint: (5023) Unit "HighlightRules" not used in KJVTruth
+<repo>\KJVTruth.lpr(14,45) Hint: (5023) Unit "KJVHighlighter" not used in KJVTruth
+<repo>\KJVTruth.lpr(14,61) Hint: (5023) Unit "AppSettings" not used in KJVTruth
+<repo>\KJVTruth.lpr(15,3) Hint: (5023) Unit "ResultView" not used in KJVTruth
+<repo>\KJVTruth.lpr(15,15) Hint: (5023) Unit "NumberStats" not used in KJVTruth
+<repo>\KJVTruth.lpr(15,28) Hint: (5023) Unit "PdfReport" not used in KJVTruth
+<repo>\KJVTruth.lpr(15,39) Hint: (5023) Unit "AppTheme" not used in KJVTruth
+(9022) Compiling resource <repo>\lib\i386-win32\KJVTruth.or
+(9015) Linking <repo>\KJVTruth.exe
 (1008) 6688 lines compiled, 4.5 sec, 2445184 bytes code, 143380 bytes data
 (1021) 9 warning(s) issued
 (1022) 120 hint(s) issued
