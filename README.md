@@ -68,6 +68,8 @@ KJVTruth-Bible/
 │   ├── kjvhighlighter.pas    # Custom TSynEdit highlighter for names & hits
 │   ├── appsettings.pas       # Plain-text INI/TXT settings manager
 │   ├── resultview.pas        # Text formatting and ListView population
+│   ├── numberstats.pas       # Number 3 & 7 multiplication/division analysis
+│   ├── pdfreport.pas         # Multi-page PDF research report exporter
 │   ├── kjvunitmain.pas/.lfm  # Main application window
 │   └── settingsform.pas/.lfm # Settings dialog (Highlights, Stop Words, Options)
 ├── tests/
@@ -92,7 +94,7 @@ KJVTruth-Bible/
 ## Accuracy Verification
 
 Every count is verified two ways:
-1. **Internal Consistency (`tests\KJVTruthTests.exe`):** 132 automated checks confirming that book totals, chapter totals, testament totals, possessive splits, and highlighted span counts match the reported occurrence counts identically.
+1. **Internal Consistency (`tests\KJVTruthTests.exe`):** 137 automated checks confirming that book totals, chapter totals, testament totals, possessive splits, highlighted span counts, Number 3 & 7 arithmetic, and PDF report generation are exact.
 2. **Independent Recount (`tests\verify_counts.ps1`):** Recounts 35 case-insensitive words, case-sensitive words, hyphenated words, and multi-word phrases directly against `KJV.txt` using PowerShell/.NET regular expressions and verifies **0 mismatches**.
 
 See [docs/BUILD_LOG.txt](docs/BUILD_LOG.txt) for the full build and test transcript.

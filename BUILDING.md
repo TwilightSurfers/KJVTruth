@@ -43,7 +43,7 @@ powershell -NoProfile -File tests\verify_counts.ps1
 ```
 
 Expected output ends with:
-- `132 checks, 0 failures` (from `KJVTruthTests.exe`)
+- `137 checks, 0 failures` (from `KJVTruthTests.exe`)
 - `35 independent comparisons, 0 mismatches` (from `verify_counts.ps1`)
 
 The full output of the latest clean build and verification run is recorded in [docs/BUILD_LOG.txt](docs/BUILD_LOG.txt).
