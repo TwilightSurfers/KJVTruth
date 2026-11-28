@@ -2,6 +2,20 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.2.0] - 2026-11-28
+
+### Added
+- **Custom Holy Bible Application Icon** (`KJVTruth.ico`, `KJVTruth.res`): Multi-resolution (16×16 through 256×256) transparent rounded-square burgundy-and-gold Bible icon embedded in the executable, window title bar, taskbar, and system tray.
+- **Full Modern Dark Mode** (`src/apptheme.pas`, **View → Dark Mode** / `Ctrl+D` / tray menu):
+  - Native Windows 10/11 dark title bars via `dwmapi.dll` (`DwmSetWindowAttribute`).
+  - Native dark scrollbars and modern list/tree styling via `uxtheme.dll` (`SetWindowTheme 'DarkMode_Explorer'`).
+  - Cohesive dark palette across the main window, Settings dialog, TreeView, ListViews, SynEdit editors, memos, and panels.
+  - Automatic luminance lifting in `TKJVHighlighter` so all biblical name highlight colors stay crisp and readable on dark backgrounds.
+- **Complete Window & Draggable Control Persistence** (`kjvtruth.ini`): Saves and restores window position (with multi-monitor bounds clamping), normal vs. maximized state, active result/stats tabs, and all draggable splitter positions (`TreeWidth`, `WordsPanelWidth`, `BottomHeight`, `ReaderHeight`).
+
+### Improved
+- **Performance:** Added change-detection caching in `StatusTimerTimer` to avoid redundant status-bar repaints, and wrapped theme transitions in `DisableAlign`/`EnableAlign` for instant, flicker-free switching.
+
 ## [1.1.0] - 2026-11-28
 
 ### Added

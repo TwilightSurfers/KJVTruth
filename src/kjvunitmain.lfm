@@ -7,6 +7,7 @@ object Form1: TForm1
   ClientHeight = 800
   ClientWidth = 1387
   Menu = MainMenu1
+  OnChangeBounds = FormChangeBounds
   OnCloseQuery = FormCloseQuery
   OnCreate = FormCreate
   OnDestroy = FormDestroy
@@ -828,6 +829,13 @@ object Form1: TForm1
       OnExecute = OptionActionExecute
       Tag = 3
     end
+    object acDarkMode: TAction
+      Caption = '&Dark Mode'
+      Hint = 'Switch between modern Dark Mode and Light Mode'
+      OnExecute = OptionActionExecute
+      ShortCut = 16452
+      Tag = 4
+    end
     object acSettings: TAction
       Caption = '&Settings...'
       Hint = 'Highlight names, stop words and compare settings'
@@ -998,6 +1006,9 @@ object Form1: TForm1
       object mi48: TMenuItem
         Action = acHighlightNames
       end
+      object miDarkMode: TMenuItem
+        Action = acDarkMode
+      end
     end
     object mi49: TMenuItem
       Caption = '&Tools'
@@ -1033,6 +1044,9 @@ object Form1: TForm1
     end
     object tm2: TMenuItem
       Action = acSettings
+    end
+    object tmDarkMode: TMenuItem
+      Action = acDarkMode
     end
     object tm3: TMenuItem
       Caption = '-'

@@ -1,5 +1,5 @@
 KJV Truth - Build & Verification Log
-Date: 2026-11-28 09:10:49 -06:00
+Date: 2026-11-28 10:09:21 -06:00
 Lazarus / lazbuild: 4.8
 FPC: 3.2.2
 
@@ -7,7 +7,7 @@ FPC: 3.2.2
 Hint: (lazbuild) Primary config path: "C:\Users\User\AppData\Local\lazarus"
 Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
 Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
-Hint: (lazarus) Project needs building: Compile was incomplete for Project
+Hint: (lazarus) Project needs building: SrcFile outdated Project
 Info: (lazarus) Execute Title="Compile Project, Target: C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.exe"
 Info: (lazarus) Working Directory="C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\"
 Info: (lazarus) Executable="C:\lazarus\fpc\3.2.2\bin\i386-win32\fpc.exe"
@@ -49,14 +49,14 @@ C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(26,12)
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<BibleData.TPair<System.AnsiString,System.LongInt>>.GetEnumerator:TEnumerator$1<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>>;" marked as inline is not inlined
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc38502A83" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcA1B24C82" with abstract method "DoMoveNext"
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc9F312717>):Boolean;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc38502A83" with abstract method "GetCurrent"
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crc38502A83>):LongInt;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc75D1508D" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcA1B24C82" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcA1B24C82>):LongInt;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcEC33368C" with abstract method "DoMoveNext"
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc6824777A>):Boolean;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc75D1508D" with abstract method "GetCurrent"
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crc75D1508D>;<var AnsiString>):AnsiString;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcEC33368C" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcEC33368C>;<var AnsiString>):AnsiString;
 Hint: (5024) Parameter "AFrom" not used
 Hint: (5024) Parameter "ATo" not used
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\bibledata.pas(153,16) Hint: (5091) Local variable "S" of a managed type does not seem to be initialized
@@ -86,21 +86,23 @@ C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\crossrefs.pas(176,17) 
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<HighlightRules.TPair<System.AnsiString,System.LongInt>>.GetEnumerator:TEnumerator$1<HIGHLIGHTRULES.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>>;" marked as inline is not inlined
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc38502A83" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcA1B24C82" with abstract method "DoMoveNext"
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc9F312717>):Boolean;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc38502A83" with abstract method "GetCurrent"
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crc38502A83>):LongInt;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc75D1508D" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcA1B24C82" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcA1B24C82>):LongInt;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcEC33368C" with abstract method "DoMoveNext"
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc6824777A>):Boolean;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc75D1508D" with abstract method "GetCurrent"
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crc75D1508D>;<var AnsiString>):AnsiString;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcEC33368C" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcEC33368C>;<var AnsiString>):AnsiString;
 Hint: (5024) Parameter "AFrom" not used
 Hint: (5024) Parameter "ATo" not used
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.AnsiString,HIGHLIGHTRULES.TCustomList$1$crc6824777A.PT>.T" never used
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.LongInt,HIGHLIGHTRULES.TCustomList$1$crc9F312717.PT>.T" never used
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<HIGHLIGHTRULES.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>,HIGHLIGHTRULES.TCustomList$1$crc84860B83.PT>.T" never used
 (3104) Compiling .\src\kjvhighlighter.pas
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvhighlighter.pas(67,34) Hint: (5024) Parameter "Index" not used
+(3104) Compiling .\src\apptheme.pas
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\apptheme.pas(23,22) Hint: (5023) Unit "Math" not used in AppTheme
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvhighlighter.pas(68,34) Hint: (5024) Parameter "Index" not used
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvhighlighter.pas(23,61) Hint: (5023) Unit "SynEditTypes" not used in KJVHighlighter
 (3104) Compiling .\src\appsettings.pas
 (3104) Compiling .\src\resultview.pas
@@ -134,53 +136,54 @@ C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(86,37
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(89,34) Hint: (5024) Parameter "Sender" not used
 (3104) Compiling .\src\pdfreport.pas
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\pdfreport.pas(487,14) Hint: (4080) Converting the operands to "Int64" before doing the subtract could prevent overflow errors.
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(279,21) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(295,6) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(296,6) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(209,26) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(210,27) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(208,30) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(211,37) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(221,33) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(525,24) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(530,26) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(536,24) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(611,23) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(222,41) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(206,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(207,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(207,64) Hint: (5024) Parameter "Shift" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(216,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(203,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(185,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(190,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(205,60) Hint: (5024) Parameter "Handled" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(200,39) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(288,21) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(304,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(305,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(214,26) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(215,27) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(213,30) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(216,37) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(226,33) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(212,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(597,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(602,26) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(608,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(683,23) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(227,41) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(210,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(211,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(211,64) Hint: (5024) Parameter "Shift" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(221,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(207,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(189,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(194,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(209,60) Hint: (5024) Parameter "Handled" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(204,39) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(202,34) Hint: (5024) Parameter "Sender" not used
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(198,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(194,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(201,36) Hint: (5024) Parameter "Sender" not used
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(197,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(193,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(195,29) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(203,35) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(222,29) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(223,29) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(223,61) Hint: (5024) Parameter "Shift" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(200,38) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(224,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(1110,17) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(217,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(219,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(190,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(205,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(192,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(193,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(196,39) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(206,32) Hint: (5024) Parameter "Sender" not used
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(191,29) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(208,33) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(188,30) Hint: (5024) Parameter "Sender" not used
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(199,35) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(217,29) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(218,29) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(218,61) Hint: (5024) Parameter "Shift" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(196,38) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(219,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(1030,17) Hint: (4055) Conversion between ordinals and pointers is not portable
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(212,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(214,36) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(186,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(201,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(188,31) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(189,34) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(192,39) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(202,32) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(187,29) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(204,33) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(184,30) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(195,35) Hint: (5024) Parameter "Sender" not used
-C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(220,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(225,32) Hint: (5024) Parameter "Sender" not used
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(13,36) Hint: (5023) Unit "SettingsForm" not used in KJVTruth
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(13,61) Hint: (5023) Unit "SearchEngine" not used in KJVTruth
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,3) Hint: (5023) Unit "CompareEngine" not used in KJVTruth
@@ -191,11 +194,12 @@ C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,61) Hint: (5
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(15,3) Hint: (5023) Unit "ResultView" not used in KJVTruth
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(15,15) Hint: (5023) Unit "NumberStats" not used in KJVTruth
 C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(15,28) Hint: (5023) Unit "PdfReport" not used in KJVTruth
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(15,39) Hint: (5023) Unit "AppTheme" not used in KJVTruth
 (9022) Compiling resource C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\lib\i386-win32\KJVTruth.or
 (9015) Linking C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.exe
-(1008) 6124 lines compiled, 4.3 sec, 2439120 bytes code, 143316 bytes data
+(1008) 6593 lines compiled, 4.4 sec, 2444272 bytes code, 143380 bytes data
 (1021) 9 warning(s) issued
-(1022) 117 hint(s) issued
+(1022) 120 hint(s) issued
 (1023) 12 note(s) issued
 Info: (lazarus) [TCompiler.Compile] end
 Exit code: 0

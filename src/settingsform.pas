@@ -13,7 +13,7 @@ interface
 uses
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   ComCtrls, ActnList, Buttons, CheckLst, Spin, SynEdit, HighlightRules,
-  KJVHighlighter, AppSettings;
+  KJVHighlighter, AppSettings, AppTheme;
 
 type
 
@@ -357,7 +357,9 @@ var
   S: string;
 begin
   FRules.Assign(ARules);
+  FHighlighter.SetDarkMode(ASettings.DarkMode);
   FHighlighter.RulesChanged;
+  ApplyThemeToForm(Self, ASettings.DarkMode);
   FillRuleList(0);
   memStops.Lines.Assign(ASettings.StopWords);
   UpdateStopCount;

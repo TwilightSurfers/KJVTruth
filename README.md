@@ -38,6 +38,11 @@ A fast, human-editable Lazarus / Free Pascal desktop application for studying th
   - Custom `TSynEdit` highlighter (`TKJVHighlighter`) that highlights important biblical names and phrases (*God / LORD*, *Jesus Christ*, *Holy Spirit*, *Patriarchs and prophets*, *Apostles and disciples*, *Adversary*) alongside active search hits.
   - Managed via **Tools → Settings → Highlighted names** with live preview, custom groups, colors, bold/italic styles, case-sensitivity, enable/disable checkboxes, and priority ordering.
 
+- **Modern Look, Custom Bible Icon & Full Dark Mode**
+  - Custom multi-resolution Holy Bible application icon (16×16 through 256×256) embedded in the executable, taskbar, title bar, and system tray.
+  - **Full Dark Mode** (**View → Dark Mode**, `Ctrl+D`, or from the system tray menu): uses Windows 10/11 native dark title bars (`DwmSetWindowAttribute`), native dark scrollbars and explorer styling (`SetWindowTheme`), a modern slate/charcoal palette across every form and control, and automatic contrast-lifting for highlighted biblical names.
+  - **Runtime Window & Layout Persistence (`kjvtruth.ini`):** Remembers window location (with multi-monitor safety), normal vs. maximized state, active tabs, and every draggable splitter position (Bible tree width, words-in-verse panel width, reader height, and bottom counts panel height), restoring them cleanly at startup.
+
 - **Human-Editable Lazarus Desktop Architecture**
   - Built in full compliance with `Lazurus-Pascal-Skill/SKILL.md`:
     - Plain-text, human-editable source (`.pas`, `.lfm`, `.lpi`, `.lpr`) and plain-text config files (`kjvtruth.ini`, `highlights.ini`, `stopwords.txt`) stored next to the executable.
@@ -70,6 +75,7 @@ KJVTruth-Bible/
 │   ├── resultview.pas        # Text formatting and ListView population
 │   ├── numberstats.pas       # Number 3 & 7 multiplication/division analysis
 │   ├── pdfreport.pas         # Multi-page PDF research report exporter
+│   ├── apptheme.pas          # Full Light/Dark theme engine (Win10/11 DWM & UxTheme)
 │   ├── kjvunitmain.pas/.lfm  # Main application window
 │   └── settingsform.pas/.lfm # Settings dialog (Highlights, Stop Words, Options)
 ├── tests/

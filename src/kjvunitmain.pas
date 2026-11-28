@@ -25,7 +25,8 @@ uses
   ActnList, StdCtrls, Menus, Buttons, Clipbrd, LCLType, LCLIntf, Math, StrUtils,
   SynEdit, SynEditWrappedView,
   BibleData, SearchEngine, CompareEngine, CrossRefs, HighlightRules,
-  KJVHighlighter, AppSettings, ResultView, SettingsForm, NumberStats, PdfReport;
+  KJVHighlighter, AppSettings, ResultView, SettingsForm, NumberStats, PdfReport,
+  AppTheme;
 
 type
 
@@ -39,6 +40,7 @@ type
     acCmpStopWords: TAction;
     acCmpSupplied: TAction;
     acCopyVerse: TAction;
+    acDarkMode: TAction;
     acExit: TAction;
     acExport: TAction;
     acExportPdf: TAction;
@@ -148,7 +150,9 @@ type
     mi51: TMenuItem;
     mi52: TMenuItem;
     mi53: TMenuItem;
+    miDarkMode: TMenuItem;
     miExportPdf: TMenuItem;
+    tmDarkMode: TMenuItem;
     Panel1: TPanel;
     Panel2: TPanel;
     Panel3: TPanel;
@@ -205,6 +209,7 @@ type
     procedure ActionList1Update(AAction: TBasicAction; var Handled: Boolean);
     procedure edtSearchChange(Sender: TObject);
     procedure edtSearchKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FormChangeBounds(Sender: TObject);
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
@@ -243,6 +248,9 @@ type
     FLoadingUi: Boolean;
     FSortColumn: Integer;
     FSortDesc: Boolean;
+    FNormalBounds: TRect;
+    FWindowReady: Boolean;
+    FLastIns, FLastCaps, FLastNum: string;
     procedure LoadBible;
     procedure BuildTree;
     procedure SelectVerse(V: Integer; FromTree: Boolean);
@@ -254,6 +262,7 @@ type
     procedure RefreshNumbers;
     procedure UpdateSearchHighlight;
     procedure ApplyHighlighters;
+    procedure ApplyTheme;
     procedure ApplyFont;
     procedure ApplyWindowSettings;
     procedure StoreWindowSettings;
@@ -352,6 +361,13 @@ begin
   ApplyHighlighters;
   ApplyFont;
   ApplyWindowSettings;
+  ApplyTheme;
+  FWindowReady := True;
+  if not FileExists(Settings.IniFileName) then
+  begin
+    StoreWindowSettings;
+    Settings.Save;
+  end;
   LoadBible;
 end;
 
@@ -389,17 +405,54 @@ begin
   acRestore.Execute;
 end;
 
-procedure TForm1.ApplyWindowSettings;
+procedure TForm1.FormChangeBounds(Sender: TObject);
 begin
+  if FWindowReady and (WindowState = wsNormal) then
+    FNormalBounds := BoundsRect;
+end;
+
+procedure TForm1.ApplyWindowSettings;
+var
+  Mon: TMonitor;
+  WA: TRect;
+  W, H, L, T: Integer;
+begin
+  W := Max(640, Settings.WinWidth);
+  H := Max(480, Settings.WinHeight);
   if (Settings.WinLeft >= 0) and (Settings.WinTop >= 0) then
   begin
-    Left := Settings.WinLeft;
-    Top := Settings.WinTop;
+    L := Settings.WinLeft;
+    T := Settings.WinTop;
+    Mon := Screen.MonitorFromPoint(Point(L + 40, T + 20));
+    if Mon <> nil then
+    begin
+      WA := Mon.WorkareaRect;
+      if W > WA.Width then W := WA.Width;
+      if H > WA.Height then H := WA.Height;
+      if (L < WA.Left) or (L + 80 > WA.Right) then L := WA.Left + (WA.Width - W) div 2;
+      if (T < WA.Top) or (T + 40 > WA.Bottom) then T := WA.Top + (WA.Height - H) div 2;
+    end;
+    SetBounds(L, T, W, H);
+  end
+  else
+  begin
+    Width := W;
+    Height := H;
+    Position := poScreenCenter;
   end;
-  Width := Settings.WinWidth;
-  Height := Settings.WinHeight;
-  Panel2.Width := Max(180, Min(Settings.TreeWidth, Max(280, ClientWidth div 3)));
-  Panel3.Height := Max(180, Min(Settings.BottomHeight, Max(230, ClientHeight div 2)));
+  FNormalBounds := BoundsRect;
+
+  // Restore all draggable splitter/panel positions cleanly
+  Panel2.Width := Max(160, Min(Settings.TreeWidth, Max(280, ClientWidth div 2)));
+  Panel4.Width := Max(180, Min(Settings.WordsPanelWidth, Max(320, ClientWidth div 2)));
+  Panel3.Height := Max(160, Min(Settings.BottomHeight, Max(230, ClientHeight div 2)));
+  seReader.Height := Max(110, Min(Settings.ReaderHeight, Max(200, Panel5.ClientHeight - 120)));
+
+  if (Settings.ActiveResultTab >= 0) and (Settings.ActiveResultTab < pgResults.PageCount) then
+    pgResults.ActivePageIndex := Settings.ActiveResultTab;
+  if (Settings.ActiveStatsTab >= 0) and (Settings.ActiveStatsTab < pgStats.PageCount) then
+    pgStats.ActivePageIndex := Settings.ActiveStatsTab;
+
   if Settings.WinMaximized then WindowState := wsMaximized;
 end;
 
@@ -407,15 +460,34 @@ procedure TForm1.StoreWindowSettings;
 begin
   Settings.WinMaximized := WindowState = wsMaximized;
   if WindowState = wsNormal then
+    FNormalBounds := BoundsRect;
+  if (FNormalBounds.Right > FNormalBounds.Left) and (FNormalBounds.Bottom > FNormalBounds.Top) then
   begin
-    Settings.WinLeft := Left;
-    Settings.WinTop := Top;
-    Settings.WinWidth := Width;
-    Settings.WinHeight := Height;
+    Settings.WinLeft := FNormalBounds.Left;
+    Settings.WinTop := FNormalBounds.Top;
+    Settings.WinWidth := FNormalBounds.Right - FNormalBounds.Left;
+    Settings.WinHeight := FNormalBounds.Bottom - FNormalBounds.Top;
   end;
   Settings.TreeWidth := Panel2.Width;
+  Settings.WordsPanelWidth := Panel4.Width;
   Settings.BottomHeight := Panel3.Height;
+  Settings.ReaderHeight := seReader.Height;
+  Settings.ActiveResultTab := pgResults.ActivePageIndex;
+  Settings.ActiveStatsTab := pgStats.ActivePageIndex;
   if edtSearch <> nil then Settings.LastQuery := edtSearch.Text;
+end;
+
+procedure TForm1.ApplyTheme;
+var
+  I: Integer;
+begin
+  ApplyThemeToForm(Self, Settings.DarkMode);
+  for I := 0 to ComponentCount - 1 do
+    if Components[I] is TKJVHighlighter then
+      TKJVHighlighter(Components[I]).SetDarkMode(Settings.DarkMode);
+  for I := 0 to ComponentCount - 1 do
+    if Components[I] is TSynEdit then
+      TSynEdit(Components[I]).Invalidate;
 end;
 
 procedure TForm1.ApplyFont;
@@ -891,7 +963,8 @@ begin
   else if A = acCmpStopWords then Settings.CmpIncludeStopWords := not Settings.CmpIncludeStopWords
   else if A = acCmpSupplied then Settings.CmpIncludeSupplied := not Settings.CmpIncludeSupplied
   else if A = acCmpOtherTestament then Settings.CmpOtherTestament := not Settings.CmpOtherTestament
-  else if A = acHighlightNames then Settings.HighlightNames := not Settings.HighlightNames;
+  else if A = acHighlightNames then Settings.HighlightNames := not Settings.HighlightNames
+  else if A = acDarkMode then Settings.DarkMode := not Settings.DarkMode;
   case A.Tag of
     1: if Trim(edtSearch.Text) <> '' then DoSearch;
     2:
@@ -900,6 +973,12 @@ begin
         if Trim(edtSearch.Text) = '' then RefreshVerseCounts;
       end;
     3: ApplyHighlighters;
+    4:
+      begin
+        ApplyTheme;
+        StoreWindowSettings;
+        Settings.Save;
+      end;
   end;
 end;
 
@@ -929,6 +1008,7 @@ begin
   else if A = acCmpSupplied then A.Checked := Settings.CmpIncludeSupplied
   else if A = acCmpOtherTestament then A.Checked := Settings.CmpOtherTestament
   else if A = acHighlightNames then A.Checked := Settings.HighlightNames
+  else if A = acDarkMode then A.Checked := Settings.DarkMode
   else if A = acPrevVerse then A.Enabled := Ready and (CurVerse > 0)
   else if A = acNextVerse then A.Enabled := Ready and (CurVerse >= 0) and (CurVerse < Bible.VerseCount - 1)
   else if A = acPrevChapter then A.Enabled := Ready and (CurVerse >= 0) and (Bible.Verses[CurVerse].ChapterIndex > 0)
@@ -1066,6 +1146,7 @@ begin
   Rules.LoadFromFile(Settings.HighlightsFileName);
   ApplyHighlighters;
   ApplyFont;
+  ApplyTheme;
   FShownChapter := -1;
   LoadBible;
 end;
@@ -1222,10 +1303,27 @@ begin
 end;
 
 procedure TForm1.StatusTimerTimer(Sender: TObject);
+var
+  SIns, SCaps, SNum: string;
 begin
-  StatusBar1.Panels[1].Text := IfThen((GetKeyState(VK_INSERT) and 1) <> 0, 'OVR', 'INS');
-  StatusBar1.Panels[2].Text := IfThen((GetKeyState(VK_CAPITAL) and 1) <> 0, 'CAPS', 'caps');
-  StatusBar1.Panels[3].Text := IfThen((GetKeyState(VK_NUMLOCK) and 1) <> 0, 'NUM', 'num');
+  SIns := IfThen((GetKeyState(VK_INSERT) and 1) <> 0, 'OVR', 'INS');
+  SCaps := IfThen((GetKeyState(VK_CAPITAL) and 1) <> 0, 'CAPS', 'caps');
+  SNum := IfThen((GetKeyState(VK_NUMLOCK) and 1) <> 0, 'NUM', 'num');
+  if SIns <> FLastIns then
+  begin
+    FLastIns := SIns;
+    StatusBar1.Panels[1].Text := SIns;
+  end;
+  if SCaps <> FLastCaps then
+  begin
+    FLastCaps := SCaps;
+    StatusBar1.Panels[2].Text := SCaps;
+  end;
+  if SNum <> FLastNum then
+  begin
+    FLastNum := SNum;
+    StatusBar1.Panels[3].Text := SNum;
+  end;
 end;
 
 end.

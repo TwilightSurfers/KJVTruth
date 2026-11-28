@@ -21,7 +21,7 @@ interface
 
 uses
   Classes, SysUtils, Graphics, Contnrs, SynEditHighlighter, SynEditTypes,
-  BibleData, HighlightRules, SearchEngine;
+  BibleData, HighlightRules, SearchEngine, AppTheme;
 
 const
   HEADER_PREFIX = '>> ';
@@ -48,6 +48,7 @@ type
     FRules: THighlightRuleList;
     FRulesVersion: Integer;
     FEnabled: Boolean;
+    FDarkMode: Boolean;
     FLineText: string;
     FTokens: array of TKJVToken;
     FTokenCount: Integer;
@@ -70,6 +71,7 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure SetRules(ARules: THighlightRuleList);
+    procedure SetDarkMode(ADark: Boolean);
     procedure RulesChanged;
     procedure SetSearch(AWords: TStrings; AWholeWords, ACaseSensitive: Boolean);
     procedure ClearSearch;
@@ -140,7 +142,28 @@ var
   I: Integer;
   A, H: TSynHighlighterAttributes;
   S: TFontStyles;
+  Fg: TColor;
 begin
+  if FDarkMode then
+  begin
+    FPlainAttr.Foreground := TColor($E6E6E6);
+    FPlainAttr.Background := clNone;
+    FHeaderAttr.Foreground := TColor($EEB46C); // soft sky blue (BGR)
+    FInfoAttr.Foreground := TColor($A6A6A6);
+    FHitColor := TColor($004F78);              // warm deep amber-gold (BGR)
+    FHitAttr.Foreground := TColor($80FFFF);    // crisp bright yellow text
+    FHitAttr.Background := FHitColor;
+  end
+  else
+  begin
+    FPlainAttr.Foreground := clWindowText;
+    FPlainAttr.Background := clNone;
+    FHeaderAttr.Foreground := TColor($804000);
+    FInfoAttr.Foreground := clGrayText;
+    FHitColor := TColor($80FFFF);              // light yellow (BGR)
+    FHitAttr.Foreground := clBlack;
+    FHitAttr.Background := FHitColor;
+  end;
   FRuleAttrs.Clear;
   FRuleHitAttrs.Clear;
   if FRules = nil then Exit;
@@ -149,19 +172,29 @@ begin
     S := [];
     if FRules[I].Bold then Include(S, fsBold);
     if FRules[I].Italic then Include(S, fsItalic);
+    Fg := FRules[I].Color;
+    if FDarkMode then Fg := LiftColorForDark(Fg);
     A := TSynHighlighterAttributes.Create('Rule' + IntToStr(I), 'Rule' + IntToStr(I));
-    A.Foreground := FRules[I].Color;
+    A.Foreground := Fg;
     A.Style := S;
     A.StyleMask := [fsBold, fsItalic];
     FRuleAttrs.Add(A);
     H := TSynHighlighterAttributes.Create('RuleHit' + IntToStr(I), 'RuleHit' + IntToStr(I));
-    H.Foreground := FRules[I].Color;
+    H.Foreground := Fg;
     H.Background := FHitColor;
     H.Style := S + [fsBold];
     H.StyleMask := [fsBold, fsItalic];
     FRuleHitAttrs.Add(H);
   end;
   FRulesVersion := FRules.Version;
+end;
+
+procedure TKJVHighlighter.SetDarkMode(ADark: Boolean);
+begin
+  if FDarkMode = ADark then Exit;
+  FDarkMode := ADark;
+  BuildAttributes;
+  DefHighlightChange(Self);
 end;
 
 procedure TKJVHighlighter.SetRules(ARules: THighlightRuleList);

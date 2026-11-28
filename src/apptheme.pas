@@ -1,0 +1,321 @@
+unit AppTheme;
+
+{ ---------------------------------------------------------------------------
+  AppTheme - Light and Dark theme engine for KJV Truth.
+
+  Provides a full modern Windows 10/11 dark mode:
+    * Native dark title bar via dwmapi.dll (DwmSetWindowAttribute)
+    * Native dark scrollbars and modern list/tree themes via uxtheme.dll
+      (SetWindowTheme 'DarkMode_Explorer')
+    * Consistent slate/charcoal palette across Forms, Panels, Splitters,
+      TreeView, ListViews, SynEdit editors, Memos, Edits, and Buttons
+    * Automatic contrast lifting for highlighter colors on dark backgrounds
+
+  All Win32 theme APIs are loaded dynamically so the binary runs cleanly on
+  every Windows version without hard DLL import requirements.
+  --------------------------------------------------------------------------- }
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, Math, Graphics, Controls, Forms, StdCtrls, ExtCtrls,
+  ComCtrls, Buttons, CheckLst, Spin, SynEdit
+  {$IFDEF WINDOWS}, Windows{$ENDIF};
+
+type
+  TThemePalette = record
+    FormBg: TColor;
+    PanelBg: TColor;
+    EditorBg: TColor;
+    ControlBg: TColor;
+    TextPrimary: TColor;
+    TextMuted: TColor;
+    SelectionBg: TColor;
+    SelectionText: TColor;
+    ActiveLineBg: TColor;
+    SplitterBg: TColor;
+    TreeLineColor: TColor;
+  end;
+
+function GetPalette(Dark: Boolean): TThemePalette;
+function LiftColorForDark(C: TColor): TColor;
+procedure ApplyThemeToForm(AForm: TCustomForm; Dark: Boolean);
+
+implementation
+
+{$IFDEF WINDOWS}
+type
+  TDwmSetWindowAttribute = function(hwnd: HWND; dwAttribute: DWORD;
+    pvAttribute: Pointer; cbAttribute: DWORD): HRESULT; stdcall;
+  TSetWindowTheme = function(hwnd: HWND; pszSubAppName: PWideChar;
+    pszSubIdList: PWideChar): HRESULT; stdcall;
+
+var
+  DwmLoaded: Boolean = False;
+  DwmSetAttr: TDwmSetWindowAttribute = nil;
+  UxLoaded: Boolean = False;
+  UxSetTheme: TSetWindowTheme = nil;
+
+procedure EnsureDwm;
+var
+  H: HMODULE;
+begin
+  if DwmLoaded then Exit;
+  DwmLoaded := True;
+  H := LoadLibrary('dwmapi.dll');
+  if H <> 0 then
+    Pointer(DwmSetAttr) := GetProcAddress(H, 'DwmSetWindowAttribute');
+end;
+
+procedure EnsureUxTheme;
+var
+  H: HMODULE;
+begin
+  if UxLoaded then Exit;
+  UxLoaded := True;
+  H := LoadLibrary('uxtheme.dll');
+  if H <> 0 then
+    Pointer(UxSetTheme) := GetProcAddress(H, 'SetWindowTheme');
+end;
+
+procedure SetDarkTitleBar(AHandle: HWND; Dark: Boolean);
+var
+  Val: DWORD;
+begin
+  if AHandle = 0 then Exit;
+  EnsureDwm;
+  if not Assigned(DwmSetAttr) then Exit;
+  if Dark then Val := 1 else Val := 0;
+  // 20 = DWMWA_USE_IMMERSIVE_DARK_MODE (Win10 20H1+ / Win11), 19 = earlier Win10
+  if DwmSetAttr(AHandle, 20, @Val, SizeOf(Val)) <> S_OK then
+    DwmSetAttr(AHandle, 19, @Val, SizeOf(Val));
+end;
+
+procedure SetControlExplorerTheme(AHandle: HWND; Dark: Boolean);
+begin
+  if AHandle = 0 then Exit;
+  EnsureUxTheme;
+  if not Assigned(UxSetTheme) then Exit;
+  if Dark then
+    UxSetTheme(AHandle, 'DarkMode_Explorer', nil)
+  else
+    UxSetTheme(AHandle, 'Explorer', nil);
+end;
+{$ENDIF}
+
+function GetPalette(Dark: Boolean): TThemePalette;
+begin
+  if Dark then
+  begin
+    Result.FormBg        := TColor($202020);  // #202020
+    Result.PanelBg       := TColor($262525);  // #252526
+    Result.EditorBg      := TColor($1E1E1E);  // #1E1E1E
+    Result.ControlBg     := TColor($302D2D);  // #2D2D30
+    Result.TextPrimary   := TColor($E6E6E6);  // #E6E6E6
+    Result.TextMuted     := TColor($A6A6A6);  // #A6A6A6
+    Result.SelectionBg   := TColor($784F26);  // #264F78
+    Result.SelectionText := TColor($FFFFFF);
+    Result.ActiveLineBg  := TColor($3D3526);  // subtle slate-blue highlight
+    Result.SplitterBg    := TColor($3C3C3C);
+    Result.TreeLineColor := TColor($555555);
+  end
+  else
+  begin
+    Result.FormBg        := clBtnFace;
+    Result.PanelBg       := clBtnFace;
+    Result.EditorBg      := clWindow;
+    Result.ControlBg     := clWindow;
+    Result.TextPrimary   := clWindowText;
+    Result.TextMuted     := clGrayText;
+    Result.SelectionBg   := clHighlight;
+    Result.SelectionText := clHighlightText;
+    Result.ActiveLineBg  := TColor($D8F0D8);
+    Result.SplitterBg    := clBtnFace;
+    Result.TreeLineColor := clBtnShadow;
+  end;
+end;
+
+function LiftColorForDark(C: TColor): TColor;
+var
+  RGB: LongInt;
+  R, G, B: Integer;
+  Lum, Factor: Double;
+begin
+  RGB := ColorToRGB(C);
+  R := RGB and $FF;
+  G := (RGB shr 8) and $FF;
+  B := (RGB shr 16) and $FF;
+  // Perceived luminance (0..255); lift dark colors so they pop on #1E1E1E
+  Lum := 0.299 * R + 0.587 * G + 0.114 * B;
+  if Lum < 145 then
+  begin
+    Factor := (145.0 - Lum) / 170.0;
+    if Factor > 0.72 then Factor := 0.72;
+    R := Min(255, Round(R + (255 - R) * Factor));
+    G := Min(255, Round(G + (255 - G) * Factor));
+    B := Min(255, Round(B + (255 - B) * Factor));
+  end;
+  Result := TColor(R or (G shl 8) or (B shl 16));
+end;
+
+procedure StyleControl(ACtrl: TControl; const P: TThemePalette; Dark: Boolean);
+var
+  I: Integer;
+  WC: TWinControl;
+  Ed: TSynEdit;
+  TV: TTreeView;
+  LV: TListView;
+begin
+  if ACtrl is TPanel then
+  begin
+    TPanel(ACtrl).Color := P.PanelBg;
+    TPanel(ACtrl).Font.Color := P.TextPrimary;
+  end
+  else if ACtrl is TSplitter then
+    TSplitter(ACtrl).Color := P.SplitterBg
+  else if ACtrl is TLabel then
+  begin
+    TLabel(ACtrl).Font.Color := P.TextPrimary;
+  end
+  else if ACtrl is TGroupBox then
+  begin
+    TGroupBox(ACtrl).Color := P.PanelBg;
+    TGroupBox(ACtrl).Font.Color := P.TextPrimary;
+  end
+  else if ACtrl is TCheckBox then
+  begin
+    TCheckBox(ACtrl).Color := P.PanelBg;
+    TCheckBox(ACtrl).Font.Color := P.TextPrimary;
+  end
+  else if ACtrl is TEdit then
+  begin
+    TEdit(ACtrl).Color := P.ControlBg;
+    TEdit(ACtrl).Font.Color := P.TextPrimary;
+    {$IFDEF WINDOWS}
+    if TEdit(ACtrl).HandleAllocated then
+      SetControlExplorerTheme(TEdit(ACtrl).Handle, Dark);
+    {$ENDIF}
+  end
+  else if ACtrl is TSpinEdit then
+  begin
+    TSpinEdit(ACtrl).Color := P.ControlBg;
+    TSpinEdit(ACtrl).Font.Color := P.TextPrimary;
+  end
+  else if ACtrl is TMemo then
+  begin
+    TMemo(ACtrl).Color := P.EditorBg;
+    TMemo(ACtrl).Font.Color := P.TextPrimary;
+    {$IFDEF WINDOWS}
+    if TMemo(ACtrl).HandleAllocated then
+      SetControlExplorerTheme(TMemo(ACtrl).Handle, Dark);
+    {$ENDIF}
+  end
+  else if ACtrl is TCheckListBox then
+  begin
+    TCheckListBox(ACtrl).Color := P.EditorBg;
+    TCheckListBox(ACtrl).Font.Color := P.TextPrimary;
+    {$IFDEF WINDOWS}
+    if TCheckListBox(ACtrl).HandleAllocated then
+      SetControlExplorerTheme(TCheckListBox(ACtrl).Handle, Dark);
+    {$ENDIF}
+  end
+  else if ACtrl is TSpeedButton then
+  begin
+    TSpeedButton(ACtrl).Flat := True;
+    TSpeedButton(ACtrl).Font.Color := P.TextPrimary;
+  end
+  else if ACtrl is TButton then
+  begin
+    {$IFDEF WINDOWS}
+    if TButton(ACtrl).HandleAllocated then
+      SetControlExplorerTheme(TButton(ACtrl).Handle, Dark);
+    {$ENDIF}
+  end
+  else if ACtrl is TTreeView then
+  begin
+    TV := TTreeView(ACtrl);
+    TV.BackgroundColor := P.EditorBg;
+    TV.Color := P.EditorBg;
+    TV.Font.Color := P.TextPrimary;
+    TV.SelectionColor := P.SelectionBg;
+    TV.SelectionFontColor := P.SelectionText;
+    TV.TreeLineColor := P.TreeLineColor;
+    {$IFDEF WINDOWS}
+    if TV.HandleAllocated then
+      SetControlExplorerTheme(TV.Handle, Dark);
+    {$ENDIF}
+  end
+  else if ACtrl is TListView then
+  begin
+    LV := TListView(ACtrl);
+    LV.Color := P.EditorBg;
+    LV.Font.Color := P.TextPrimary;
+    {$IFDEF WINDOWS}
+    if LV.HandleAllocated then
+      SetControlExplorerTheme(LV.Handle, Dark);
+    {$ENDIF}
+  end
+  else if ACtrl is TSynEdit then
+  begin
+    Ed := TSynEdit(ACtrl);
+    Ed.Color := P.EditorBg;
+    Ed.Font.Color := P.TextPrimary;
+    Ed.SelectedColor.Background := P.SelectionBg;
+    Ed.SelectedColor.Foreground := P.SelectionText;
+    if Ed.LineHighlightColor.Background <> clNone then
+      Ed.LineHighlightColor.Background := P.ActiveLineBg;
+    {$IFDEF WINDOWS}
+    if Ed.HandleAllocated then
+      SetControlExplorerTheme(Ed.Handle, Dark);
+    {$ENDIF}
+  end
+  else if ACtrl is TTabSheet then
+  begin
+    TTabSheet(ACtrl).Color := P.PanelBg;
+    TTabSheet(ACtrl).Font.Color := P.TextPrimary;
+  end
+  else if ACtrl is TPageControl then
+  begin
+    TPageControl(ACtrl).Color := P.PanelBg;
+    TPageControl(ACtrl).Font.Color := P.TextPrimary;
+  end
+  else if ACtrl is TStatusBar then
+  begin
+    TStatusBar(ACtrl).Color := P.PanelBg;
+    TStatusBar(ACtrl).Font.Color := P.TextPrimary;
+  end;
+
+  if ACtrl is TWinControl then
+  begin
+    WC := TWinControl(ACtrl);
+    for I := 0 to WC.ControlCount - 1 do
+      StyleControl(WC.Controls[I], P, Dark);
+  end;
+end;
+
+procedure ApplyThemeToForm(AForm: TCustomForm; Dark: Boolean);
+var
+  P: TThemePalette;
+  I: Integer;
+begin
+  if AForm = nil then Exit;
+  P := GetPalette(Dark);
+  AForm.DisableAlign;
+  try
+    AForm.Color := P.FormBg;
+    AForm.Font.Color := P.TextPrimary;
+    {$IFDEF WINDOWS}
+    if AForm.HandleAllocated then
+      SetDarkTitleBar(AForm.Handle, Dark);
+    {$ENDIF}
+    for I := 0 to AForm.ControlCount - 1 do
+      StyleControl(AForm.Controls[I], P, Dark);
+  finally
+    AForm.EnableAlign;
+  end;
+  AForm.Invalidate;
+end;
+
+end.

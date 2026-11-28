@@ -46,14 +46,19 @@ type
     CmpMinVotes: Integer;         // cross reference votes needed
     // view
     HighlightNames: Boolean;
+    DarkMode: Boolean;
     FontSize: Integer;
     // application
     MinimizeToTray: Boolean;
-    // window
+    // window and draggable control positions
     WinLeft, WinTop, WinWidth, WinHeight: Integer;
     WinMaximized: Boolean;
     TreeWidth: Integer;
+    WordsPanelWidth: Integer;
     BottomHeight: Integer;
+    ReaderHeight: Integer;
+    ActiveResultTab: Integer;
+    ActiveStatsTab: Integer;
     // last verse read
     LastBook, LastChapter, LastVerse: Integer;
     LastQuery: string;
@@ -199,6 +204,7 @@ begin
     CmpMinVotes := Ini.ReadInteger('Compare', 'MinCrossRefVotes', 0);
 
     HighlightNames := Ini.ReadBool('View', 'HighlightNames', True);
+    DarkMode := Ini.ReadBool('View', 'DarkMode', False);
     FontSize := Ini.ReadInteger('View', 'FontSize', 11);
 
     MinimizeToTray := Ini.ReadBool('Application', 'MinimizeToTray', True);
@@ -209,7 +215,11 @@ begin
     WinHeight := Ini.ReadInteger('Window', 'Height', 800);
     WinMaximized := Ini.ReadBool('Window', 'Maximized', False);
     TreeWidth := Ini.ReadInteger('Window', 'TreeWidth', 280);
+    WordsPanelWidth := Ini.ReadInteger('Window', 'WordsPanelWidth', 337);
     BottomHeight := Ini.ReadInteger('Window', 'BottomHeight', 230);
+    ReaderHeight := Ini.ReadInteger('Window', 'ReaderHeight', 220);
+    ActiveResultTab := Ini.ReadInteger('Window', 'ActiveResultTab', 0);
+    ActiveStatsTab := Ini.ReadInteger('Window', 'ActiveStatsTab', 0);
 
     LastBook := Ini.ReadInteger('Reading', 'Book', 0);
     LastChapter := Ini.ReadInteger('Reading', 'Chapter', 1);
@@ -255,6 +265,7 @@ begin
     Ini.WriteInteger('Compare', 'MinCrossRefVotes', CmpMinVotes);
 
     Ini.WriteBool('View', 'HighlightNames', HighlightNames);
+    Ini.WriteBool('View', 'DarkMode', DarkMode);
     Ini.WriteInteger('View', 'FontSize', FontSize);
 
     Ini.WriteBool('Application', 'MinimizeToTray', MinimizeToTray);
@@ -265,7 +276,11 @@ begin
     Ini.WriteInteger('Window', 'Height', WinHeight);
     Ini.WriteBool('Window', 'Maximized', WinMaximized);
     Ini.WriteInteger('Window', 'TreeWidth', TreeWidth);
+    Ini.WriteInteger('Window', 'WordsPanelWidth', WordsPanelWidth);
     Ini.WriteInteger('Window', 'BottomHeight', BottomHeight);
+    Ini.WriteInteger('Window', 'ReaderHeight', ReaderHeight);
+    Ini.WriteInteger('Window', 'ActiveResultTab', ActiveResultTab);
+    Ini.WriteInteger('Window', 'ActiveStatsTab', ActiveStatsTab);
 
     Ini.WriteInteger('Reading', 'Book', LastBook);
     Ini.WriteInteger('Reading', 'Chapter', LastChapter);
