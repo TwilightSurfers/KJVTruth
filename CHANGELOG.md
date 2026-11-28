@@ -1,0 +1,28 @@
+# Changelog
+
+All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
+
+## [1.0.0] - 2026-11-28
+
+### Added
+- **Modular architecture** under `src/` separating Bible data, search engine, verse comparison, cross-references, highlight rules, custom highlighter, settings, result formatting, and forms.
+- **Live search-as-you-type** in the top panel (`Panel1`) with configurable debounce delay, minimum characters, search modes (*All Words*, *Any Word*, *Exact Phrase*), scopes (*Whole Bible*, *Old Testament*, *New Testament*, *Current Book*, *Current Chapter*), wildcards, and possessive/supplied-word toggles.
+- **Stop-word management** with a checkable **Search → Include Stop Words** and **Compare → Include Stop Words** menu toggle, plus plain-text `stopwords.txt` editable on the Settings page.
+- **Detailed, 100% accurate statistics** in the bottom panel (`Panel3`):
+  - *Counts summary* (totals, percentages, frequency, OT/NT split, first/last/max verse, chapter/book peaks, word-form breakdown).
+  - *Counts by book* and *Counts by chapter* sortable tables with hits per 1,000 words and per-term columns.
+  - Export results to plain text.
+- **Verse comparison & cross-reference study**:
+  - IDF-weighted *Similar verses* engine.
+  - Consecutive-word *Shared phrases* detector for OT-in-NT quotations and parallels.
+  - Integrated OpenBible.info *Cross references* (`cross_references.txt`, 344,794 entries) with bidirectional lookup and *Other Testament Only* filter.
+  - *Words in verse* side panel with Bible-wide frequency counts.
+- **Custom SynEdit highlighter (`TKJVHighlighter`)** for biblical names and phrases, configurable in **Tools → Settings → Highlighted names** with live preview and plain-text `highlights.ini` storage.
+- **Lazarus Human-Editable App compliance** (`Lazurus-Pascal-Skill/SKILL.md`):
+  - All visual commands wired through `TActionList` actions.
+  - Full `TMainMenu` and popup menus bound to actions.
+  - `TStatusBar` with live Insert (`INS`/`OVR`), Caps Lock (`CAPS`), and Num Lock (`NUM`) indicators.
+  - `TTrayIcon` minimize-to-tray support with action-bound tray menu.
+  - Confirm-before-exit dialog on `OnCloseQuery`.
+  - Plain-text configuration files (`kjvtruth.ini`, `highlights.ini`, `stopwords.txt`).
+- **Automated test suite & independent verification** (`tests/KJVTruthTests.lpr`, `tests/verify_counts.ps1`) and build log (`docs/BUILD_LOG.txt`).

@@ -1,0 +1,1084 @@
+unit KJVunitMain;
+
+{ ---------------------------------------------------------------------------
+  KJVunitMain - the main window of KJV Truth.
+
+  Layout
+    top      search box (search as you type), previous / next verse
+    left     Bible tree (book > chapter > verse)
+    center   reader (the chapter, the verse being read is highlighted) and
+             result tabs: similar verses, shared phrases, cross references,
+             search results
+    right    every word of the verse being read with its Bible-wide counts
+    bottom   exact counts for the search: summary, by book, by chapter
+
+  Rules from Lazarus-Pascal-Skill: every command is an action in ActionList1,
+  the menus, buttons and popup menus only point at actions.
+  --------------------------------------------------------------------------- }
+
+{$mode objfpc}{$H+}
+
+interface
+
+uses
+  Classes, SysUtils, Forms, Controls, Graphics, Dialogs, ExtCtrls, ComCtrls,
+  ActnList, StdCtrls, Menus, Buttons, Clipbrd, LCLType, LCLIntf, Math, StrUtils,
+  SynEdit, SynEditWrappedView,
+  BibleData, SearchEngine, CompareEngine, CrossRefs, HighlightRules,
+  KJVHighlighter, AppSettings, ResultView, SettingsForm;
+
+type
+
+  { TForm1 }
+
+  TForm1 = class(TForm)
+    acAbout: TAction;
+    acCaseSensitive: TAction;
+    acClearSearch: TAction;
+    acCmpOtherTestament: TAction;
+    acCmpStopWords: TAction;
+    acCmpSupplied: TAction;
+    acCopyVerse: TAction;
+    acExit: TAction;
+    acExport: TAction;
+    acFocusSearch: TAction;
+    acGoTo: TAction;
+    acHighlightNames: TAction;
+    acIncludePossessives: TAction;
+    acIncludeStopWords: TAction;
+    acIncludeSupplied: TAction;
+    acMinimizeToTray: TAction;
+    acModeAll: TAction;
+    acModeAny: TAction;
+    acModePhrase: TAction;
+    acNextChapter: TAction;
+    acNextVerse: TAction;
+    acOpenFolder: TAction;
+    acOpenReference: TAction;
+    acPrevChapter: TAction;
+    acPrevVerse: TAction;
+    acReaderPick: TAction;
+    acRefreshCompare: TAction;
+    acReload: TAction;
+    acRestore: TAction;
+    acScopeBible: TAction;
+    acScopeBook: TAction;
+    acScopeChapter: TAction;
+    acScopeNT: TAction;
+    acScopeOT: TAction;
+    acSearch: TAction;
+    acSearchAsYouType: TAction;
+    acSettings: TAction;
+    acWholeWords: TAction;
+    ActionList1: TActionList;
+    btnClear: TButton;
+    btnGoTo: TSpeedButton;
+    btnNext: TSpeedButton;
+    btnPrev: TSpeedButton;
+    btnSearch: TButton;
+    edtSearch: TEdit;
+    EditorPopup: TPopupMenu;
+    lblSearch: TLabel;
+    lblSearchInfo: TLabel;
+    lblVerseWords: TLabel;
+    lvBooks: TListView;
+    lvChapters: TListView;
+    lvVerseWords: TListView;
+    MainMenu1: TMainMenu;
+    memSummary: TMemo;
+    tm1: TMenuItem;
+    pm1: TMenuItem;
+    mi1: TMenuItem;
+    pm2: TMenuItem;
+    tm2: TMenuItem;
+    mi2: TMenuItem;
+    mi3: TMenuItem;
+    tm3: TMenuItem;
+    tm4: TMenuItem;
+    mi4: TMenuItem;
+    mi5: TMenuItem;
+    mi6: TMenuItem;
+    mi7: TMenuItem;
+    mi8: TMenuItem;
+    mi9: TMenuItem;
+    mi10: TMenuItem;
+    mi11: TMenuItem;
+    mi12: TMenuItem;
+    mi13: TMenuItem;
+    mi14: TMenuItem;
+    mi15: TMenuItem;
+    mi16: TMenuItem;
+    mi17: TMenuItem;
+    mi18: TMenuItem;
+    mi19: TMenuItem;
+    mi20: TMenuItem;
+    mi21: TMenuItem;
+    mi22: TMenuItem;
+    mi23: TMenuItem;
+    mi24: TMenuItem;
+    mi25: TMenuItem;
+    mi26: TMenuItem;
+    mi27: TMenuItem;
+    mi28: TMenuItem;
+    mi29: TMenuItem;
+    mi30: TMenuItem;
+    mi31: TMenuItem;
+    mi32: TMenuItem;
+    mi33: TMenuItem;
+    mi34: TMenuItem;
+    mi35: TMenuItem;
+    mi36: TMenuItem;
+    mi37: TMenuItem;
+    mi38: TMenuItem;
+    mi39: TMenuItem;
+    mi40: TMenuItem;
+    mi41: TMenuItem;
+    mi42: TMenuItem;
+    mi43: TMenuItem;
+    mi44: TMenuItem;
+    mi45: TMenuItem;
+    mi46: TMenuItem;
+    mi47: TMenuItem;
+    mi48: TMenuItem;
+    mi49: TMenuItem;
+    mi50: TMenuItem;
+    mi51: TMenuItem;
+    mi52: TMenuItem;
+    mi53: TMenuItem;
+    Panel1: TPanel;
+    Panel2: TPanel;
+    Panel3: TPanel;
+    Panel4: TPanel;
+    Panel5: TPanel;
+    pgResults: TPageControl;
+    pgStats: TPageControl;
+    SaveDialog1: TSaveDialog;
+    seReader: TSynEdit;
+    seSearch: TSynEdit;
+    seSimilar: TSynEdit;
+    sePhrases: TSynEdit;
+    seXRefs: TSynEdit;
+    SearchTimer: TTimer;
+    Splitter1: TSplitter;
+    Splitter2: TSplitter;
+    Splitter3: TSplitter;
+    Splitter4: TSplitter;
+    StatusBar1: TStatusBar;
+    StatusTimer: TTimer;
+    TrayIcon1: TTrayIcon;
+    TrayMenu: TPopupMenu;
+    TreeView1: TTreeView;
+    tsBooks: TTabSheet;
+    tsChapters: TTabSheet;
+    tsPhrases: TTabSheet;
+    tsSearch: TTabSheet;
+    tsSimilar: TTabSheet;
+    tsSummary: TTabSheet;
+    tsXRefs: TTabSheet;
+    procedure acAboutExecute(Sender: TObject);
+    procedure acClearSearchExecute(Sender: TObject);
+    procedure acCopyVerseExecute(Sender: TObject);
+    procedure acExitExecute(Sender: TObject);
+    procedure acExportExecute(Sender: TObject);
+    procedure acFocusSearchExecute(Sender: TObject);
+    procedure acGoToExecute(Sender: TObject);
+    procedure acMinimizeToTrayExecute(Sender: TObject);
+    procedure acNextChapterExecute(Sender: TObject);
+    procedure acNextVerseExecute(Sender: TObject);
+    procedure acOpenFolderExecute(Sender: TObject);
+    procedure acOpenReferenceExecute(Sender: TObject);
+    procedure acPrevChapterExecute(Sender: TObject);
+    procedure acPrevVerseExecute(Sender: TObject);
+    procedure acReaderPickExecute(Sender: TObject);
+    procedure acRefreshCompareExecute(Sender: TObject);
+    procedure acReloadExecute(Sender: TObject);
+    procedure acRestoreExecute(Sender: TObject);
+    procedure acSearchExecute(Sender: TObject);
+    procedure acSettingsExecute(Sender: TObject);
+    procedure ActionList1Update(AAction: TBasicAction; var Handled: Boolean);
+    procedure edtSearchChange(Sender: TObject);
+    procedure edtSearchKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+    procedure FormCreate(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
+    procedure FormWindowStateChange(Sender: TObject);
+    procedure lvChaptersDblClick(Sender: TObject);
+    procedure lvColumnClick(Sender: TObject; Column: TListColumn);
+    procedure lvVerseWordsDblClick(Sender: TObject);
+    procedure OptionActionExecute(Sender: TObject);
+    procedure SearchTimerTimer(Sender: TObject);
+    procedure seReaderClick(Sender: TObject);
+    procedure seReaderKeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
+    procedure seResultDblClick(Sender: TObject);
+    procedure StatusTimerTimer(Sender: TObject);
+    procedure TrayIcon1DblClick(Sender: TObject);
+    procedure TreeView1SelectionChanged(Sender: TObject);
+  private
+    Settings: TAppSettings;
+    Rules: THighlightRuleList;
+    Bible: TBible;
+    Engine: TSearchEngine;
+    Compare: TCompareEngine;
+    XRefs: TCrossReferences;
+    FResult: TSearchResult;
+    hlReader, hlSimilar, hlPhrases, hlXRefs, hlSearch: TKJVHighlighter;
+    VerseNodes: array of TTreeNode;
+    CurVerse: Integer;
+    FShownChapter: Integer;
+    FLoaded: Boolean;
+    FBusy: Boolean;
+    FSelecting: Boolean;
+    FLoadingUi: Boolean;
+    FSortColumn: Integer;
+    FSortDesc: Boolean;
+    procedure LoadBible;
+    procedure BuildTree;
+    procedure SelectVerse(V: Integer; FromTree: Boolean);
+    procedure GoToReference(const Ref: string);
+    procedure DoSearch;
+    procedure RefreshCompare;
+    procedure RefreshVerseWords;
+    procedure UpdateSearchHighlight;
+    procedure ApplyHighlighters;
+    procedure ApplyFont;
+    procedure ApplyWindowSettings;
+    procedure StoreWindowSettings;
+    procedure SetMessage(const S: string);
+    function VerseWordList(V: Integer; AllWords: Boolean): TStringList;
+    procedure WriteResultsToFile(const AFileName: string);
+  end;
+
+var
+  Form1: TForm1;
+
+implementation
+
+{$R *.lfm}
+
+function CompareListItems(Item1, Item2: TListItem; AParam: PtrInt): Integer; stdcall;
+var
+  Col: Integer;
+
+  function CellText(Item: TListItem): string;
+  begin
+    if Col = 0 then
+      Exit(IntToStr(PtrUInt(Item.Data)));
+    if Col - 1 < Item.SubItems.Count then
+      Result := Item.SubItems[Col - 1]
+    else
+      Result := '';
+    Result := StringReplace(StringReplace(Result, ',', '', [rfReplaceAll]), '%', '', [rfReplaceAll]);
+  end;
+
+const
+  NOT_A_NUMBER = -1.0E99;
+var
+  A, B: Double;
+  S1, S2: string;
+begin
+  Col := AParam div 2;
+  // a TOTAL row (Data = 100000) always stays at the bottom
+  if PtrUInt(Item1.Data) = 100000 then Exit(1);
+  if PtrUInt(Item2.Data) = 100000 then Exit(-1);
+  S1 := CellText(Item1);
+  S2 := CellText(Item2);
+  A := StrToFloatDef(S1, NOT_A_NUMBER);
+  B := StrToFloatDef(S2, NOT_A_NUMBER);
+  if (A > NOT_A_NUMBER) and (B > NOT_A_NUMBER) then
+  begin
+    if A < B then Result := -1
+    else if A > B then Result := 1
+    else Result := 0;
+  end
+  else
+    Result := CompareText(S1, S2);
+  if (AParam mod 2) = 1 then Result := -Result;
+end;
+
+{ ---- life cycle ---------------------------------------------------------- }
+
+procedure TForm1.FormCreate(Sender: TObject);
+var
+  Ed: TSynEdit;
+  I: Integer;
+begin
+  Caption := Application.Title;
+  TrayIcon1.Icon.Assign(Application.Icon);
+  TrayIcon1.Hint := Application.Title;
+  CurVerse := -1;
+  FShownChapter := -1;
+  FSortColumn := -1;
+
+  Settings := TAppSettings.Create;
+  Settings.Load;
+  Rules := THighlightRuleList.Create;
+  Rules.LoadFromFile(Settings.HighlightsFileName);
+  if not FileExists(Settings.HighlightsFileName) then
+    Rules.SaveToFile(Settings.HighlightsFileName);
+  if not FileExists(Settings.StopWordsFileName) then
+    Settings.SaveStopWords;
+
+  hlReader := TKJVHighlighter.Create(Self);
+  hlSimilar := TKJVHighlighter.Create(Self);
+  hlPhrases := TKJVHighlighter.Create(Self);
+  hlXRefs := TKJVHighlighter.Create(Self);
+  hlSearch := TKJVHighlighter.Create(Self);
+  seReader.Highlighter := hlReader;
+  seSimilar.Highlighter := hlSimilar;
+  sePhrases.Highlighter := hlPhrases;
+  seXRefs.Highlighter := hlXRefs;
+  seSearch.Highlighter := hlSearch;
+  seReader.LineHighlightColor.Background := $00D8F0D8;
+  for I := 0 to ComponentCount - 1 do
+    if Components[I] is TSynEdit then
+    begin
+      Ed := TSynEdit(Components[I]);
+      TLazSynEditLineWrapPlugin.Create(Ed);
+    end;
+  ApplyHighlighters;
+  ApplyFont;
+  ApplyWindowSettings;
+  LoadBible;
+end;
+
+procedure TForm1.FormDestroy(Sender: TObject);
+begin
+  FResult.Free;
+  XRefs.Free;
+  Compare.Free;
+  Engine.Free;
+  Bible.Free;
+  Rules.Free;
+  Settings.Free;
+end;
+
+procedure TForm1.FormCloseQuery(Sender: TObject; var CanClose: Boolean);
+begin
+  CanClose := MessageDlg('Exit KJV Truth', 'Are you sure you want to exit KJV Truth?',
+    mtConfirmation, [mbYes, mbNo], 0) = mrYes;
+  if CanClose then
+  begin
+    StoreWindowSettings;
+    Settings.Save;
+  end;
+end;
+
+procedure TForm1.FormWindowStateChange(Sender: TObject);
+begin
+  if (WindowState = wsMinimized) and Settings.MinimizeToTray then
+    acMinimizeToTray.Execute;
+end;
+
+procedure TForm1.TrayIcon1DblClick(Sender: TObject);
+begin
+  acRestore.Execute;
+end;
+
+procedure TForm1.ApplyWindowSettings;
+begin
+  if (Settings.WinLeft >= 0) and (Settings.WinTop >= 0) then
+  begin
+    Left := Settings.WinLeft;
+    Top := Settings.WinTop;
+  end;
+  Width := Settings.WinWidth;
+  Height := Settings.WinHeight;
+  Panel2.Width := Settings.TreeWidth;
+  Panel3.Height := Settings.BottomHeight;
+  if Settings.WinMaximized then WindowState := wsMaximized;
+end;
+
+procedure TForm1.StoreWindowSettings;
+begin
+  Settings.WinMaximized := WindowState = wsMaximized;
+  if WindowState = wsNormal then
+  begin
+    Settings.WinLeft := Left;
+    Settings.WinTop := Top;
+    Settings.WinWidth := Width;
+    Settings.WinHeight := Height;
+  end;
+  Settings.TreeWidth := Panel2.Width;
+  Settings.BottomHeight := Panel3.Height;
+  if edtSearch <> nil then Settings.LastQuery := edtSearch.Text;
+end;
+
+procedure TForm1.ApplyFont;
+var
+  I: Integer;
+begin
+  for I := 0 to ComponentCount - 1 do
+    if Components[I] is TSynEdit then
+      TSynEdit(Components[I]).Font.Size := Settings.FontSize;
+  memSummary.Font.Size := Max(8, Settings.FontSize - 2);
+end;
+
+procedure TForm1.ApplyHighlighters;
+var
+  I: Integer;
+begin
+  for I := 0 to ComponentCount - 1 do
+    if Components[I] is TKJVHighlighter then
+    begin
+      TKJVHighlighter(Components[I]).Enabled := Settings.HighlightNames;
+      TKJVHighlighter(Components[I]).SetRules(Rules);
+    end;
+  for I := 0 to ComponentCount - 1 do
+    if Components[I] is TSynEdit then
+      TSynEdit(Components[I]).Invalidate;
+end;
+
+procedure TForm1.SetMessage(const S: string);
+begin
+  StatusBar1.Panels[0].Text := S;
+end;
+
+{ ---- loading ------------------------------------------------------------- }
+
+procedure TForm1.LoadBible;
+var
+  Start: QWord;
+begin
+  FLoaded := False;
+  FreeAndNil(FResult);
+  FreeAndNil(XRefs);
+  FreeAndNil(Compare);
+  FreeAndNil(Engine);
+  FreeAndNil(Bible);
+  Screen.Cursor := crHourGlass;
+  try
+    Start := GetTickCount64;
+    SetMessage('Loading the King James Bible...');
+    Application.ProcessMessages;
+    Bible := TBible.Create;
+    try
+      Bible.LoadFromFile(Settings.BibleFileName);
+    except
+      on E: Exception do
+      begin
+        MessageDlg('KJV Truth', 'Could not load ' + Settings.BibleFileName + LineEnding +
+          LineEnding + E.Message, mtError, [mbOK], 0);
+        SetMessage('KJV.txt could not be loaded');
+        Exit;
+      end;
+    end;
+    Engine := TSearchEngine.Create(Bible);
+    Engine.SetStopWords(Settings.StopWords);
+    Compare := TCompareEngine.Create(Bible, Engine);
+    XRefs := TCrossReferences.Create(Bible);
+    XRefs.LoadFromFile(Settings.CrossRefFileName);
+    BuildTree;
+    FLoaded := True;
+    SetMessage(Format('Loaded %s verses, %s words (%d ms)%s',
+      [GroupDigits(Bible.VerseCount), GroupDigits(Bible.TotalTokens), GetTickCount64 - Start,
+       IfThen(XRefs.Loaded, Format(', %s cross references', [GroupDigits(XRefs.Count)]),
+         ', cross_references.txt missing')]));
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  if not FLoaded then Exit;
+  FLoadingUi := True;
+  try
+    if edtSearch.Text = '' then edtSearch.Text := Settings.LastQuery;
+  finally
+    FLoadingUi := False;
+  end;
+  SelectVerse(Max(0, Bible.FindVerse(Settings.LastBook, Settings.LastChapter, Settings.LastVerse)), False);
+  if Trim(edtSearch.Text) <> '' then DoSearch;
+end;
+
+procedure TForm1.BuildTree;
+var
+  Root, BookNode, ChapNode, Node: TTreeNode;
+  B, C, V, CI: Integer;
+  T: string;
+begin
+  FSelecting := True;
+  TreeView1.Items.BeginUpdate;
+  try
+    TreeView1.Items.Clear;
+    SetLength(VerseNodes, Bible.VerseCount);
+    Root := TreeView1.Items.Add(nil, 'King James Bible (' + GroupDigits(Bible.VerseCount) + ' verses)');
+    for B := 0 to High(Bible.Books) do
+    begin
+      BookNode := TreeView1.Items.AddChild(Root, Bible.Books[B].Name);
+      BookNode.Data := Pointer(PtrInt(Bible.Books[B].FirstVerse + 1));
+      for C := 1 to Bible.Books[B].ChapterCount do
+      begin
+        CI := Bible.Books[B].FirstChapterIndex + C - 1;
+        ChapNode := TreeView1.Items.AddChild(BookNode, 'Chapter ' + IntToStr(C));
+        ChapNode.Data := Pointer(PtrInt(Bible.Chapters[CI].FirstVerse + 1));
+        for V := Bible.Chapters[CI].FirstVerse to Bible.Chapters[CI].LastVerse do
+        begin
+          T := Bible.Verses[V].Text;
+          if Length(T) > 90 then T := Copy(T, 1, 90) + '...';
+          Node := TreeView1.Items.AddChild(ChapNode, IntToStr(Bible.Verses[V].Verse) + '  ' + T);
+          Node.Data := Pointer(PtrInt(V + 1));
+          VerseNodes[V] := Node;
+        end;
+      end;
+    end;
+    Root.Expand(False);
+  finally
+    TreeView1.Items.EndUpdate;
+    FSelecting := False;
+  end;
+end;
+
+{ ---- reading ------------------------------------------------------------- }
+
+procedure TForm1.SelectVerse(V: Integer; FromTree: Boolean);
+var
+  CI, Line: Integer;
+begin
+  if (Bible = nil) or (V < 0) or (V >= Bible.VerseCount) then Exit;
+  CI := Bible.Verses[V].ChapterIndex;
+  FSelecting := True;
+  try
+    if CI <> FShownChapter then
+    begin
+      FillReader(Bible, CI, seReader.Lines);
+      FShownChapter := CI;
+    end;
+    CurVerse := V;
+    Line := V - Bible.Chapters[CI].FirstVerse + 2;
+    seReader.CaretXY := Point(1, Line);
+    seReader.TopLine := Max(1, Line - 3);
+    if (not FromTree) and (V < Length(VerseNodes)) and (VerseNodes[V] <> nil) then
+    begin
+      VerseNodes[V].Selected := True;
+      VerseNodes[V].MakeVisible;
+    end;
+  finally
+    FSelecting := False;
+  end;
+  Settings.LastBook := Bible.Verses[V].Book;
+  Settings.LastChapter := Bible.Verses[V].Chapter;
+  Settings.LastVerse := Bible.Verses[V].Verse;
+  Caption := Application.Title + ' - ' + Bible.VerseRef(V);
+  lblVerseWords.Caption := '  Words in ' + Bible.VerseRef(V);
+  RefreshVerseWords;
+  RefreshCompare;
+end;
+
+procedure TForm1.GoToReference(const Ref: string);
+var
+  B, C, V, Idx: Integer;
+begin
+  if Bible = nil then Exit;
+  if Bible.ParseReference(Ref, B, C, V) then
+  begin
+    Idx := Bible.FindVerse(B, C, V);
+    if Idx >= 0 then
+    begin
+      SelectVerse(Idx, False);
+      Exit;
+    end;
+  end;
+  SetMessage('"' + Ref + '" is not a verse in the King James Bible');
+end;
+
+procedure TForm1.TreeView1SelectionChanged(Sender: TObject);
+var
+  N: TTreeNode;
+begin
+  if FSelecting or (Bible = nil) then Exit;
+  N := TreeView1.Selected;
+  if (N = nil) or (N.Data = nil) then Exit;
+  SelectVerse(Integer(PtrUInt(N.Data)) - 1, True);
+end;
+
+procedure TForm1.RefreshVerseWords;
+begin
+  FillVerseWords(Bible, Engine, CurVerse, lvVerseWords);
+end;
+
+function TForm1.VerseWordList(V: Integer; AllWords: Boolean): TStringList;
+var
+  I, W: Integer;
+begin
+  Result := TStringList.Create;
+  Result.Sorted := True;
+  Result.Duplicates := dupIgnore;
+  if (V < 0) or (Bible = nil) then Exit;
+  for I := 0 to High(Bible.Verses[V].Tokens) do
+  begin
+    W := Bible.Verses[V].Tokens[I].WordId;
+    if AllWords or not Engine.IsStopWord(W) then Result.Add(Bible.Words[W]);
+  end;
+end;
+
+procedure TForm1.RefreshCompare;
+var
+  Opt: TCompareOptions;
+  Sim: TSimilarArray;
+  Ph: TPhraseArray;
+  X: TXRefArray;
+  Words: TStringList;
+  Start: QWord;
+begin
+  if (not Assigned(Compare)) or (CurVerse < 0) then Exit;
+  Start := GetTickCount64;
+  Opt := Settings.CompareOptions;
+  Sim := Compare.FindSimilar(CurVerse, Opt);
+  Ph := Compare.FindSharedPhrases(CurVerse, Opt);
+  X := XRefs.Lookup(CurVerse, Settings.CmpMinVotes, Settings.CmpOtherTestament);
+  if Length(X) > Settings.CmpMaxResults then SetLength(X, Settings.CmpMaxResults);
+  FillSimilar(Bible, Sim, seSimilar.Lines);
+  FillPhrases(Bible, Ph, sePhrases.Lines);
+  FillCrossRefs(Bible, XRefs, X, seXRefs.Lines);
+  seSimilar.TopLine := 1;
+  sePhrases.TopLine := 1;
+  seXRefs.TopLine := 1;
+  tsSimilar.Caption := Format('Similar verses (%d)', [Length(Sim)]);
+  tsPhrases.Caption := Format('Shared phrases (%d)', [Length(Ph)]);
+  tsXRefs.Caption := Format('Cross references (%d)', [Length(X)]);
+  Words := VerseWordList(CurVerse, Settings.CmpIncludeStopWords);
+  try
+    hlSimilar.SetSearch(Words, True, False);
+    hlPhrases.SetSearch(Words, True, False);
+    hlXRefs.SetSearch(Words, True, False);
+  finally
+    Words.Free;
+  end;
+  SetMessage(Format('%s: %d similar, %d shared phrases, %d cross references (%d ms)',
+    [Bible.VerseRef(CurVerse), Length(Sim), Length(Ph), Length(X), GetTickCount64 - Start]));
+end;
+
+{ ---- searching ----------------------------------------------------------- }
+
+procedure TForm1.UpdateSearchHighlight;
+var
+  L: TStringList;
+  T, P: Integer;
+begin
+  L := TStringList.Create;
+  try
+    if FResult <> nil then
+      for T := 0 to High(FResult.Terms) do
+        for P := 0 to High(FResult.Terms[T].Patterns) do
+          L.Add(FResult.Terms[T].Patterns[P].Text);
+    hlSearch.SetSearch(L, Settings.WholeWords, Settings.CaseSensitive);
+    hlReader.SetSearch(L, Settings.WholeWords, Settings.CaseSensitive);
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TForm1.DoSearch;
+var
+  Q: string;
+  Bk, Ch: Integer;
+begin
+  if (not FLoaded) or FBusy then Exit;
+  FBusy := True;
+  try
+    Q := Trim(edtSearch.Text);
+    FreeAndNil(FResult);
+    if Q = '' then
+    begin
+      memSummary.Lines.Clear;
+      seSearch.Lines.Clear;
+      lvBooks.Items.Clear;
+      lvChapters.Items.Clear;
+      lvBooks.Columns.Clear;
+      lvChapters.Columns.Clear;
+      lblSearchInfo.Caption := '';
+      tsSearch.Caption := 'Search results';
+      StatusBar1.Panels[4].Text := '';
+      UpdateSearchHighlight;
+      Exit;
+    end;
+    if CurVerse >= 0 then
+    begin
+      Bk := Bible.Verses[CurVerse].Book;
+      Ch := Bible.Verses[CurVerse].ChapterIndex;
+    end
+    else
+    begin
+      Bk := 0;
+      Ch := 0;
+    end;
+    Screen.Cursor := crHourGlass;
+    try
+      FResult := Engine.Execute(Q, Settings.SearchOptions(Bk, Ch));
+      Engine.WriteSummary(FResult, memSummary.Lines);
+      FillSearchResults(Engine, FResult, Settings.MaxDisplay, seSearch.Lines);
+      FillBookList(Bible, FResult, lvBooks);
+      FillChapterList(Bible, FResult, lvChapters);
+      seSearch.TopLine := 1;
+    finally
+      Screen.Cursor := crDefault;
+    end;
+    UpdateSearchHighlight;
+    if FResult.Message <> '' then
+    begin
+      lblSearchInfo.Caption := FResult.Message;
+      tsSearch.Caption := 'Search results';
+      StatusBar1.Panels[4].Text := '';
+    end
+    else
+    begin
+      lblSearchInfo.Caption := Format('%s verses, %s occurrences | %s | %s%s',
+        [GroupDigits(FResult.MatchCount), GroupDigits(FResult.TotalOccurrences),
+         SearchModeName(FResult.Options.Mode), SearchScopeName(FResult.Options.Scope),
+         IfThen(FResult.IgnoredStopWords <> '', ' | ignored stop words: ' + FResult.IgnoredStopWords, '')]);
+      tsSearch.Caption := Format('Search results (%s)', [GroupDigits(FResult.MatchCount)]);
+      StatusBar1.Panels[4].Text := Format('%s verses / %s hits (%d ms)',
+        [GroupDigits(FResult.MatchCount), GroupDigits(FResult.TotalOccurrences), FResult.ElapsedMs]);
+    end;
+    pgResults.ActivePage := tsSearch;
+  finally
+    FBusy := False;
+  end;
+end;
+
+procedure TForm1.edtSearchChange(Sender: TObject);
+var
+  Q: string;
+begin
+  if FLoadingUi or (not FLoaded) then Exit;
+  SearchTimer.Enabled := False;
+  Q := Trim(edtSearch.Text);
+  if Q = '' then
+    DoSearch
+  else if Settings.SearchAsYouType and (Length(Q) >= Settings.MinSearchChars) then
+  begin
+    SearchTimer.Interval := Max(1, Settings.DebounceMs);
+    SearchTimer.Enabled := True;
+  end;
+end;
+
+procedure TForm1.edtSearchKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+  begin
+    Key := 0;
+    acSearch.Execute;
+  end;
+end;
+
+procedure TForm1.SearchTimerTimer(Sender: TObject);
+begin
+  SearchTimer.Enabled := False;
+  DoSearch;
+end;
+
+{ ---- actions ------------------------------------------------------------- }
+
+procedure TForm1.acSearchExecute(Sender: TObject);
+begin
+  SearchTimer.Enabled := False;
+  DoSearch;
+end;
+
+procedure TForm1.acClearSearchExecute(Sender: TObject);
+begin
+  SearchTimer.Enabled := False;
+  edtSearch.Clear;
+  DoSearch;
+  edtSearch.SetFocus;
+end;
+
+procedure TForm1.acFocusSearchExecute(Sender: TObject);
+begin
+  edtSearch.SetFocus;
+  edtSearch.SelectAll;
+end;
+
+procedure TForm1.OptionActionExecute(Sender: TObject);
+var
+  A: TAction;
+begin
+  A := Sender as TAction;
+  if A = acSearchAsYouType then Settings.SearchAsYouType := not Settings.SearchAsYouType
+  else if A = acModeAll then Settings.Mode := smAllWords
+  else if A = acModeAny then Settings.Mode := smAnyWord
+  else if A = acModePhrase then Settings.Mode := smPhrase
+  else if A = acScopeBible then Settings.Scope := ssWholeBible
+  else if A = acScopeOT then Settings.Scope := ssOldTestament
+  else if A = acScopeNT then Settings.Scope := ssNewTestament
+  else if A = acScopeBook then Settings.Scope := ssCurrentBook
+  else if A = acScopeChapter then Settings.Scope := ssCurrentChapter
+  else if A = acCaseSensitive then Settings.CaseSensitive := not Settings.CaseSensitive
+  else if A = acWholeWords then Settings.WholeWords := not Settings.WholeWords
+  else if A = acIncludeStopWords then Settings.IncludeStopWords := not Settings.IncludeStopWords
+  else if A = acIncludePossessives then Settings.IncludePossessives := not Settings.IncludePossessives
+  else if A = acIncludeSupplied then Settings.IncludeSupplied := not Settings.IncludeSupplied
+  else if A = acCmpStopWords then Settings.CmpIncludeStopWords := not Settings.CmpIncludeStopWords
+  else if A = acCmpSupplied then Settings.CmpIncludeSupplied := not Settings.CmpIncludeSupplied
+  else if A = acCmpOtherTestament then Settings.CmpOtherTestament := not Settings.CmpOtherTestament
+  else if A = acHighlightNames then Settings.HighlightNames := not Settings.HighlightNames;
+  case A.Tag of
+    1: if Trim(edtSearch.Text) <> '' then DoSearch;
+    2: RefreshCompare;
+    3: ApplyHighlighters;
+  end;
+end;
+
+procedure TForm1.ActionList1Update(AAction: TBasicAction; var Handled: Boolean);
+var
+  A: TAction;
+  Ready: Boolean;
+begin
+  if not (AAction is TAction) then Exit;
+  A := TAction(AAction);
+  Ready := FLoaded;
+  if A = acSearchAsYouType then A.Checked := Settings.SearchAsYouType
+  else if A = acModeAll then A.Checked := Settings.Mode = smAllWords
+  else if A = acModeAny then A.Checked := Settings.Mode = smAnyWord
+  else if A = acModePhrase then A.Checked := Settings.Mode = smPhrase
+  else if A = acScopeBible then A.Checked := Settings.Scope = ssWholeBible
+  else if A = acScopeOT then A.Checked := Settings.Scope = ssOldTestament
+  else if A = acScopeNT then A.Checked := Settings.Scope = ssNewTestament
+  else if A = acScopeBook then A.Checked := Settings.Scope = ssCurrentBook
+  else if A = acScopeChapter then A.Checked := Settings.Scope = ssCurrentChapter
+  else if A = acCaseSensitive then A.Checked := Settings.CaseSensitive
+  else if A = acWholeWords then A.Checked := Settings.WholeWords
+  else if A = acIncludeStopWords then A.Checked := Settings.IncludeStopWords
+  else if A = acIncludePossessives then A.Checked := Settings.IncludePossessives
+  else if A = acIncludeSupplied then A.Checked := Settings.IncludeSupplied
+  else if A = acCmpStopWords then A.Checked := Settings.CmpIncludeStopWords
+  else if A = acCmpSupplied then A.Checked := Settings.CmpIncludeSupplied
+  else if A = acCmpOtherTestament then A.Checked := Settings.CmpOtherTestament
+  else if A = acHighlightNames then A.Checked := Settings.HighlightNames
+  else if A = acPrevVerse then A.Enabled := Ready and (CurVerse > 0)
+  else if A = acNextVerse then A.Enabled := Ready and (CurVerse >= 0) and (CurVerse < Bible.VerseCount - 1)
+  else if A = acPrevChapter then A.Enabled := Ready and (CurVerse >= 0) and (Bible.Verses[CurVerse].ChapterIndex > 0)
+  else if A = acNextChapter then A.Enabled := Ready and (CurVerse >= 0) and
+    (Bible.Verses[CurVerse].ChapterIndex < High(Bible.Chapters))
+  else if (A = acSearch) or (A = acGoTo) or (A = acCopyVerse) or (A = acRefreshCompare) or
+          (A = acOpenReference) then A.Enabled := Ready
+  else if A = acExport then A.Enabled := Ready and (FResult <> nil) and (FResult.Message = '')
+  else if A = acClearSearch then A.Enabled := Ready and (edtSearch.Text <> '');
+end;
+
+procedure TForm1.acRefreshCompareExecute(Sender: TObject);
+begin
+  RefreshCompare;
+end;
+
+procedure TForm1.acPrevVerseExecute(Sender: TObject);
+begin
+  SelectVerse(CurVerse - 1, False);
+end;
+
+procedure TForm1.acNextVerseExecute(Sender: TObject);
+begin
+  SelectVerse(CurVerse + 1, False);
+end;
+
+procedure TForm1.acPrevChapterExecute(Sender: TObject);
+var
+  CI: Integer;
+begin
+  CI := Bible.Verses[CurVerse].ChapterIndex - 1;
+  if CI >= 0 then SelectVerse(Bible.Chapters[CI].FirstVerse, False);
+end;
+
+procedure TForm1.acNextChapterExecute(Sender: TObject);
+var
+  CI: Integer;
+begin
+  CI := Bible.Verses[CurVerse].ChapterIndex + 1;
+  if CI <= High(Bible.Chapters) then SelectVerse(Bible.Chapters[CI].FirstVerse, False);
+end;
+
+procedure TForm1.acGoToExecute(Sender: TObject);
+var
+  S: string;
+begin
+  S := Bible.VerseRef(CurVerse);
+  if InputQuery('Go to verse', 'Reference (for example John 3:16, 1 Cor 13, Ps 23:1):', S) then
+    GoToReference(S);
+end;
+
+procedure TForm1.acReaderPickExecute(Sender: TObject);
+var
+  CI, V: Integer;
+begin
+  if (Bible = nil) or (CurVerse < 0) or FSelecting then Exit;
+  CI := Bible.Verses[CurVerse].ChapterIndex;
+  V := Bible.Chapters[CI].FirstVerse + seReader.CaretY - 2;
+  if (V >= Bible.Chapters[CI].FirstVerse) and (V <= Bible.Chapters[CI].LastVerse) and
+     (V <> CurVerse) then
+    SelectVerse(V, False);
+end;
+
+procedure TForm1.seReaderClick(Sender: TObject);
+begin
+  acReaderPick.Execute;
+end;
+
+procedure TForm1.seReaderKeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key in [VK_UP, VK_DOWN, VK_PRIOR, VK_NEXT, VK_HOME, VK_END] then
+    acReaderPick.Execute;
+end;
+
+procedure TForm1.acOpenReferenceExecute(Sender: TObject);
+var
+  Ed: TSynEdit;
+  Ref: string;
+begin
+  if Screen.ActiveControl is TSynEdit then
+    Ed := TSynEdit(Screen.ActiveControl)
+  else
+    Ed := seSimilar;
+  Ref := HeaderReference(Ed.Lines, Ed.CaretY - 1);
+  if Ref <> '' then GoToReference(Ref);
+end;
+
+procedure TForm1.seResultDblClick(Sender: TObject);
+begin
+  acOpenReference.Execute;
+end;
+
+procedure TForm1.lvChaptersDblClick(Sender: TObject);
+var
+  CI: Integer;
+begin
+  if (lvChapters.Selected = nil) or (Bible = nil) then Exit;
+  CI := Integer(PtrUInt(lvChapters.Selected.Data)) - 1;
+  if (CI >= 0) and (CI <= High(Bible.Chapters)) then
+    SelectVerse(Bible.Chapters[CI].FirstVerse, False);
+end;
+
+procedure TForm1.lvVerseWordsDblClick(Sender: TObject);
+begin
+  if lvVerseWords.Selected = nil then Exit;
+  edtSearch.Text := lvVerseWords.Selected.Caption;
+  acSearch.Execute;
+end;
+
+procedure TForm1.lvColumnClick(Sender: TObject; Column: TListColumn);
+var
+  LV: TListView;
+begin
+  LV := Sender as TListView;
+  if FSortColumn = Column.Index then
+    FSortDesc := not FSortDesc
+  else
+  begin
+    FSortColumn := Column.Index;
+    FSortDesc := Column.Index > 0;
+  end;
+  LV.CustomSort(@CompareListItems, Column.Index * 2 + Ord(FSortDesc));
+end;
+
+procedure TForm1.acCopyVerseExecute(Sender: TObject);
+begin
+  if CurVerse >= 0 then
+    Clipboard.AsText := Bible.VerseRef(CurVerse) + ' ' + Bible.Verses[CurVerse].Text;
+end;
+
+procedure TForm1.acReloadExecute(Sender: TObject);
+begin
+  Settings.Load;
+  Rules.LoadFromFile(Settings.HighlightsFileName);
+  ApplyHighlighters;
+  ApplyFont;
+  FShownChapter := -1;
+  LoadBible;
+end;
+
+procedure TForm1.WriteResultsToFile(const AFileName: string);
+var
+  L: TStringList;
+  I: Integer;
+begin
+  L := TStringList.Create;
+  try
+    L.AddStrings(memSummary.Lines);
+    L.Add('');
+    L.Add('MATCHING VERSES');
+    L.Add('===============');
+    for I := 0 to FResult.MatchCount - 1 do
+      L.Add(Format('%s (%d)'#9'%s', [Bible.VerseRef(FResult.Verses[I]), FResult.VerseOcc[I],
+        Bible.Verses[FResult.Verses[I]].Text]));
+    L.SaveToFile(AFileName);
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TForm1.acExportExecute(Sender: TObject);
+begin
+  if (FResult = nil) or (FResult.Message <> '') then Exit;
+  SaveDialog1.FileName := 'KJV-search-' + StringReplace(Trim(edtSearch.Text), ' ', '_', [rfReplaceAll]) + '.txt';
+  if SaveDialog1.Execute then
+  begin
+    WriteResultsToFile(SaveDialog1.FileName);
+    SetMessage('Saved ' + SaveDialog1.FileName);
+  end;
+end;
+
+procedure TForm1.acMinimizeToTrayExecute(Sender: TObject);
+begin
+  Hide;
+  TrayIcon1.Visible := True;
+  TrayIcon1.ShowBalloonHint;
+end;
+
+procedure TForm1.acRestoreExecute(Sender: TObject);
+begin
+  Show;
+  WindowState := wsNormal;
+  Application.BringToFront;
+end;
+
+procedure TForm1.acExitExecute(Sender: TObject);
+begin
+  Show;
+  Close;
+end;
+
+procedure TForm1.acSettingsExecute(Sender: TObject);
+var
+  Dlg: TfrmSettings;
+begin
+  Dlg := TfrmSettings.Create(Self);
+  try
+    if Dlg.Execute(Settings, Rules) then
+    begin
+      Rules.SaveToFile(Settings.HighlightsFileName);
+      Settings.Save;
+      Engine.SetStopWords(Settings.StopWords);
+      ApplyHighlighters;
+      ApplyFont;
+      RefreshVerseWords;
+      RefreshCompare;
+      if Trim(edtSearch.Text) <> '' then DoSearch;
+      SetMessage('Settings saved');
+    end;
+  finally
+    Dlg.Free;
+  end;
+end;
+
+procedure TForm1.acAboutExecute(Sender: TObject);
+begin
+  MessageDlg('About KJV Truth',
+    Application.Title + LineEnding + LineEnding +
+    'Compare the verse you are reading with verses that are similar, share its words or' + LineEnding +
+    'phrases, or are referenced by it, and get exact word counts for any search.' + LineEnding + LineEnding +
+    'Bible text: King James Bible, Pure Cambridge Edition (www.BibleProtector.com).' + LineEnding +
+    'Cross references: OpenBible.info (CC-BY).' + LineEnding + LineEnding +
+    'Elmer Twilley Jr. - Twilight Surfers Development' + LineEnding +
+    'https://github.com/TwilightSurfers/KJVTruth',
+    mtInformation, [mbOK], 0);
+end;
+
+procedure TForm1.acOpenFolderExecute(Sender: TObject);
+begin
+  OpenDocument(Settings.Dir);
+end;
+
+procedure TForm1.StatusTimerTimer(Sender: TObject);
+begin
+  StatusBar1.Panels[1].Text := IfThen((GetKeyState(VK_INSERT) and 1) <> 0, 'OVR', 'INS');
+  StatusBar1.Panels[2].Text := IfThen((GetKeyState(VK_CAPITAL) and 1) <> 0, 'CAPS', 'caps');
+  StatusBar1.Panels[3].Text := IfThen((GetKeyState(VK_NUMLOCK) and 1) <> 0, 'NUM', 'num');
+end;
+
+end.

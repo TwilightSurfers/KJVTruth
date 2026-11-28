@@ -1,0 +1,992 @@
+object Form1: TForm1
+  Left = 200
+  Height = 800
+  Top = 100
+  Width = 1387
+  Caption = 'Form1'
+  ClientHeight = 800
+  ClientWidth = 1387
+  Menu = MainMenu1
+  OnCloseQuery = FormCloseQuery
+  OnCreate = FormCreate
+  OnDestroy = FormDestroy
+  OnWindowStateChange = FormWindowStateChange
+  Position = poDesigned
+  LCLVersion = '3.8.0.0'
+  object StatusBar1: TStatusBar
+    Left = 0
+    Height = 26
+    Top = 774
+    Width = 1387
+    Panels = <
+      item
+        Width = 700
+      end
+      item
+        Alignment = taCenter
+        Width = 60
+      end
+      item
+        Alignment = taCenter
+        Width = 60
+      end
+      item
+        Alignment = taCenter
+        Width = 60
+      end
+      item
+        Width = 400
+      end>
+    SimplePanel = False
+  end
+  object Panel1: TPanel
+    Left = 0
+    Height = 70
+    Top = 0
+    Width = 1387
+    Align = alTop
+    BevelOuter = bvNone
+    ClientHeight = 70
+    ClientWidth = 1387
+    TabOrder = 0
+    object lblSearch: TLabel
+      Left = 12
+      Height = 20
+      Top = 14
+      Width = 52
+      Caption = 'Search:'
+      ParentColor = False
+    end
+    object edtSearch: TEdit
+      Left = 70
+      Height = 28
+      Top = 10
+      Width = 620
+      Anchors = [akTop, akLeft, akRight]
+      OnChange = edtSearchChange
+      OnKeyDown = edtSearchKeyDown
+      TabOrder = 0
+      TextHint = 'Type a word or phrase - results update as you type'
+    end
+    object btnSearch: TButton
+      Left = 700
+      Height = 28
+      Top = 10
+      Width = 100
+      Action = acSearch
+      Anchors = [akTop, akRight]
+      TabOrder = 1
+    end
+    object btnClear: TButton
+      Left = 806
+      Height = 28
+      Top = 10
+      Width = 110
+      Action = acClearSearch
+      Anchors = [akTop, akRight]
+      TabOrder = 2
+    end
+    object btnPrev: TSpeedButton
+      Left = 940
+      Height = 28
+      Top = 10
+      Width = 130
+      Action = acPrevVerse
+      Anchors = [akTop, akRight]
+    end
+    object btnNext: TSpeedButton
+      Left = 1076
+      Height = 28
+      Top = 10
+      Width = 110
+      Action = acNextVerse
+      Anchors = [akTop, akRight]
+    end
+    object btnGoTo: TSpeedButton
+      Left = 1192
+      Height = 28
+      Top = 10
+      Width = 130
+      Action = acGoTo
+      Anchors = [akTop, akRight]
+    end
+    object lblSearchInfo: TLabel
+      Left = 70
+      Height = 20
+      Top = 44
+      Width = 600
+      Caption = ''
+      ParentColor = False
+    end
+  end
+  object Panel3: TPanel
+    Left = 0
+    Height = 230
+    Top = 544
+    Width = 1387
+    Align = alBottom
+    BevelOuter = bvNone
+    ClientHeight = 230
+    ClientWidth = 1387
+    TabOrder = 1
+    object pgStats: TPageControl
+      Left = 0
+      Height = 230
+      Top = 0
+      Width = 1387
+      ActivePage = tsSummary
+      Align = alClient
+      TabIndex = 0
+      TabOrder = 0
+      object tsSummary: TTabSheet
+        Caption = 'Counts summary'
+        ClientHeight = 197
+        ClientWidth = 1379
+        object memSummary: TMemo
+          Left = 0
+          Height = 197
+          Top = 0
+          Width = 1379
+          Align = alClient
+          Font.Name = 'Consolas'
+          ParentFont = False
+          ReadOnly = True
+          ScrollBars = ssAutoBoth
+          TabOrder = 0
+          WordWrap = False
+        end
+      end
+      object tsBooks: TTabSheet
+        Caption = 'Counts by book'
+        ClientHeight = 197
+        ClientWidth = 1379
+        object lvBooks: TListView
+          Left = 0
+          Height = 197
+          Top = 0
+          Width = 1379
+          Align = alClient
+          Columns = <>
+          GridLines = True
+          ReadOnly = True
+          RowSelect = True
+          TabOrder = 0
+          ViewStyle = vsReport
+          OnColumnClick = lvColumnClick
+        end
+      end
+      object tsChapters: TTabSheet
+        Caption = 'Counts by chapter'
+        ClientHeight = 197
+        ClientWidth = 1379
+        object lvChapters: TListView
+          Left = 0
+          Height = 197
+          Top = 0
+          Width = 1379
+          Align = alClient
+          Columns = <>
+          GridLines = True
+          ReadOnly = True
+          RowSelect = True
+          TabOrder = 0
+          ViewStyle = vsReport
+          OnColumnClick = lvColumnClick
+          OnDblClick = lvChaptersDblClick
+        end
+      end
+    end
+  end
+  object Splitter2: TSplitter
+    Cursor = crVSplit
+    Left = 0
+    Height = 6
+    Top = 538
+    Width = 1387
+    Align = alBottom
+    ResizeAnchor = akBottom
+  end
+  object Panel2: TPanel
+    Left = 0
+    Height = 468
+    Top = 70
+    Width = 280
+    Align = alLeft
+    BevelOuter = bvNone
+    ClientHeight = 468
+    ClientWidth = 280
+    TabOrder = 2
+    object TreeView1: TTreeView
+      Left = 0
+      Height = 468
+      Top = 0
+      Width = 280
+      Align = alClient
+      ReadOnly = True
+      TabOrder = 0
+      OnSelectionChanged = TreeView1SelectionChanged
+      Options = [tvoAutoItemHeight, tvoHideSelection, tvoKeepCollapsedNodes, tvoReadOnly, tvoShowButtons, tvoShowLines, tvoShowRoot, tvoToolTips, tvoThemedDraw]
+    end
+  end
+  object Splitter1: TSplitter
+    Left = 280
+    Height = 468
+    Top = 70
+    Width = 6
+  end
+  object Panel4: TPanel
+    Left = 1050
+    Height = 468
+    Top = 70
+    Width = 337
+    Align = alRight
+    BevelOuter = bvNone
+    ClientHeight = 468
+    ClientWidth = 337
+    TabOrder = 3
+    object lblVerseWords: TLabel
+      Left = 0
+      Height = 20
+      Top = 0
+      Width = 337
+      Align = alTop
+      Caption = '  Words in the selected verse'
+      Font.Style = [fsBold]
+      ParentColor = False
+      ParentFont = False
+    end
+    object lvVerseWords: TListView
+      Left = 0
+      Height = 448
+      Top = 20
+      Width = 337
+      Align = alClient
+      Columns = <
+        item
+          Caption = 'Word'
+          Width = 100
+        end
+        item
+          Alignment = taRightJustify
+          Caption = 'In verse'
+          Width = 60
+        end
+        item
+          Alignment = taRightJustify
+          Caption = 'In Bible'
+          Width = 70
+        end
+        item
+          Alignment = taRightJustify
+          Caption = 'Verses'
+          Width = 70
+        end
+        item
+          Caption = ''
+          Width = 70
+        end>
+      GridLines = True
+      ReadOnly = True
+      RowSelect = True
+      TabOrder = 0
+      ViewStyle = vsReport
+      OnColumnClick = lvColumnClick
+      OnDblClick = lvVerseWordsDblClick
+    end
+  end
+  object Splitter3: TSplitter
+    Left = 1044
+    Height = 468
+    Top = 70
+    Width = 6
+    Align = alRight
+    ResizeAnchor = akRight
+  end
+  object Panel5: TPanel
+    Left = 286
+    Height = 468
+    Top = 70
+    Width = 758
+    Align = alClient
+    BevelOuter = bvNone
+    ClientHeight = 468
+    ClientWidth = 758
+    TabOrder = 4
+    object seReader: TSynEdit
+      Left = 0
+      Height = 220
+      Top = 0
+      Width = 758
+      Align = alTop
+      Font.Height = -16
+      Font.Name = 'Consolas'
+      Font.Pitch = fpFixed
+      Font.Quality = fqClearTypeNatural
+      ParentColor = False
+      ParentFont = False
+      PopupMenu = EditorPopup
+      TabOrder = 0
+      Gutter.Visible = False
+      Gutter.Width = 0
+      Gutter.MouseActions = <>
+      RightGutter.Width = 0
+      RightGutter.MouseActions = <>
+      MouseActions = <>
+      MouseTextActions = <>
+      MouseSelActions = <>
+      Options = [eoAutoIndent, eoHideRightMargin, eoNoSelection, eoScrollPastEol]
+      ReadOnly = True
+      ScrollBars = ssAutoVertical
+      SelectedColor.BackPriority = 50
+      SelectedColor.ForePriority = 50
+      SelectedColor.FramePriority = 50
+      SelectedColor.BoldPriority = 50
+      SelectedColor.ItalicPriority = 50
+      SelectedColor.UnderlinePriority = 50
+      SelectedColor.StrikeOutPriority = 50
+      BracketHighlightStyle = sbhsBoth
+      BracketMatchColor.Background = clNone
+      BracketMatchColor.Foreground = clNone
+      BracketMatchColor.Style = [fsBold]
+      FoldedCodeColor.Background = clNone
+      FoldedCodeColor.Foreground = clGray
+      FoldedCodeColor.FrameColor = clGray
+      MouseLinkColor.Background = clNone
+      MouseLinkColor.Foreground = clBlue
+      LineHighlightColor.Background = clNone
+      LineHighlightColor.Foreground = clNone
+      OnClick = seReaderClick
+      OnKeyUp = seReaderKeyUp
+      OnDblClick = acReaderPickExecute
+    end
+    object Splitter4: TSplitter
+      Cursor = crVSplit
+      Left = 0
+      Height = 6
+      Top = 220
+      Width = 758
+      Align = alTop
+      ResizeAnchor = akTop
+    end
+    object pgResults: TPageControl
+      Left = 0
+      Height = 242
+      Top = 226
+      Width = 758
+      ActivePage = tsSimilar
+      Align = alClient
+      TabIndex = 0
+      TabOrder = 2
+      object tsSimilar: TTabSheet
+        Caption = 'Similar verses'
+        ClientHeight = 209
+        ClientWidth = 750
+        object seSimilar: TSynEdit
+          Left = 0
+          Height = 209
+          Top = 0
+          Width = 758
+          Align = alClient
+          Font.Height = -16
+          Font.Name = 'Consolas'
+          Font.Pitch = fpFixed
+          Font.Quality = fqClearTypeNatural
+          ParentColor = False
+          ParentFont = False
+          PopupMenu = EditorPopup
+          TabOrder = 0
+          Gutter.Visible = False
+          Gutter.Width = 0
+          Gutter.MouseActions = <>
+          RightGutter.Width = 0
+          RightGutter.MouseActions = <>
+          MouseActions = <>
+          MouseTextActions = <>
+          MouseSelActions = <>
+          Options = [eoAutoIndent, eoHideRightMargin, eoNoSelection, eoScrollPastEol]
+          ReadOnly = True
+          ScrollBars = ssAutoVertical
+          SelectedColor.BackPriority = 50
+          SelectedColor.ForePriority = 50
+          SelectedColor.FramePriority = 50
+          SelectedColor.BoldPriority = 50
+          SelectedColor.ItalicPriority = 50
+          SelectedColor.UnderlinePriority = 50
+          SelectedColor.StrikeOutPriority = 50
+          BracketHighlightStyle = sbhsBoth
+          BracketMatchColor.Background = clNone
+          BracketMatchColor.Foreground = clNone
+          BracketMatchColor.Style = [fsBold]
+          FoldedCodeColor.Background = clNone
+          FoldedCodeColor.Foreground = clGray
+          FoldedCodeColor.FrameColor = clGray
+          MouseLinkColor.Background = clNone
+          MouseLinkColor.Foreground = clBlue
+          LineHighlightColor.Background = clNone
+          LineHighlightColor.Foreground = clNone
+          OnDblClick = seResultDblClick
+        end
+      end
+      object tsPhrases: TTabSheet
+        Caption = 'Shared phrases'
+        ClientHeight = 209
+        ClientWidth = 750
+        object sePhrases: TSynEdit
+          Left = 0
+          Height = 209
+          Top = 0
+          Width = 758
+          Align = alClient
+          Font.Height = -16
+          Font.Name = 'Consolas'
+          Font.Pitch = fpFixed
+          Font.Quality = fqClearTypeNatural
+          ParentColor = False
+          ParentFont = False
+          PopupMenu = EditorPopup
+          TabOrder = 0
+          Gutter.Visible = False
+          Gutter.Width = 0
+          Gutter.MouseActions = <>
+          RightGutter.Width = 0
+          RightGutter.MouseActions = <>
+          MouseActions = <>
+          MouseTextActions = <>
+          MouseSelActions = <>
+          Options = [eoAutoIndent, eoHideRightMargin, eoNoSelection, eoScrollPastEol]
+          ReadOnly = True
+          ScrollBars = ssAutoVertical
+          SelectedColor.BackPriority = 50
+          SelectedColor.ForePriority = 50
+          SelectedColor.FramePriority = 50
+          SelectedColor.BoldPriority = 50
+          SelectedColor.ItalicPriority = 50
+          SelectedColor.UnderlinePriority = 50
+          SelectedColor.StrikeOutPriority = 50
+          BracketHighlightStyle = sbhsBoth
+          BracketMatchColor.Background = clNone
+          BracketMatchColor.Foreground = clNone
+          BracketMatchColor.Style = [fsBold]
+          FoldedCodeColor.Background = clNone
+          FoldedCodeColor.Foreground = clGray
+          FoldedCodeColor.FrameColor = clGray
+          MouseLinkColor.Background = clNone
+          MouseLinkColor.Foreground = clBlue
+          LineHighlightColor.Background = clNone
+          LineHighlightColor.Foreground = clNone
+          OnDblClick = seResultDblClick
+        end
+      end
+      object tsXRefs: TTabSheet
+        Caption = 'Cross references'
+        ClientHeight = 209
+        ClientWidth = 750
+        object seXRefs: TSynEdit
+          Left = 0
+          Height = 209
+          Top = 0
+          Width = 758
+          Align = alClient
+          Font.Height = -16
+          Font.Name = 'Consolas'
+          Font.Pitch = fpFixed
+          Font.Quality = fqClearTypeNatural
+          ParentColor = False
+          ParentFont = False
+          PopupMenu = EditorPopup
+          TabOrder = 0
+          Gutter.Visible = False
+          Gutter.Width = 0
+          Gutter.MouseActions = <>
+          RightGutter.Width = 0
+          RightGutter.MouseActions = <>
+          MouseActions = <>
+          MouseTextActions = <>
+          MouseSelActions = <>
+          Options = [eoAutoIndent, eoHideRightMargin, eoNoSelection, eoScrollPastEol]
+          ReadOnly = True
+          ScrollBars = ssAutoVertical
+          SelectedColor.BackPriority = 50
+          SelectedColor.ForePriority = 50
+          SelectedColor.FramePriority = 50
+          SelectedColor.BoldPriority = 50
+          SelectedColor.ItalicPriority = 50
+          SelectedColor.UnderlinePriority = 50
+          SelectedColor.StrikeOutPriority = 50
+          BracketHighlightStyle = sbhsBoth
+          BracketMatchColor.Background = clNone
+          BracketMatchColor.Foreground = clNone
+          BracketMatchColor.Style = [fsBold]
+          FoldedCodeColor.Background = clNone
+          FoldedCodeColor.Foreground = clGray
+          FoldedCodeColor.FrameColor = clGray
+          MouseLinkColor.Background = clNone
+          MouseLinkColor.Foreground = clBlue
+          LineHighlightColor.Background = clNone
+          LineHighlightColor.Foreground = clNone
+          OnDblClick = seResultDblClick
+        end
+      end
+      object tsSearch: TTabSheet
+        Caption = 'Search results'
+        ClientHeight = 209
+        ClientWidth = 750
+        object seSearch: TSynEdit
+          Left = 0
+          Height = 209
+          Top = 0
+          Width = 758
+          Align = alClient
+          Font.Height = -16
+          Font.Name = 'Consolas'
+          Font.Pitch = fpFixed
+          Font.Quality = fqClearTypeNatural
+          ParentColor = False
+          ParentFont = False
+          PopupMenu = EditorPopup
+          TabOrder = 0
+          Gutter.Visible = False
+          Gutter.Width = 0
+          Gutter.MouseActions = <>
+          RightGutter.Width = 0
+          RightGutter.MouseActions = <>
+          MouseActions = <>
+          MouseTextActions = <>
+          MouseSelActions = <>
+          Options = [eoAutoIndent, eoHideRightMargin, eoNoSelection, eoScrollPastEol]
+          ReadOnly = True
+          ScrollBars = ssAutoVertical
+          SelectedColor.BackPriority = 50
+          SelectedColor.ForePriority = 50
+          SelectedColor.FramePriority = 50
+          SelectedColor.BoldPriority = 50
+          SelectedColor.ItalicPriority = 50
+          SelectedColor.UnderlinePriority = 50
+          SelectedColor.StrikeOutPriority = 50
+          BracketHighlightStyle = sbhsBoth
+          BracketMatchColor.Background = clNone
+          BracketMatchColor.Foreground = clNone
+          BracketMatchColor.Style = [fsBold]
+          FoldedCodeColor.Background = clNone
+          FoldedCodeColor.Foreground = clGray
+          FoldedCodeColor.FrameColor = clGray
+          MouseLinkColor.Background = clNone
+          MouseLinkColor.Foreground = clBlue
+          LineHighlightColor.Background = clNone
+          LineHighlightColor.Foreground = clNone
+          OnDblClick = seResultDblClick
+        end
+      end
+    end
+  end
+  object ActionList1: TActionList
+    OnUpdate = ActionList1Update
+    Left = 420
+    Top = 330
+    object acReload: TAction
+      Caption = 'Reload Bible &Data'
+      OnExecute = acReloadExecute
+      ShortCut = 116
+    end
+    object acExport: TAction
+      Caption = '&Export Results...'
+      OnExecute = acExportExecute
+      ShortCut = 16453
+    end
+    object acMinimizeToTray: TAction
+      Caption = '&Minimize to Tray'
+      OnExecute = acMinimizeToTrayExecute
+    end
+    object acExit: TAction
+      Caption = 'E&xit'
+      OnExecute = acExitExecute
+      ShortCut = 16465
+    end
+    object acRestore: TAction
+      Caption = '&Show KJV Truth'
+      OnExecute = acRestoreExecute
+    end
+    object acGoTo: TAction
+      Caption = '&Go to Verse...'
+      Hint = 'Jump to a verse such as John 3:16'
+      OnExecute = acGoToExecute
+      ShortCut = 16455
+    end
+    object acPrevVerse: TAction
+      Caption = '&Previous Verse'
+      Hint = 'Previous verse'
+      OnExecute = acPrevVerseExecute
+      ShortCut = 32805
+    end
+    object acNextVerse: TAction
+      Caption = '&Next Verse'
+      Hint = 'Next verse'
+      OnExecute = acNextVerseExecute
+      ShortCut = 32807
+    end
+    object acPrevChapter: TAction
+      Caption = 'Pre&vious Chapter'
+      Hint = 'Previous chapter'
+      OnExecute = acPrevChapterExecute
+    end
+    object acNextChapter: TAction
+      Caption = 'Ne&xt Chapter'
+      Hint = 'Next chapter'
+      OnExecute = acNextChapterExecute
+    end
+    object acCopyVerse: TAction
+      Caption = '&Copy Verse'
+      Hint = 'Copy the verse and its reference'
+      OnExecute = acCopyVerseExecute
+      ShortCut = 24643
+    end
+    object acReaderPick: TAction
+      Caption = 'Pick Verse in Reader'
+      OnExecute = acReaderPickExecute
+    end
+    object acOpenReference: TAction
+      Caption = '&Open Reference'
+      OnExecute = acOpenReferenceExecute
+    end
+    object acFocusSearch: TAction
+      Caption = '&Find...'
+      OnExecute = acFocusSearchExecute
+      ShortCut = 16454
+    end
+    object acSearch: TAction
+      Caption = '&Search Now'
+      Hint = 'Run the search now'
+      OnExecute = acSearchExecute
+    end
+    object acClearSearch: TAction
+      Caption = '&Clear Search'
+      Hint = 'Clear the search box and results'
+      OnExecute = acClearSearchExecute
+    end
+    object acSearchAsYouType: TAction
+      Caption = 'Search As You &Type'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acModeAll: TAction
+      Caption = '&All Words'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acModeAny: TAction
+      Caption = 'A&ny Word'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acModePhrase: TAction
+      Caption = 'Exact &Phrase'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acScopeBible: TAction
+      Caption = '&Whole Bible'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acScopeOT: TAction
+      Caption = '&Old Testament'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acScopeNT: TAction
+      Caption = '&New Testament'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acScopeBook: TAction
+      Caption = 'Current &Book'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acScopeChapter: TAction
+      Caption = 'Current &Chapter'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acCaseSensitive: TAction
+      Caption = '&Case Sensitive'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acWholeWords: TAction
+      Caption = 'Whole &Words Only'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acIncludeStopWords: TAction
+      Caption = 'Include &Stop Words'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acIncludePossessives: TAction
+      Caption = 'Count P&ossessive Forms'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acIncludeSupplied: TAction
+      Caption = 'Count S&upplied [italic] Words'
+      OnExecute = OptionActionExecute
+      Tag = 1
+    end
+    object acCmpStopWords: TAction
+      Caption = 'Include &Stop Words'
+      OnExecute = OptionActionExecute
+      Tag = 2
+    end
+    object acCmpSupplied: TAction
+      Caption = 'Include S&upplied [italic] Words'
+      OnExecute = OptionActionExecute
+      Tag = 2
+    end
+    object acCmpOtherTestament: TAction
+      Caption = '&Other Testament Only'
+      OnExecute = OptionActionExecute
+      Tag = 2
+    end
+    object acRefreshCompare: TAction
+      Caption = '&Refresh Comparison'
+      OnExecute = acRefreshCompareExecute
+      ShortCut = 16466
+    end
+    object acHighlightNames: TAction
+      Caption = 'Highlight &Names'
+      OnExecute = OptionActionExecute
+      Tag = 3
+    end
+    object acSettings: TAction
+      Caption = '&Settings...'
+      Hint = 'Highlight names, stop words and compare settings'
+      OnExecute = acSettingsExecute
+      ShortCut = 113
+    end
+    object acAbout: TAction
+      Caption = '&About KJV Truth'
+      OnExecute = acAboutExecute
+    end
+    object acOpenFolder: TAction
+      Caption = 'Open Program &Folder'
+      OnExecute = acOpenFolderExecute
+    end
+  end
+  object MainMenu1: TMainMenu
+    Left = 520
+    Top = 330
+    object mi1: TMenuItem
+      Caption = '&File'
+      object mi2: TMenuItem
+        Action = acReload
+      end
+      object mi3: TMenuItem
+        Action = acExport
+      end
+      object mi4: TMenuItem
+        Caption = '-'
+      end
+      object mi5: TMenuItem
+        Action = acMinimizeToTray
+      end
+      object mi6: TMenuItem
+        Caption = '-'
+      end
+      object mi7: TMenuItem
+        Action = acExit
+      end
+    end
+    object mi8: TMenuItem
+      Caption = '&Read'
+      object mi9: TMenuItem
+        Action = acGoTo
+      end
+      object mi10: TMenuItem
+        Action = acPrevVerse
+      end
+      object mi11: TMenuItem
+        Action = acNextVerse
+      end
+      object mi12: TMenuItem
+        Caption = '-'
+      end
+      object mi13: TMenuItem
+        Action = acPrevChapter
+      end
+      object mi14: TMenuItem
+        Action = acNextChapter
+      end
+      object mi15: TMenuItem
+        Caption = '-'
+      end
+      object mi16: TMenuItem
+        Action = acCopyVerse
+      end
+      object mi17: TMenuItem
+        Action = acOpenReference
+      end
+    end
+    object mi18: TMenuItem
+      Caption = '&Search'
+      object mi19: TMenuItem
+        Action = acFocusSearch
+      end
+      object mi20: TMenuItem
+        Action = acSearch
+      end
+      object mi21: TMenuItem
+        Action = acClearSearch
+      end
+      object mi22: TMenuItem
+        Caption = '-'
+      end
+      object mi23: TMenuItem
+        Action = acSearchAsYouType
+      end
+      object mi24: TMenuItem
+        Caption = '-'
+      end
+      object mi25: TMenuItem
+        Caption = 'Search &Mode'
+        object mi26: TMenuItem
+          Action = acModeAll
+        end
+        object mi27: TMenuItem
+          Action = acModeAny
+        end
+        object mi28: TMenuItem
+          Action = acModePhrase
+        end
+      end
+      object mi29: TMenuItem
+        Caption = 'Search S&cope'
+        object mi30: TMenuItem
+          Action = acScopeBible
+        end
+        object mi31: TMenuItem
+          Action = acScopeOT
+        end
+        object mi32: TMenuItem
+          Action = acScopeNT
+        end
+        object mi33: TMenuItem
+          Action = acScopeBook
+        end
+        object mi34: TMenuItem
+          Action = acScopeChapter
+        end
+      end
+      object mi35: TMenuItem
+        Caption = '-'
+      end
+      object mi36: TMenuItem
+        Action = acCaseSensitive
+      end
+      object mi37: TMenuItem
+        Action = acWholeWords
+      end
+      object mi38: TMenuItem
+        Action = acIncludeStopWords
+      end
+      object mi39: TMenuItem
+        Action = acIncludePossessives
+      end
+      object mi40: TMenuItem
+        Action = acIncludeSupplied
+      end
+    end
+    object mi41: TMenuItem
+      Caption = '&Compare'
+      object mi42: TMenuItem
+        Action = acCmpStopWords
+      end
+      object mi43: TMenuItem
+        Action = acCmpSupplied
+      end
+      object mi44: TMenuItem
+        Action = acCmpOtherTestament
+      end
+      object mi45: TMenuItem
+        Caption = '-'
+      end
+      object mi46: TMenuItem
+        Action = acRefreshCompare
+      end
+    end
+    object mi47: TMenuItem
+      Caption = '&View'
+      object mi48: TMenuItem
+        Action = acHighlightNames
+      end
+    end
+    object mi49: TMenuItem
+      Caption = '&Tools'
+      object mi50: TMenuItem
+        Action = acSettings
+      end
+    end
+    object mi51: TMenuItem
+      Caption = '&Help'
+      object mi52: TMenuItem
+        Action = acAbout
+      end
+      object mi53: TMenuItem
+        Action = acOpenFolder
+      end
+    end
+  end
+  object EditorPopup: TPopupMenu
+    Left = 620
+    Top = 330
+    object pm1: TMenuItem
+      Action = acCopyVerse
+    end
+    object pm2: TMenuItem
+      Action = acOpenReference
+    end
+  end
+  object TrayMenu: TPopupMenu
+    Left = 720
+    Top = 330
+    object tm1: TMenuItem
+      Action = acRestore
+    end
+    object tm2: TMenuItem
+      Action = acSettings
+    end
+    object tm3: TMenuItem
+      Caption = '-'
+    end
+    object tm4: TMenuItem
+      Action = acExit
+    end
+  end
+  object TrayIcon1: TTrayIcon
+    PopupMenu = TrayMenu
+    OnDblClick = TrayIcon1DblClick
+    Visible = True
+    Left = 820
+    Top = 330
+  end
+  object SearchTimer: TTimer
+    Enabled = False
+    Interval = 350
+    OnTimer = SearchTimerTimer
+    Left = 420
+    Top = 400
+  end
+  object StatusTimer: TTimer
+    Interval = 400
+    OnTimer = StatusTimerTimer
+    Left = 520
+    Top = 400
+  end
+  object SaveDialog1: TSaveDialog
+    DefaultExt = '.txt'
+    Filter = 'Text files|*.txt|All files|*.*'
+    Options = [ofOverwritePrompt, ofEnableSizing]
+    Left = 620
+    Top = 400
+  end
+end

@@ -1,0 +1,20 @@
+# Compiled binaries and FPC/Lazarus build artifacts
+*.exe
+*.dll
+*.o
+*.ppu
+*.a
+*.compiled
+*.or
+*.rsj
+*.dbg
+lib/
+tests/lib/
+backup/
+
+# Lazarus session and local user state
+*.lps
+kjvtruth.ini
+crash.log
+*.bak
+*~

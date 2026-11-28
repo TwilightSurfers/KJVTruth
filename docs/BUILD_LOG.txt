@@ -1,0 +1,435 @@
+KJV Truth - Build & Verification Log
+Date: 2026-11-28 08:41:24 -06:00
+Lazarus / lazbuild: 4.8
+FPC: 3.2.2
+
+=== 1. Clean Build: KJVTruth.lpi (lazbuild -B) ===
+Hint: (lazbuild) Primary config path: "C:\Users\User\AppData\Local\lazarus"
+Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
+Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
+Hint: (lazarus) Project needs building: SrcFile outdated Project
+Info: (lazarus) Execute Title="Compile Project, Target: C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.exe"
+Info: (lazarus) Working Directory="C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\"
+Info: (lazarus) Executable="C:\lazarus\fpc\3.2.2\bin\i386-win32\fpc.exe"
+Info: (lazarus) Param[0]="-MObjFPC"
+Info: (lazarus) Param[1]="-Scghi"
+Info: (lazarus) Param[2]="-O1"
+Info: (lazarus) Param[3]="-gw3"
+Info: (lazarus) Param[4]="-gl"
+Info: (lazarus) Param[5]="-WG"
+Info: (lazarus) Param[6]="-l"
+Info: (lazarus) Param[7]="-vewnhibq"
+Info: (lazarus) Param[8]="-FiC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\lib\i386-win32"
+Info: (lazarus) Param[9]="-FuC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\"
+Info: (lazarus) Param[10]="-FuC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\src"
+Info: (lazarus) Param[11]="-FuC:\lazarus\components\synedit\units\i386-win32\win32"
+Info: (lazarus) Param[12]="-FuC:\lazarus\components\lazcontrols\lib\i386-win32\win32"
+Info: (lazarus) Param[13]="-FuC:\lazarus\lcl\units\i386-win32\win32"
+Info: (lazarus) Param[14]="-FuC:\lazarus\lcl\units\i386-win32"
+Info: (lazarus) Param[15]="-FuC:\lazarus\components\lazedit\lib\i386-win32"
+Info: (lazarus) Param[16]="-FuC:\lazarus\components\freetype\lib\i386-win32"
+Info: (lazarus) Param[17]="-FuC:\lazarus\components\lazutils\lib\i386-win32"
+Info: (lazarus) Param[18]="-FuC:\lazarus\packager\units\i386-win32"
+Info: (lazarus) Param[19]="-FUC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\lib\i386-win32\"
+Info: (lazarus) Param[20]="-FEC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\"
+Info: (lazarus) Param[21]="-oC:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.exe"
+Info: (lazarus) Param[22]="-dLCL"
+Info: (lazarus) Param[23]="-dLCLwin32"
+Info: (lazarus) Param[24]="KJVTruth.lpr"
+Info: (lazarus) Param[25]="-B"
+Hint: (11030) Start of reading config file C:\lazarus\fpc\3.2.2\bin\i386-win32\fpc.cfg
+Hint: (11031) End of reading config file C:\lazarus\fpc\3.2.2\bin\i386-win32\fpc.cfg
+Free Pascal Compiler version 3.2.2 [2026/06/06] for i386
+Copyright (c) 1993-2021 by Florian Klaempfl and others
+(1002) Target OS: Win32 for i386
+(3104) Compiling KJVTruth.lpr
+(3104) Compiling .\src\kjvunitmain.pas
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(26,12) Warning: (5079) Unit "SynEditWrappedView" is experimental
+(3104) Compiling .\src\bibledata.pas
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<BibleData.TPair<System.AnsiString,System.LongInt>>.GetEnumerator:TEnumerator$1<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>>;" marked as inline is not inlined
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcBD3F46F5" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc9F312717>):Boolean;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcBD3F46F5" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcBD3F46F5>):LongInt;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcF0BE3CFB" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc6824777A>):Boolean;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcF0BE3CFB" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcF0BE3CFB>;<var AnsiString>):AnsiString;
+Hint: (5024) Parameter "AFrom" not used
+Hint: (5024) Parameter "ATo" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\bibledata.pas(153,16) Hint: (5091) Local variable "S" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\bibledata.pas(327,21) Hint: (5091) Local variable "LastSeen" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\bibledata.pas(350,17) Hint: (5091) Local variable "Fill" of a managed type does not seem to be initialized
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.AnsiString,BIBLEDATA.TCustomList$1$crc6824777A.PT>.T" never used
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.LongInt,BIBLEDATA.TCustomList$1$crc9F312717.PT>.T" never used
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>,BIBLEDATA.TCustomList$1$crc44EAE47B.PT>.T" never used
+(3104) Compiling .\src\searchengine.pas
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(396,17) Hint: (5091) Local variable "Inc_" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(585,20) Hint: (5091) Local variable "TermOcc" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(586,28) Hint: (5091) Local variable "LastTermChapter" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(587,25) Hint: (5091) Local variable "LastTermBook" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\searchengine.pas(742,17) Hint: (5091) Local variable "Inc_" of a managed type does not seem to be initialized
+(3104) Compiling .\src\compareengine.pas
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(155,17) Hint: (5091) Local variable "Seen" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(174,23) Hint: (5091) Local variable "Candidates" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(187,20) Hint: (5091) Local variable "Present" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(254,18) Hint: (5092) Variable "Idx" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(270,19) Hint: (5091) Local variable "SrcIds" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(276,23) Hint: (5091) Local variable "Candidates" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(292,17) Hint: (5091) Local variable "Prev" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\compareengine.pas(293,16) Hint: (5091) Local variable "Cur" of a managed type does not seem to be initialized
+(3104) Compiling .\src\crossrefs.pas
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\crossrefs.pas(176,17) Hint: (5091) Local variable "Fill" of a managed type does not seem to be initialized
+(3104) Compiling .\src\highlightrules.pas
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<HighlightRules.TPair<System.AnsiString,System.LongInt>>.GetEnumerator:TEnumerator$1<HIGHLIGHTRULES.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>>;" marked as inline is not inlined
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcBD3F46F5" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc9F312717>):Boolean;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcBD3F46F5" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcBD3F46F5>):LongInt;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcF0BE3CFB" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc6824777A>):Boolean;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcF0BE3CFB" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcF0BE3CFB>;<var AnsiString>):AnsiString;
+Hint: (5024) Parameter "AFrom" not used
+Hint: (5024) Parameter "ATo" not used
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.AnsiString,HIGHLIGHTRULES.TCustomList$1$crc6824777A.PT>.T" never used
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.LongInt,HIGHLIGHTRULES.TCustomList$1$crc9F312717.PT>.T" never used
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<HIGHLIGHTRULES.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>,HIGHLIGHTRULES.TCustomList$1$crc84860B83.PT>.T" never used
+(3104) Compiling .\src\kjvhighlighter.pas
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvhighlighter.pas(67,34) Hint: (5024) Parameter "Index" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvhighlighter.pas(23,61) Hint: (5023) Unit "SynEditTypes" not used in KJVHighlighter
+(3104) Compiling .\src\appsettings.pas
+(3104) Compiling .\src\resultview.pas
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(179,10) Hint: (4080) Converting the operands to "Int64" before doing the subtract could prevent overflow errors.
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(224,18) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(265,18) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(292,19) Hint: (5091) Local variable "Seen" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(293,22) Hint: (5091) Local variable "InVerse" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(295,20) Hint: (5091) Local variable "Words" of a managed type does not seem to be initialized
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\resultview.pas(312,18) Hint: (4055) Conversion between ordinals and pointers is not portable
+(3104) Compiling .\src\settingsform.pas
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(92,26) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(94,30) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(90,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(91,39) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(91,56) Hint: (5024) Parameter "User" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(83,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(84,35) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(88,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(87,33) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(85,35) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(93,30) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(86,37) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\settingsform.pas(89,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(265,21) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(281,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(282,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(202,26) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(203,27) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(201,30) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(204,37) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(214,33) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(505,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(510,26) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(516,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(588,23) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(215,41) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(199,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(200,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(200,64) Hint: (5024) Parameter "Shift" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(209,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(196,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(179,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(183,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(198,60) Hint: (5024) Parameter "Handled" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(193,39) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(191,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(187,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(190,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(186,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(184,29) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(192,35) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(210,29) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(211,29) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(211,61) Hint: (5024) Parameter "Shift" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(189,38) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(212,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(942,17) Hint: (4055) Conversion between ordinals and pointers is not portable
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(205,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(207,36) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(180,34) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(194,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(182,31) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(185,39) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(195,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(181,29) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(197,33) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(178,30) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(188,35) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\.\src\kjvunitmain.pas(213,32) Hint: (5024) Parameter "Sender" not used
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(13,36) Hint: (5023) Unit "SettingsForm" not used in KJVTruth
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(13,61) Hint: (5023) Unit "SearchEngine" not used in KJVTruth
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,3) Hint: (5023) Unit "CompareEngine" not used in KJVTruth
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,18) Hint: (5023) Unit "CrossRefs" not used in KJVTruth
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,29) Hint: (5023) Unit "HighlightRules" not used in KJVTruth
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,45) Hint: (5023) Unit "KJVHighlighter" not used in KJVTruth
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,61) Hint: (5023) Unit "AppSettings" not used in KJVTruth
+C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.lpr(14,74) Hint: (5023) Unit "ResultView" not used in KJVTruth
+(9022) Compiling resource C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\lib\i386-win32\KJVTruth.or
+(9015) Linking C:\Users\User\Desktop\Needs-Building\KJVTruth-Bible\KJVTruth.exe
+(1008) 5235 lines compiled, 4.2 sec, 2344016 bytes code, 127892 bytes data
+(1021) 9 warning(s) issued
+(1022) 107 hint(s) issued
+(1023) 12 note(s) issued
+Info: (lazarus) [TCompiler.Compile] end
+Exit code: 0
+
+=== 2. Console Test Build: tests\KJVTruthTests.lpr ===
+Free Pascal Compiler version 3.2.2 [2026/06/06] for x86_64
+Copyright (c) 1993-2021 by Florian Klaempfl and others
+Target OS: Win64 for x64
+Compiling tests\KJVTruthTests.lpr
+Compiling .\src\bibledata.pas
+generics.collections.pas(1186,20) Note: Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
+generics.collections.pas(1186,20) Note: Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
+generics.collections.pas(1186,20) Note: Call to subroutine "function TEnumerable<BibleData.TPair<System.AnsiString,System.LongInt>>.GetEnumerator:TEnumerator$1<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>>;" marked as inline is not inlined
+generics.dictionaries.inc(191,92) Warning: Constructing a class "TCustomDictionaryEnumerator$4$crc408E234B" with abstract method "DoMoveNext"
+generics.dictionaries.inc(191,92) Warning: Constructing a class "TCustomDictionaryEnumerator$4$crc408E234B" with abstract method "GetCurrent"
+generics.dictionaries.inc(191,92) Warning: Constructing a class "TCustomDictionaryEnumerator$4$crc0D0F5945" with abstract method "DoMoveNext"
+generics.dictionaries.inc(191,92) Warning: Constructing a class "TCustomDictionaryEnumerator$4$crc0D0F5945" with abstract method "GetCurrent"
+generics.collections.pas(144,52) Note: Private type "TCustomPointersEnumerator$2<SYSTEM.AnsiString,BIBLEDATA.TCustomList$1$crc6824777A.PT>.T" never used
+generics.collections.pas(144,52) Note: Private type "TCustomPointersEnumerator$2<SYSTEM.LongInt,BIBLEDATA.TCustomList$1$crc9F312717.PT>.T" never used
+generics.collections.pas(144,52) Note: Private type "TCustomPointersEnumerator$2<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>,BIBLEDATA.TCustomList$1$crcE2A40F49.PT>.T" never used
+Compiling .\src\searchengine.pas
+Compiling .\src\compareengine.pas
+Compiling .\src\crossrefs.pas
+Linking tests\KJVTruthTests.exe
+2525 lines compiled, 1.8 sec, 361792 bytes code, 32676 bytes data
+4 warning(s) issued
+6 note(s) issued
+Exit code: 0
+
+=== 3. Unit & Consistency Tests: tests\KJVTruthTests.exe ===
+PASS  verse count = 31102 (31102)
+PASS  book count = 66 (66)
+PASS  chapter count = 1189 (1189)
+PASS  verse numbers run 1..n in every chapter
+PASS  Psalm 119:176 exists
+PASS  Psalm 119:177 does not exist
+PASS  John 11:35 = "Jesus wept."
+PASS  total words = 790686
+TOTALWORDS|790686
+DISTINCTWORDS|12562|13532
+COUNT|ci|God|4470|3891
+PASS  word God: term "God" book/chapter/testament totals agree (4470)
+PASS  word God: matching-verse totals agree (4470)
+PASS  word God: highlighted spans = occurrences (4470 = 4470)
+COUNT|ci|LORD|7970|6749
+PASS  word LORD: term "LORD" book/chapter/testament totals agree (7970)
+PASS  word LORD: matching-verse totals agree (7970)
+PASS  word LORD: highlighted spans = occurrences (7970 = 7970)
+COUNT|ci|Jesus|983|942
+PASS  word Jesus: term "Jesus" book/chapter/testament totals agree (983)
+PASS  word Jesus: matching-verse totals agree (983)
+PASS  word Jesus: highlighted spans = occurrences (983 = 983)
+COUNT|ci|Christ|571|532
+PASS  word Christ: term "Christ" book/chapter/testament totals agree (571)
+PASS  word Christ: matching-verse totals agree (571)
+PASS  word Christ: highlighted spans = occurrences (571 = 571)
+COUNT|ci|love|311|281
+PASS  word love: term "love" book/chapter/testament totals agree (311)
+PASS  word love: matching-verse totals agree (311)
+PASS  word love: highlighted spans = occurrences (311 = 311)
+COUNT|ci|faith|247|231
+PASS  word faith: term "faith" book/chapter/testament totals agree (247)
+PASS  word faith: matching-verse totals agree (247)
+PASS  word faith: highlighted spans = occurrences (247 = 247)
+COUNT|ci|grace|170|159
+PASS  word grace: term "grace" book/chapter/testament totals agree (170)
+PASS  word grace: matching-verse totals agree (170)
+PASS  word grace: highlighted spans = occurrences (170 = 170)
+COUNT|ci|the|64016|24123
+PASS  word the: term "the" book/chapter/testament totals agree (64016)
+PASS  word the: matching-verse totals agree (64016)
+PASS  word the: highlighted spans = occurrences (64016 = 64016)
+COUNT|ci|and|51709|23872
+PASS  word and: term "and" book/chapter/testament totals agree (51709)
+PASS  word and: matching-verse totals agree (51709)
+PASS  word and: highlighted spans = occurrences (51709 = 51709)
+COUNT|ci|heaven|583|551
+PASS  word heaven: term "heaven" book/chapter/testament totals agree (583)
+PASS  word heaven: matching-verse totals agree (583)
+PASS  word heaven: highlighted spans = occurrences (583 = 583)
+COUNT|ci|Israel|2575|2300
+PASS  word Israel: term "Israel" book/chapter/testament totals agree (2575)
+PASS  word Israel: matching-verse totals agree (2575)
+PASS  word Israel: highlighted spans = occurrences (2575 = 2575)
+COUNT|ci|David|1139|968
+PASS  word David: term "David" book/chapter/testament totals agree (1139)
+PASS  word David: matching-verse totals agree (1139)
+PASS  word David: highlighted spans = occurrences (1139 = 1139)
+COUNT|ci|Moses|848|784
+PASS  word Moses: term "Moses" book/chapter/testament totals agree (848)
+PASS  word Moses: matching-verse totals agree (848)
+PASS  word Moses: highlighted spans = occurrences (848 = 848)
+COUNT|ci|spirit|505|456
+PASS  word spirit: term "spirit" book/chapter/testament totals agree (505)
+PASS  word spirit: matching-verse totals agree (505)
+PASS  word spirit: highlighted spans = occurrences (505 = 505)
+COUNT|ci|joint-heirs|1|1
+PASS  word joint-heirs: term "joint-heirs" book/chapter/testament totals agree (1)
+PASS  word joint-heirs: matching-verse totals agree (1)
+PASS  word joint-heirs: highlighted spans = occurrences (1 = 1)
+COUNT|ci|God-ward|3|3
+PASS  word God-ward: term "God-ward" book/chapter/testament totals agree (3)
+PASS  word God-ward: matching-verse totals agree (3)
+PASS  word God-ward: highlighted spans = occurrences (3 = 3)
+COUNT|ci|sin|448|389
+PASS  word sin: term "sin" book/chapter/testament totals agree (448)
+PASS  word sin: matching-verse totals agree (448)
+PASS  word sin: highlighted spans = occurrences (448 = 448)
+COUNT|ci|blood|447|375
+PASS  word blood: term "blood" book/chapter/testament totals agree (447)
+PASS  word blood: matching-verse totals agree (447)
+PASS  word blood: highlighted spans = occurrences (447 = 447)
+COUNT|ci|amen|78|72
+PASS  word amen: term "amen" book/chapter/testament totals agree (78)
+PASS  word amen: matching-verse totals agree (78)
+PASS  word amen: highlighted spans = occurrences (78 = 78)
+COUNT|ci|selah|75|75
+PASS  word selah: term "selah" book/chapter/testament totals agree (75)
+PASS  word selah: matching-verse totals agree (75)
+PASS  word selah: highlighted spans = occurrences (75 = 75)
+COUNT|ci|hell|54|54
+PASS  word hell: term "hell" book/chapter/testament totals agree (54)
+PASS  word hell: matching-verse totals agree (54)
+PASS  word hell: highlighted spans = occurrences (54 = 54)
+COUNT|ci|mercy|276|261
+PASS  word mercy: term "mercy" book/chapter/testament totals agree (276)
+PASS  word mercy: matching-verse totals agree (276)
+PASS  word mercy: highlighted spans = occurrences (276 = 276)
+COUNT|ci|truth|237|224
+PASS  word truth: term "truth" book/chapter/testament totals agree (237)
+PASS  word truth: matching-verse totals agree (237)
+PASS  word truth: highlighted spans = occurrences (237 = 237)
+COUNT|ci|word|699|675
+PASS  word word: term "word" book/chapter/testament totals agree (699)
+PASS  word word: matching-verse totals agree (699)
+PASS  word word: highlighted spans = occurrences (699 = 699)
+COUNT|ci|light|272|235
+PASS  word light: term "light" book/chapter/testament totals agree (272)
+PASS  word light: matching-verse totals agree (272)
+PASS  word light: highlighted spans = occurrences (272 = 272)
+COUNT|cs|God|4103|3574
+PASS  word God: term "God" book/chapter/testament totals agree (4103)
+PASS  word God: matching-verse totals agree (4103)
+PASS  word God: highlighted spans = occurrences (4103 = 4103)
+COUNT|cs|GOD|310|300
+PASS  word GOD: term "GOD" book/chapter/testament totals agree (310)
+PASS  word GOD: matching-verse totals agree (310)
+PASS  word GOD: highlighted spans = occurrences (310 = 310)
+COUNT|cs|god|57|51
+PASS  word god: term "god" book/chapter/testament totals agree (57)
+PASS  word god: matching-verse totals agree (57)
+PASS  word god: highlighted spans = occurrences (57 = 57)
+COUNT|cs|LORD|6580|5555
+PASS  word LORD: term "LORD" book/chapter/testament totals agree (6580)
+PASS  word LORD: matching-verse totals agree (6580)
+PASS  word LORD: highlighted spans = occurrences (6580 = 6580)
+COUNT|cs|Lord|1145|1079
+PASS  word Lord: term "Lord" book/chapter/testament totals agree (1145)
+PASS  word Lord: matching-verse totals agree (1145)
+PASS  word Lord: highlighted spans = occurrences (1145 = 1145)
+COUNT|cs|lord|245|214
+PASS  word lord: term "lord" book/chapter/testament totals agree (245)
+PASS  word lord: matching-verse totals agree (245)
+PASS  word lord: highlighted spans = occurrences (245 = 245)
+COUNT|cs|Spirit|169|155
+PASS  word Spirit: term "Spirit" book/chapter/testament totals agree (169)
+PASS  word Spirit: matching-verse totals agree (169)
+PASS  word Spirit: highlighted spans = occurrences (169 = 169)
+COUNT|cs|spirit|336|309
+PASS  word spirit: term "spirit" book/chapter/testament totals agree (336)
+PASS  word spirit: matching-verse totals agree (336)
+PASS  word spirit: highlighted spans = occurrences (336 = 336)
+PHRASE|son of man|197|193
+PASS  phrase son of man: term "son of man" book/chapter/testament totals agree (197)
+PASS  phrase son of man: matching-verse totals agree (197)
+PASS  phrase son of man: highlighted spans = occurrences (197 = 197)
+PHRASE|holy ghost|90|89
+PASS  phrase holy ghost: term "holy ghost" book/chapter/testament totals agree (90)
+PASS  phrase holy ghost: matching-verse totals agree (90)
+PASS  phrase holy ghost: highlighted spans = occurrences (90 = 90)
+PASS  all words "faith hope charity" -> 1 verses
+PASS  all words faith hope charity: term "faith" book/chapter/testament totals agree (247)
+PASS  all words faith hope charity: term "hope" book/chapter/testament totals agree (130)
+PASS  all words faith hope charity: term "charity" book/chapter/testament totals agree (28)
+PASS  all words faith hope charity: matching-verse totals agree (4)
+PASS  all words faith hope charity: highlighted spans = occurrences (4 = 4)
+PASS  stop-word-only query is refused when stop words are off
+SUBSTR|god|4788|4118
+PASS  substring god: term "god" book/chapter/testament totals agree (4788)
+PASS  substring god: matching-verse totals agree (4788)
+PASS  substring god: highlighted spans = occurrences (4788 = 4788)
+GLOB|bless*|522|463
+PASS  wildcard bless*: term "bless*" book/chapter/testament totals agree (522)
+PASS  wildcard bless*: matching-verse totals agree (522)
+PASS  wildcard bless*: highlighted spans = occurrences (522 = 522)
+NOPOSS|god|4444|3876
+POSSONLY|god's|26|25
+PASS  brother total > 0
+PASS  brother: 367 plain + 35 possessive = 402 total
+NOSUPPLIED|was|3067|2594
+PASS  New Testament scope has no Old Testament hits
+      shared phrase with Deut 8:3: "but by every [word] that proceedeth out of the mouth of" (11 words)
+PASS  Matthew 4:4 shares a phrase with Deuteronomy 8:3
+PASS  Deuteronomy 8:3 is among the verses similar to Matthew 4:4
+PASS  cross references link Matthew 4:4 and Deuteronomy 8:3
+XREFS|344794|skipped 5
+
+132 checks, 0 failures
+Exit code: 0
+
+=== 4. Independent Regex Verification: tests\verify_counts.ps1 ===
+Verses read independently: 31102
+OK  ci God            4470 occurrences in   3891 verses
+OK  ci LORD           7970 occurrences in   6749 verses
+OK  ci Jesus           983 occurrences in    942 verses
+OK  ci Christ          571 occurrences in    532 verses
+OK  ci love            311 occurrences in    281 verses
+OK  ci faith           247 occurrences in    231 verses
+OK  ci grace           170 occurrences in    159 verses
+OK  ci the           64016 occurrences in  24123 verses
+OK  ci and           51709 occurrences in  23872 verses
+OK  ci heaven          583 occurrences in    551 verses
+OK  ci Israel         2575 occurrences in   2300 verses
+OK  ci David          1139 occurrences in    968 verses
+OK  ci Moses           848 occurrences in    784 verses
+OK  ci spirit          505 occurrences in    456 verses
+OK  ci joint-heirs       1 occurrences in      1 verses
+OK  ci God-ward          3 occurrences in      3 verses
+OK  ci sin             448 occurrences in    389 verses
+OK  ci blood           447 occurrences in    375 verses
+OK  ci amen             78 occurrences in     72 verses
+OK  ci selah            75 occurrences in     75 verses
+OK  ci hell             54 occurrences in     54 verses
+OK  ci mercy           276 occurrences in    261 verses
+OK  ci truth           237 occurrences in    224 verses
+OK  ci word            699 occurrences in    675 verses
+OK  ci light           272 occurrences in    235 verses
+OK  cs God            4103 occurrences in   3574 verses
+OK  cs GOD             310 occurrences in    300 verses
+OK  cs god              57 occurrences in     51 verses
+OK  cs LORD           6580 occurrences in   5555 verses
+OK  cs Lord           1145 occurrences in   1079 verses
+OK  cs lord            245 occurrences in    214 verses
+OK  cs Spirit          169 occurrences in    155 verses
+OK  cs spirit          336 occurrences in    309 verses
+OK  phrase son of man      197 occurrences in    193 verses
+OK  phrase holy ghost       90 occurrences in     89 verses
+35 independent comparisons, 0 mismatches
+Exit code: 0

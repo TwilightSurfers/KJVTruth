@@ -1,0 +1,105 @@
+# KJV Truth
+
+**KJV Only Electronic Bible — KJV Truth Revealed**
+
+A fast, human-editable Lazarus / Free Pascal desktop application for studying the King James Version (Pure Cambridge Edition) of the Bible. Compare any verse you are reading with similar verses, shared phrases (including Old Testament quotations in the New Testament), and cross-references, while running live search-as-you-type queries with 100% accurate occurrence counts.
+
+**Author:** Elmer Twilley Jr. (Twilight Surfers Development)  
+**Repository:** https://github.com/TwilightSurfers/KJVTruth
+
+---
+
+## Features
+
+- **Verse Comparison & Cross-References**
+  - **Similar Verses:** Ranks verses across the Bible by inverse-document-frequency (IDF) word weight so rare names and key doctrinal terms carry more weight than common words.
+  - **Shared Phrases:** Finds the longest consecutive runs of shared words between the selected verse and every other verse (ideal for spotting Old Testament passages quoted in the New Testament, repeated sayings, and parallel accounts).
+  - **Cross-References:** Integrates over 344,000 community-verified cross-references (`cross_references.txt`), showing both outgoing references (*Refers to*) and incoming references (*Referred to by*), with an optional **Other Testament Only** filter.
+  - **Words in Verse Panel:** Lists every word in the selected verse with its count in the verse, total Bible-wide occurrences, and verse count; double-click any word to search it.
+
+- **Live Search-As-You-Type (Top Panel)**
+  - Updates results automatically as you type (configurable minimum character count and debounce delay), or immediately on `Enter` / **Search Now**.
+  - Supports **All Words**, **Any Word**, and **Exact Phrase** modes, quoted phrases (`"son of man"`), wildcards (`bless*`, `?od`), and possessive-only queries (`God's`).
+  - Scope filters: **Whole Bible**, **Old Testament**, **New Testament**, **Current Book**, and **Current Chapter**.
+  - Main menu checkable options under **Search** and **Compare**:
+    - **Include Stop Words** (off by default so common words like *the*, *and*, *of* are excluded unless desired)
+    - **Case Sensitive** (`LORD` vs. `Lord` vs. `lord`)
+    - **Whole Words Only** vs. substring matching
+    - **Count Possessive Forms** (`God’s`, `sons’`)
+    - **Count Supplied [italic] Words** (KJV bracketed supplied words)
+
+- **Detailed, 100% Accurate Counts (Bottom Panel)**
+  - **Counts Summary:** Total occurrences in scope, occurrences in matching verses, matching verses/chapters/books, Old vs. New Testament split, word frequency (percentage and *1 in N words*), first and last occurrence, highest count in a single verse/chapter/book, and exact capitalized word-form breakdown.
+  - **Counts by Book:** Sortable table of verses, hits, % of all hits, hits per 1,000 words, and per-term columns, with a pinned **TOTAL** row.
+  - **Counts by Chapter:** Sortable per-chapter breakdown; double-click any chapter to jump straight to it.
+  - **Export Results:** Save the full summary and all matching verses to a plain-text file.
+
+- **Flexible Custom Name Highlighter**
+  - Custom `TSynEdit` highlighter (`TKJVHighlighter`) that highlights important biblical names and phrases (*God / LORD*, *Jesus Christ*, *Holy Spirit*, *Patriarchs and prophets*, *Apostles and disciples*, *Adversary*) alongside active search hits.
+  - Managed via **Tools → Settings → Highlighted names** with live preview, custom groups, colors, bold/italic styles, case-sensitivity, enable/disable checkboxes, and priority ordering.
+
+- **Human-Editable Lazarus Desktop Architecture**
+  - Built in full compliance with `Lazurus-Pascal-Skill/SKILL.md`:
+    - Plain-text, human-editable source (`.pas`, `.lfm`, `.lpi`, `.lpr`) and plain-text config files (`kjvtruth.ini`, `highlights.ini`, `stopwords.txt`) stored next to the executable.
+    - All visual commands routed through `TActionList` actions bound to the `TMainMenu`, buttons, speed buttons, and popup menus.
+    - `TStatusBar` displaying live status, search stats, and keyboard lock states (`INS`/`OVR`, `CAPS`, `NUM`).
+    - `TTrayIcon` with minimize-to-tray support and a tray popup menu bound to the same actions.
+    - Confirm-before-exit prompt via `OnCloseQuery`.
+
+---
+
+## Project Structure
+
+```text
+KJVTruth-Bible/
+├── KJVTruth.lpi              # Lazarus project file
+├── KJVTruth.lpr              # Main program entry point
+├── KJVTruth.ico / .res       # Application icon and Windows resources
+├── KJV.txt                   # KJV Pure Cambridge Edition text (31,102 verses)
+├── cross_references.txt      # OpenBible.info cross-reference table (344,794 entries)
+├── highlights.ini            # Plain-text highlight group definitions
+├── stopwords.txt             # Plain-text stop word list
+├── src/
+│   ├── bibledata.pas         # KJV loader, exact tokenizer, inverted index
+│   ├── searchengine.pas      # Word/phrase/wildcard search & exact statistics
+│   ├── compareengine.pas     # IDF verse similarity & shared-phrase detection
+│   ├── crossrefs.pas         # Cross-reference loader & bidirectional lookup
+│   ├── highlightrules.pas    # Editable highlight rules & INI persistence
+│   ├── kjvhighlighter.pas    # Custom TSynEdit highlighter for names & hits
+│   ├── appsettings.pas       # Plain-text INI/TXT settings manager
+│   ├── resultview.pas        # Text formatting and ListView population
+│   ├── kjvunitmain.pas/.lfm  # Main application window
+│   └── settingsform.pas/.lfm # Settings dialog (Highlights, Stop Words, Options)
+├── tests/
+│   ├── KJVTruthTests.lpr     # Console unit & consistency test suite
+│   └── verify_counts.ps1     # Independent regex verification against KJV.txt
+├── docs/
+│   └── BUILD_LOG.txt         # Latest clean build and verification output
+├── BUILDING.md               # Build and test instructions
+└── CHANGELOG.md              # Project history and changes
+```
+
+---
+
+## Quick Start
+
+1. Open `KJVTruth.lpi` in **Lazarus** (4.x / FPC 3.2.2+) and press **F9** (Run), or build from the command line with `lazbuild KJVTruth.lpi`.
+2. Ensure `KJV.txt` and `cross_references.txt` are in the same folder as `KJVTruth.exe`.
+3. See [BUILDING.md](BUILDING.md) for detailed build, test, and accuracy-verification instructions.
+
+---
+
+## Accuracy Verification
+
+Every count is verified two ways:
+1. **Internal Consistency (`tests\KJVTruthTests.exe`):** 132 automated checks confirming that book totals, chapter totals, testament totals, possessive splits, and highlighted span counts match the reported occurrence counts identically.
+2. **Independent Recount (`tests\verify_counts.ps1`):** Recounts 35 case-insensitive words, case-sensitive words, hyphenated words, and multi-word phrases directly against `KJV.txt` using PowerShell/.NET regular expressions and verifies **0 mismatches**.
+
+See [docs/BUILD_LOG.txt](docs/BUILD_LOG.txt) for the full build and test transcript.
+
+---
+
+## Data Attributions
+
+- **Bible Text:** *King James Bible: Pure Cambridge Edition*, courtesy of [www.BibleProtector.com](https://www.BibleProtector.com).
+- **Cross-References:** [OpenBible.info](https://www.openbible.info/labs/cross-references/) (CC-BY).
