@@ -61,7 +61,7 @@ object Form1: TForm1
       Left = 70
       Height = 28
       Top = 10
-      Width = 620
+      Width = 510
       Anchors = [akTop, akLeft, akRight]
       OnChange = edtSearchChange
       OnKeyDown = edtSearchKeyDown
@@ -69,45 +69,53 @@ object Form1: TForm1
       TextHint = 'Type a word or phrase - results update as you type'
     end
     object btnSearch: TButton
-      Left = 700
+      Left = 590
       Height = 28
       Top = 10
-      Width = 100
+      Width = 96
       Action = acSearch
       Anchors = [akTop, akRight]
       TabOrder = 1
     end
     object btnClear: TButton
-      Left = 806
+      Left = 692
       Height = 28
       Top = 10
-      Width = 110
+      Width = 104
       Action = acClearSearch
       Anchors = [akTop, akRight]
       TabOrder = 2
     end
     object btnPrev: TSpeedButton
-      Left = 940
+      Left = 812
       Height = 28
       Top = 10
-      Width = 130
+      Width = 115
       Action = acPrevVerse
       Anchors = [akTop, akRight]
     end
     object btnNext: TSpeedButton
-      Left = 1076
+      Left = 933
       Height = 28
       Top = 10
-      Width = 110
+      Width = 100
       Action = acNextVerse
       Anchors = [akTop, akRight]
     end
     object btnGoTo: TSpeedButton
-      Left = 1192
+      Left = 1039
       Height = 28
       Top = 10
-      Width = 130
+      Width = 118
       Action = acGoTo
+      Anchors = [akTop, akRight]
+    end
+    object btnExportPdf: TSpeedButton
+      Left = 1163
+      Height = 28
+      Top = 10
+      Width = 212
+      Action = acExportPdf
       Anchors = [akTop, akRight]
     end
     object lblSearchInfo: TLabel
@@ -128,6 +136,7 @@ object Form1: TForm1
     BevelOuter = bvNone
     ClientHeight = 230
     ClientWidth = 1387
+    Constraints.MinHeight = 140
     TabOrder = 1
     object pgStats: TPageControl
       Left = 0
@@ -193,6 +202,67 @@ object Form1: TForm1
           ViewStyle = vsReport
           OnColumnClick = lvColumnClick
           OnDblClick = lvChaptersDblClick
+        end
+      end
+      object tsNumbers: TTabSheet
+        Caption = 'Numbers (3 & 7)'
+        ClientHeight = 197
+        ClientWidth = 1379
+        object lvNumbers: TListView
+          Left = 0
+          Height = 197
+          Top = 0
+          Width = 1379
+          Align = alClient
+          Columns = <
+            item
+              Caption = 'Item / Word'
+              Width = 240
+            end
+            item
+              Caption = 'Type'
+              Width = 65
+            end
+            item
+              Alignment = taRightJustify
+              Caption = 'In verse'
+              Width = 70
+            end
+            item
+              Alignment = taRightJustify
+              Caption = 'Total'
+              Width = 90
+            end
+            item
+              Alignment = taRightJustify
+              Caption = 'x 3'
+              Width = 100
+            end
+            item
+              Alignment = taRightJustify
+              Caption = '/ 3'
+              Width = 140
+            end
+            item
+              Alignment = taRightJustify
+              Caption = 'x 7'
+              Width = 110
+            end
+            item
+              Alignment = taRightJustify
+              Caption = '/ 7'
+              Width = 140
+            end
+            item
+              Caption = 'Divisibility / Notes'
+              Width = 280
+            end>
+          GridLines = True
+          ReadOnly = True
+          RowSelect = True
+          TabOrder = 0
+          ViewStyle = vsReport
+          OnColumnClick = lvColumnClick
         end
       end
     end
@@ -772,6 +842,12 @@ object Form1: TForm1
       Caption = 'Open Program &Folder'
       OnExecute = acOpenFolderExecute
     end
+    object acExportPdf: TAction
+      Caption = 'Export &PDF Report...'
+      Hint = 'Save a PDF research report with comparison, cross references, counts, and 3 & 7 numbers'
+      OnExecute = acExportPdfExecute
+      ShortCut = 16464
+    end
   end
   object MainMenu1: TMainMenu
     Left = 520
@@ -783,6 +859,9 @@ object Form1: TForm1
       end
       object mi3: TMenuItem
         Action = acExport
+      end
+      object miExportPdf: TMenuItem
+        Action = acExportPdf
       end
       object mi4: TMenuItem
         Caption = '-'
@@ -987,6 +1066,13 @@ object Form1: TForm1
     Filter = 'Text files|*.txt|All files|*.*'
     Options = [ofOverwritePrompt, ofEnableSizing]
     Left = 620
+    Top = 400
+  end
+  object SavePdfDialog: TSaveDialog
+    DefaultExt = '.pdf'
+    Filter = 'PDF files|*.pdf|All files|*.*'
+    Options = [ofOverwritePrompt, ofEnableSizing]
+    Left = 720
     Top = 400
   end
 end

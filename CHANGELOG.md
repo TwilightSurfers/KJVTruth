@@ -2,6 +2,15 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.1.0] - 2026-11-28
+
+### Added
+- **PDF Research Report Export** (`src/pdfreport.pas`, **File → Export PDF Report...** / `Ctrl+P` / top-bar button): Generates a multi-page `.pdf` report using FPC's built-in `fppdf` containing the selected verse, Number 3 & 7 analysis, similar verses, shared phrases, cross-references, counts summary, counts by book, counts by chapter, and active search results.
+- **Numbers (3 & 7) Tab** (`src/numberstats.pas`, `tsNumbers` / `lvNumbers`): Multiplies and divides every word total in the selected verse—plus verse, chapter, book, and search totals—by **3** and **7**, showing exact products, quotients, remainders, and divisibility highlights (`÷3`, `÷7`, `÷21`).
+
+### Fixed
+- **Bottom Counts Tabs Always Populated & Visible:** **Counts summary**, **Counts by book**, and **Counts by chapter** now automatically display Bible-wide counts for the selected verse's words whenever the search box is empty (switching to custom search counts as soon as you search), and `Panel3` enforces a minimum height (`140px`) so the tabs never collapse out of view.
+
 ## [1.0.0] - 2026-11-28
 
 ### Added

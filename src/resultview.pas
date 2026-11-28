@@ -17,7 +17,7 @@ interface
 
 uses
   Classes, SysUtils, Math, StrUtils, ComCtrls, BibleData, SearchEngine, CompareEngine,
-  CrossRefs, KJVHighlighter;
+  CrossRefs, KJVHighlighter, NumberStats;
 
 procedure FillReader(Bible: TBible; ChapterIndex: Integer; Lines: TStrings);
 procedure FillSimilar(Bible: TBible; const Items: TSimilarArray; Lines: TStrings);
@@ -30,6 +30,7 @@ procedure FillBookList(Bible: TBible; R: TSearchResult; LV: TListView);
 procedure FillChapterList(Bible: TBible; R: TSearchResult; LV: TListView);
 procedure FillVerseWords(Bible: TBible; Engine: TSearchEngine; VerseIndex: Integer;
   LV: TListView);
+procedure FillNumberStatsList(const Rows: TNumberRowArray; LV: TListView);
 function HeaderReference(Lines: TStrings; LineIndex: Integer): string;
 function GroupDigits(N: Int64): string;
 
@@ -314,6 +315,36 @@ begin
       It.SubItems.Add(GroupDigits(Bible.WordTokenCount[W]));
       It.SubItems.Add(GroupDigits(Bible.WordVerseCount[W]));
       if Engine.IsStopWord(W) then It.SubItems.Add('stop word') else It.SubItems.Add('');
+    end;
+  finally
+    LV.Items.EndUpdate;
+  end;
+end;
+
+procedure FillNumberStatsList(const Rows: TNumberRowArray; LV: TListView);
+var
+  I: Integer;
+  It: TListItem;
+begin
+  LV.Items.BeginUpdate;
+  try
+    LV.Items.Clear;
+    for I := 0 to High(Rows) do
+    begin
+      It := LV.Items.Add;
+      It.Caption := Rows[I].LabelText;
+      It.Data := Pointer(PtrUInt(I + 1));
+      It.SubItems.Add(Rows[I].Category);
+      if Rows[I].InVerse > 0 then
+        It.SubItems.Add(IntToStr(Rows[I].InVerse))
+      else
+        It.SubItems.Add('-');
+      It.SubItems.Add(GroupDigits(Rows[I].Total));
+      It.SubItems.Add(GroupDigits(Rows[I].Times3));
+      It.SubItems.Add(FormatDiv(Rows[I].Total, 3));
+      It.SubItems.Add(GroupDigits(Rows[I].Times7));
+      It.SubItems.Add(FormatDiv(Rows[I].Total, 7));
+      It.SubItems.Add(Rows[I].Note);
     end;
   finally
     LV.Items.EndUpdate;

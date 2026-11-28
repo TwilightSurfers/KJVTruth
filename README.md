@@ -28,11 +28,11 @@ A fast, human-editable Lazarus / Free Pascal desktop application for studying th
     - **Count Possessive Forms** (`God’s`, `sons’`)
     - **Count Supplied [italic] Words** (KJV bracketed supplied words)
 
-- **Detailed, 100% Accurate Counts (Bottom Panel)**
-  - **Counts Summary:** Total occurrences in scope, occurrences in matching verses, matching verses/chapters/books, Old vs. New Testament split, word frequency (percentage and *1 in N words*), first and last occurrence, highest count in a single verse/chapter/book, and exact capitalized word-form breakdown.
-  - **Counts by Book:** Sortable table of verses, hits, % of all hits, hits per 1,000 words, and per-term columns, with a pinned **TOTAL** row.
-  - **Counts by Chapter:** Sortable per-chapter breakdown; double-click any chapter to jump straight to it.
-  - **Export Results:** Save the full summary and all matching verses to a plain-text file.
+- **Detailed, 100% Accurate Counts & Numbers (3 & 7) Tab (Bottom Panel)**
+  - **Counts Summary:** Automatically populates for the selected verse's words even before typing a search, and switches to custom search statistics whenever a search is active. Shows totals in scope and matching verses, chapter/book coverage, OT vs. NT split, percentage & *1 in N words* frequency, first/last/max verse, peak chapter/book, and exact capitalized word-form counts.
+  - **Counts by Book** & **Counts by Chapter:** Sortable tables of verses, hits, % of all hits, hits per 1,000 words, and per-term columns (double-click any chapter to jump straight to it).
+  - **Numbers (3 & 7) Tab:** Multiplies (`× 3`, `× 7`) and divides (`÷ 3`, `÷ 7`, with exact remainders and divisibility flags for `÷ 3`, `÷ 7`, and `÷ 21`) every word total in the selected verse as well as verse, chapter, book, and active search totals.
+  - **Export Results & PDF Research Reports:** Save search results to plain text (**File → Export Results**) or generate a complete multi-page `.pdf` research report (**File → Export PDF Report**, `Ctrl+P`, or the top-bar button) containing the verse, 3 & 7 number table, similar verses, shared phrases, cross-references, counts summary, counts by book, counts by chapter, and active search results.
 
 - **Flexible Custom Name Highlighter**
   - Custom `TSynEdit` highlighter (`TKJVHighlighter`) that highlights important biblical names and phrases (*God / LORD*, *Jesus Christ*, *Holy Spirit*, *Patriarchs and prophets*, *Apostles and disciples*, *Adversary*) alongside active search hits.

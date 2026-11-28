@@ -25,7 +25,7 @@ uses
   ActnList, StdCtrls, Menus, Buttons, Clipbrd, LCLType, LCLIntf, Math, StrUtils,
   SynEdit, SynEditWrappedView,
   BibleData, SearchEngine, CompareEngine, CrossRefs, HighlightRules,
-  KJVHighlighter, AppSettings, ResultView, SettingsForm;
+  KJVHighlighter, AppSettings, ResultView, SettingsForm, NumberStats, PdfReport;
 
 type
 
@@ -41,6 +41,7 @@ type
     acCopyVerse: TAction;
     acExit: TAction;
     acExport: TAction;
+    acExportPdf: TAction;
     acFocusSearch: TAction;
     acGoTo: TAction;
     acHighlightNames: TAction;
@@ -72,6 +73,7 @@ type
     acWholeWords: TAction;
     ActionList1: TActionList;
     btnClear: TButton;
+    btnExportPdf: TSpeedButton;
     btnGoTo: TSpeedButton;
     btnNext: TSpeedButton;
     btnPrev: TSpeedButton;
@@ -83,6 +85,7 @@ type
     lblVerseWords: TLabel;
     lvBooks: TListView;
     lvChapters: TListView;
+    lvNumbers: TListView;
     lvVerseWords: TListView;
     MainMenu1: TMainMenu;
     memSummary: TMemo;
@@ -145,6 +148,7 @@ type
     mi51: TMenuItem;
     mi52: TMenuItem;
     mi53: TMenuItem;
+    miExportPdf: TMenuItem;
     Panel1: TPanel;
     Panel2: TPanel;
     Panel3: TPanel;
@@ -153,6 +157,7 @@ type
     pgResults: TPageControl;
     pgStats: TPageControl;
     SaveDialog1: TSaveDialog;
+    SavePdfDialog: TSaveDialog;
     seReader: TSynEdit;
     seSearch: TSynEdit;
     seSimilar: TSynEdit;
@@ -170,6 +175,7 @@ type
     TreeView1: TTreeView;
     tsBooks: TTabSheet;
     tsChapters: TTabSheet;
+    tsNumbers: TTabSheet;
     tsPhrases: TTabSheet;
     tsSearch: TTabSheet;
     tsSimilar: TTabSheet;
@@ -180,6 +186,7 @@ type
     procedure acCopyVerseExecute(Sender: TObject);
     procedure acExitExecute(Sender: TObject);
     procedure acExportExecute(Sender: TObject);
+    procedure acExportPdfExecute(Sender: TObject);
     procedure acFocusSearchExecute(Sender: TObject);
     procedure acGoToExecute(Sender: TObject);
     procedure acMinimizeToTrayExecute(Sender: TObject);
@@ -221,6 +228,11 @@ type
     Compare: TCompareEngine;
     XRefs: TCrossReferences;
     FResult: TSearchResult;
+    FVerseStats: TSearchResult;
+    FLastSimilar: TSimilarArray;
+    FLastPhrases: TPhraseArray;
+    FLastXRefs: TXRefArray;
+    FLastNumberRows: TNumberRowArray;
     hlReader, hlSimilar, hlPhrases, hlXRefs, hlSearch: TKJVHighlighter;
     VerseNodes: array of TTreeNode;
     CurVerse: Integer;
@@ -238,6 +250,8 @@ type
     procedure DoSearch;
     procedure RefreshCompare;
     procedure RefreshVerseWords;
+    procedure RefreshVerseCounts;
+    procedure RefreshNumbers;
     procedure UpdateSearchHighlight;
     procedure ApplyHighlighters;
     procedure ApplyFont;
@@ -344,6 +358,7 @@ end;
 procedure TForm1.FormDestroy(Sender: TObject);
 begin
   FResult.Free;
+  FVerseStats.Free;
   XRefs.Free;
   Compare.Free;
   Engine.Free;
@@ -383,8 +398,8 @@ begin
   end;
   Width := Settings.WinWidth;
   Height := Settings.WinHeight;
-  Panel2.Width := Settings.TreeWidth;
-  Panel3.Height := Settings.BottomHeight;
+  Panel2.Width := Max(180, Min(Settings.TreeWidth, Max(280, ClientWidth div 3)));
+  Panel3.Height := Max(180, Min(Settings.BottomHeight, Max(230, ClientHeight div 2)));
   if Settings.WinMaximized then WindowState := wsMaximized;
 end;
 
@@ -441,6 +456,11 @@ var
 begin
   FLoaded := False;
   FreeAndNil(FResult);
+  FreeAndNil(FVerseStats);
+  FLastSimilar := nil;
+  FLastPhrases := nil;
+  FLastXRefs := nil;
+  FLastNumberRows := nil;
   FreeAndNil(XRefs);
   FreeAndNil(Compare);
   FreeAndNil(Engine);
@@ -559,6 +579,9 @@ begin
   lblVerseWords.Caption := '  Words in ' + Bible.VerseRef(V);
   RefreshVerseWords;
   RefreshCompare;
+  RefreshNumbers;
+  if Trim(edtSearch.Text) = '' then
+    RefreshVerseCounts;
 end;
 
 procedure TForm1.GoToReference(const Ref: string);
@@ -593,6 +616,65 @@ begin
   FillVerseWords(Bible, Engine, CurVerse, lvVerseWords);
 end;
 
+procedure TForm1.RefreshNumbers;
+begin
+  FLastNumberRows := BuildNumberStats(Bible, Engine, CurVerse, FResult);
+  FillNumberStatsList(FLastNumberRows, lvNumbers);
+  if CurVerse >= 0 then
+    tsNumbers.Caption := Format('Numbers (3 & 7) - %s', [Bible.VerseRef(CurVerse)])
+  else
+    tsNumbers.Caption := 'Numbers (3 & 7)';
+end;
+
+procedure TForm1.RefreshVerseCounts;
+var
+  Words: TStringList;
+  Opt: TSearchOptions;
+  Q: string;
+  I: Integer;
+begin
+  FreeAndNil(FVerseStats);
+  if (not FLoaded) or (CurVerse < 0) or (Engine = nil) then
+  begin
+    memSummary.Lines.Clear;
+    lvBooks.Items.Clear;
+    lvChapters.Items.Clear;
+    Exit;
+  end;
+  Words := VerseWordList(CurVerse, Settings.CmpIncludeStopWords);
+  try
+    if (Words.Count = 0) and (not Settings.CmpIncludeStopWords) then
+    begin
+      Words.Free;
+      Words := VerseWordList(CurVerse, True);
+    end;
+    Q := '';
+    for I := 0 to Words.Count - 1 do
+    begin
+      if I > 0 then Q := Q + ' ';
+      Q := Q + Words[I];
+    end;
+  finally
+    Words.Free;
+  end;
+  Opt.Mode := smAnyWord;
+  Opt.Scope := ssWholeBible;
+  Opt.ScopeBook := Bible.Verses[CurVerse].Book;
+  Opt.ScopeChapterIndex := Bible.Verses[CurVerse].ChapterIndex;
+  Opt.IncludeStopWords := True;
+  Opt.CaseSensitive := False;
+  Opt.WholeWords := True;
+  Opt.IncludePossessives := Settings.IncludePossessives;
+  Opt.IncludeSupplied := Settings.CmpIncludeSupplied;
+  FVerseStats := Engine.Execute(Q, Opt);
+  Engine.WriteSummary(FVerseStats, memSummary.Lines);
+  memSummary.Lines.Insert(0, 'SELECTED VERSE WORD COUNTS (' + Bible.VerseRef(CurVerse) +
+    ' - type in Search above to count custom search terms)');
+  memSummary.Lines.Insert(1, '');
+  FillBookList(Bible, FVerseStats, lvBooks);
+  FillChapterList(Bible, FVerseStats, lvChapters);
+end;
+
 function TForm1.VerseWordList(V: Integer; AllWords: Boolean): TStringList;
 var
   I, W: Integer;
@@ -624,6 +706,9 @@ begin
   Ph := Compare.FindSharedPhrases(CurVerse, Opt);
   X := XRefs.Lookup(CurVerse, Settings.CmpMinVotes, Settings.CmpOtherTestament);
   if Length(X) > Settings.CmpMaxResults then SetLength(X, Settings.CmpMaxResults);
+  FLastSimilar := Sim;
+  FLastPhrases := Ph;
+  FLastXRefs := X;
   FillSimilar(Bible, Sim, seSimilar.Lines);
   FillPhrases(Bible, Ph, sePhrases.Lines);
   FillCrossRefs(Bible, XRefs, X, seXRefs.Lines);
@@ -677,16 +762,13 @@ begin
     FreeAndNil(FResult);
     if Q = '' then
     begin
-      memSummary.Lines.Clear;
       seSearch.Lines.Clear;
-      lvBooks.Items.Clear;
-      lvChapters.Items.Clear;
-      lvBooks.Columns.Clear;
-      lvChapters.Columns.Clear;
       lblSearchInfo.Caption := '';
       tsSearch.Caption := 'Search results';
       StatusBar1.Panels[4].Text := '';
       UpdateSearchHighlight;
+      RefreshVerseCounts;
+      RefreshNumbers;
       Exit;
     end;
     if CurVerse >= 0 then
@@ -711,6 +793,7 @@ begin
       Screen.Cursor := crDefault;
     end;
     UpdateSearchHighlight;
+    RefreshNumbers;
     if FResult.Message <> '' then
     begin
       lblSearchInfo.Caption := FResult.Message;
@@ -811,7 +894,11 @@ begin
   else if A = acHighlightNames then Settings.HighlightNames := not Settings.HighlightNames;
   case A.Tag of
     1: if Trim(edtSearch.Text) <> '' then DoSearch;
-    2: RefreshCompare;
+    2:
+      begin
+        RefreshCompare;
+        if Trim(edtSearch.Text) = '' then RefreshVerseCounts;
+      end;
     3: ApplyHighlighters;
   end;
 end;
@@ -849,6 +936,7 @@ begin
     (Bible.Verses[CurVerse].ChapterIndex < High(Bible.Chapters))
   else if (A = acSearch) or (A = acGoTo) or (A = acCopyVerse) or (A = acRefreshCompare) or
           (A = acOpenReference) then A.Enabled := Ready
+  else if A = acExportPdf then A.Enabled := Ready and (CurVerse >= 0)
   else if A = acExport then A.Enabled := Ready and (FResult <> nil) and (FResult.Message = '')
   else if A = acClearSearch then A.Enabled := Ready and (edtSearch.Text <> '');
 end;
@@ -1013,6 +1101,60 @@ begin
   end;
 end;
 
+procedure TForm1.acExportPdfExecute(Sender: TObject);
+var
+  Data: TResearchReportData;
+  SafeRef: string;
+begin
+  if (not FLoaded) or (CurVerse < 0) then Exit;
+  SafeRef := StringReplace(Bible.VerseRef(CurVerse), ':', '-', [rfReplaceAll]);
+  SafeRef := StringReplace(SafeRef, ' ', '_', [rfReplaceAll]);
+  SavePdfDialog.FileName := 'KJVTruth-' + SafeRef + '.pdf';
+  if not SavePdfDialog.Execute then Exit;
+
+  Data.Bible := Bible;
+  Data.Engine := Engine;
+  Data.XRefs := XRefs;
+  Data.VerseIndex := CurVerse;
+  Data.Similar := FLastSimilar;
+  Data.Phrases := FLastPhrases;
+  Data.CrossRefs := FLastXRefs;
+  if (FResult <> nil) and (FResult.Message = '') then
+  begin
+    Data.StatsResult := FResult;
+    Data.IsUserSearch := True;
+  end
+  else
+  begin
+    if FVerseStats = nil then RefreshVerseCounts;
+    Data.StatsResult := FVerseStats;
+    Data.IsUserSearch := False;
+  end;
+  Data.MaxSearchVerses := Settings.MaxDisplay;
+  Data.NumberRows := FLastNumberRows;
+
+  Screen.Cursor := crHourGlass;
+  try
+    try
+      ExportResearchPdf(SavePdfDialog.FileName, Data);
+    except
+      on E: Exception do
+      begin
+        MessageDlg('Export PDF Report', 'Could not create PDF:' + LineEnding + E.Message,
+          mtError, [mbOK], 0);
+        Exit;
+      end;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  SetMessage('Saved PDF report: ' + SavePdfDialog.FileName);
+  if MessageDlg('PDF Report Saved',
+    'Saved research report to:' + LineEnding + SavePdfDialog.FileName + LineEnding + LineEnding +
+    'Open the PDF now?', mtConfirmation, [mbYes, mbNo], 0) = mrYes then
+    OpenDocument(SavePdfDialog.FileName);
+end;
+
 procedure TForm1.acMinimizeToTrayExecute(Sender: TObject);
 begin
   Hide;
@@ -1048,7 +1190,12 @@ begin
       ApplyFont;
       RefreshVerseWords;
       RefreshCompare;
-      if Trim(edtSearch.Text) <> '' then DoSearch;
+      if Trim(edtSearch.Text) <> '' then DoSearch
+      else
+      begin
+        RefreshVerseCounts;
+        RefreshNumbers;
+      end;
       SetMessage('Settings saved');
     end;
   finally

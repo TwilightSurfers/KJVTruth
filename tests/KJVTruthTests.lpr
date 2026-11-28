@@ -12,7 +12,8 @@ program KJVTruthTests;
 {$mode objfpc}{$H+}
 
 uses
-  Classes, SysUtils, BibleData, SearchEngine, CompareEngine, CrossRefs;
+  Classes, SysUtils, BibleData, SearchEngine, CompareEngine, CrossRefs,
+  NumberStats, PdfReport;
 
 var
   Bible: TBible;
@@ -292,6 +293,71 @@ begin
   end;
 end;
 
+procedure RunNumbersAndPdfChecks;
+var
+  V, I: Integer;
+  Rows: TNumberRowArray;
+  AllExact: Boolean;
+  Data: TResearchReportData;
+  Opt: TCompareOptions;
+  SOpt: TSearchOptions;
+  SR: TSearchResult;
+  PdfPath: string;
+  FS: TFileStream;
+  Header: array[0..4] of AnsiChar;
+begin
+  V := Bible.FindVerse(Bible.FindBook('Genesis'), 1, 1);
+  Rows := BuildNumberStats(Bible, Engine, V, nil);
+  Check(Length(Rows) > 10, Format('Genesis 1:1 number stats rows = %d', [Length(Rows)]));
+  AllExact := True;
+  for I := 0 to High(Rows) do
+  begin
+    if (Rows[I].Times3 <> Rows[I].Total * 3) or
+       (Rows[I].Times7 <> Rows[I].Total * 7) or
+       (Rows[I].Div3Quot * 3 + Rows[I].Div3Rem <> Rows[I].Total) or
+       (Rows[I].Div7Quot * 7 + Rows[I].Div7Rem <> Rows[I].Total) then
+      AllExact := False;
+  end;
+  Check(AllExact, 'all x3, /3, x7, /7 calculations and remainders are 100% exact');
+
+  // Test PDF generation end-to-end
+  Opt.IncludeStopWords := False;
+  Opt.IncludeSupplied := True;
+  Opt.MinSharedWords := 2;
+  Opt.MinPhraseWords := 3;
+  Opt.MaxResults := 20;
+  Opt.OtherTestamentOnly := False;
+  SOpt := DefaultOptions;
+  SR := Engine.Execute('God', SOpt);
+  PdfPath := ExtractFilePath(ParamStr(0)) + 'test_report.pdf';
+  try
+    Data.Bible := Bible;
+    Data.Engine := Engine;
+    Data.XRefs := XRefs;
+    Data.VerseIndex := V;
+    Data.Similar := Compare.FindSimilar(V, Opt);
+    Data.Phrases := Compare.FindSharedPhrases(V, Opt);
+    Data.CrossRefs := XRefs.Lookup(V, 10, False);
+    Data.StatsResult := SR;
+    Data.IsUserSearch := True;
+    Data.MaxSearchVerses := 10;
+    Data.NumberRows := BuildNumberStats(Bible, Engine, V, SR);
+    ExportResearchPdf(PdfPath, Data);
+    Check(FileExists(PdfPath), 'PDF report file created');
+    FS := TFileStream.Create(PdfPath, fmOpenRead);
+    try
+      Check(FS.Size > 2000, Format('PDF report size = %d bytes', [FS.Size]));
+      FS.ReadBuffer(Header, 5);
+      Check(Copy(Header, 1, 5) = '%PDF-', 'PDF report has valid %PDF- header');
+    finally
+      FS.Free;
+    end;
+  finally
+    SR.Free;
+    if FileExists(PdfPath) then DeleteFile(PdfPath);
+  end;
+end;
+
 var
   Path, XPath: string;
   Stops: TStringList;
@@ -317,6 +383,7 @@ begin
     EmitCounts(['God', 'GOD', 'god', 'LORD', 'Lord', 'lord', 'Spirit', 'spirit'], True);
     RunPhraseChecks;
     RunCompareChecks;
+    RunNumbersAndPdfChecks;
     WriteLn;
     WriteLn(Format('%d checks, %d failures', [Checks, Failures]));
   finally

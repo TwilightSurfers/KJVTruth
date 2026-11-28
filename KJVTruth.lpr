@@ -11,7 +11,8 @@ uses
   {$ENDIF}
   Interfaces, // this includes the LCL widgetset
   Forms, lazcontrols, KJVunitMain, SettingsForm, BibleData, SearchEngine,
-  CompareEngine, CrossRefs, HighlightRules, KJVHighlighter, AppSettings, ResultView
+  CompareEngine, CrossRefs, HighlightRules, KJVHighlighter, AppSettings,
+  ResultView, NumberStats, PdfReport
   { you can add units after this };
 
 {$R *.res}
