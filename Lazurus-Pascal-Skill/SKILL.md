@@ -17,10 +17,17 @@ Use this as the base for any Lazarus (Free Pascal) desktop program. App-specific
 6. **Confirm before exit.** Handle `OnCloseQuery` and always ask before quitting, especially when scheduled work is pending.
 7. **Clear structure.** Keep forms, business logic and settings in separate units with plain names so a person can find and change each part.
 8. **Common UI pieces.** Use glyph speed buttons (`TSpeedButton`) for add and remove arrows, drag and drop between lists, and standard dialogs, all routed through actions.
+9. **Custom application icon in the binary.** Provide a multi-resolution 32-bit DIB Windows `.ico` (16×16 through 128×128) compiled into the project's `.res` (`{$R *.res}`) so the icon appears in Windows File Explorer, taskbar, title bar, and system tray.
+10. **Runtime INI persistence for layout.** Save and restore window location (clamped to the active monitor work area so it never opens off-screen), normal vs. maximized state (tracking normal bounds via `OnChangeBounds`), active tabs, and all draggable splitter/panel positions in a plain-text `.ini` file next to the program.
+11. **Full, compatible Dark Mode.** Include a toggleable Dark Mode routed through a `TAction` (in **View** and the tray menu) and persisted in `.ini`. Apply Windows 10/11 dark title bars (`dwmapi.dll` `DwmSetWindowAttribute`), dark scrollbars and ListView headers (`uxtheme.dll` `SetWindowTheme`), contrast-lifted syntax/text highlight colors, and `OnCustomDrawItem`/`OnCustomDrawSubItem` (disabling `tvoThemedDraw` in dark mode) on `TTreeView` and `TListView` so node and row text always stays readable.
+12. **High performance throughout.** Wrap bulk `TTreeView`/`TListView` updates in `BeginUpdate`/`EndUpdate`, wrap theme/layout switches in `DisableAlign`/`EnableAlign`, and cache timer-driven UI values (such as status-bar lock states) so controls only repaint when values actually change.
+13. **Security and privacy sweep before pushing.** Exclude binaries, build outputs (`lib/`, `backup/`), session files (`.lps`), and user-state `.ini` files in `.gitignore`. Before pushing, sweep all tracked files for secrets, tokens, emails, machine names, and local filesystem paths—always sanitize local paths (e.g., `C:\Users\...`, `AppData\...`) out of build logs.
 
 ## Checklist before handing off
 
 - The project opens and builds in the Lazarus IDE with no manual fixes.
 - Every menu item, button and popup item has an `Action` set.
-- Settings are in a plain-text file next to the program.
-- Exit asks for confirmation, and the tray icon works.
+- Settings and window/splitter positions are saved in plain-text files next to the program and restored cleanly at runtime.
+- Exit asks for confirmation, the tray icon works, and the custom `.ico` is embedded in the `.exe`.
+- Dark Mode renders cleanly across every control (including `TTreeView` nodes and `TListView` rows/headers).
+- A security/privacy sweep confirms no secrets, personal data, or local machine paths are tracked in git.
