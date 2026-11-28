@@ -216,6 +216,10 @@ type
     procedure FormWindowStateChange(Sender: TObject);
     procedure lvChaptersDblClick(Sender: TObject);
     procedure lvColumnClick(Sender: TObject; Column: TListColumn);
+    procedure lvCustomDrawItem(Sender: TCustomListView; Item: TListItem;
+      State: TCustomDrawState; var DefaultDraw: Boolean);
+    procedure lvCustomDrawSubItem(Sender: TCustomListView; Item: TListItem;
+      SubItem: Integer; State: TCustomDrawState; var DefaultDraw: Boolean);
     procedure lvVerseWordsDblClick(Sender: TObject);
     procedure OptionActionExecute(Sender: TObject);
     procedure SearchTimerTimer(Sender: TObject);
@@ -224,6 +228,8 @@ type
     procedure seResultDblClick(Sender: TObject);
     procedure StatusTimerTimer(Sender: TObject);
     procedure TrayIcon1DblClick(Sender: TObject);
+    procedure TreeView1CustomDrawItem(Sender: TCustomTreeView; Node: TTreeNode;
+      State: TCustomDrawState; var DefaultDraw: Boolean);
     procedure TreeView1SelectionChanged(Sender: TObject);
   private
     Settings: TAppSettings;
@@ -671,6 +677,61 @@ begin
     end;
   end;
   SetMessage('"' + Ref + '" is not a verse in the King James Bible');
+end;
+
+procedure TForm1.TreeView1CustomDrawItem(Sender: TCustomTreeView; Node: TTreeNode;
+  State: TCustomDrawState; var DefaultDraw: Boolean);
+var
+  P: TThemePalette;
+begin
+  DefaultDraw := True;
+  if not Settings.DarkMode then Exit;
+  P := AppTheme.GetPalette(True);
+  if cdsSelected in State then
+  begin
+    Sender.Canvas.Brush.Color := P.SelectionBg;
+    Sender.Canvas.Font.Color := P.SelectionText;
+  end
+  else
+  begin
+    Sender.Canvas.Brush.Color := P.EditorBg;
+    Sender.Canvas.Font.Color := P.TextPrimary;
+  end;
+  if Node = nil then Exit;
+end;
+
+procedure TForm1.lvCustomDrawItem(Sender: TCustomListView; Item: TListItem;
+  State: TCustomDrawState; var DefaultDraw: Boolean);
+var
+  P: TThemePalette;
+begin
+  DefaultDraw := True;
+  if not Settings.DarkMode then Exit;
+  P := AppTheme.GetPalette(True);
+  if cdsSelected in State then
+  begin
+    Sender.Canvas.Brush.Color := P.SelectionBg;
+    Sender.Canvas.Font.Color := P.SelectionText;
+  end
+  else
+  begin
+    if (Item <> nil) and Odd(Item.Index) then
+      Sender.Canvas.Brush.Color := TColor($252528)
+    else
+      Sender.Canvas.Brush.Color := P.EditorBg;
+    if (Sender = lvNumbers) and (Item <> nil) and (Item.SubItems.Count >= 8) and
+       (Pos('21 x', Item.SubItems[7]) > 0) then
+      Sender.Canvas.Font.Color := TColor($4FD5FF) // warm gold highlight for ÷21 exact
+    else
+      Sender.Canvas.Font.Color := P.TextPrimary;
+  end;
+end;
+
+procedure TForm1.lvCustomDrawSubItem(Sender: TCustomListView; Item: TListItem;
+  SubItem: Integer; State: TCustomDrawState; var DefaultDraw: Boolean);
+begin
+  lvCustomDrawItem(Sender, Item, State, DefaultDraw);
+  if SubItem < 0 then Exit;
 end;
 
 procedure TForm1.TreeView1SelectionChanged(Sender: TObject);

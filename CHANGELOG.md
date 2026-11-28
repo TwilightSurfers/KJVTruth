@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.2.1] - 2026-11-28
+
+### Fixed
+- **Dark Mode TreeView & ListView Rendering:** Disabled `tvoThemedDraw` in dark mode and added `OnCustomDrawItem` / `OnCustomDrawSubItem` handlers on `TreeView1`, `lvBooks`, `lvChapters`, `lvNumbers`, and `lvVerseWords` (plus dark column header theming via `DarkMode_ItemsView` and visible expand signs) so every tree node and table row renders with crisp light text on dark backgrounds.
+
 ## [1.2.0] - 2026-11-28
 
 ### Added

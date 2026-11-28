@@ -103,6 +103,25 @@ begin
   else
     UxSetTheme(AHandle, 'Explorer', nil);
 end;
+
+procedure SetListViewHeaderTheme(AListViewHandle: HWND; Dark: Boolean);
+const
+  LVM_GETHEADER = $101F;
+var
+  Hdr: HWND;
+begin
+  if AListViewHandle = 0 then Exit;
+  EnsureUxTheme;
+  if not Assigned(UxSetTheme) then Exit;
+  Hdr := HWND(SendMessage(AListViewHandle, LVM_GETHEADER, 0, 0));
+  if Hdr <> 0 then
+  begin
+    if Dark then
+      UxSetTheme(Hdr, 'DarkMode_ItemsView', nil)
+    else
+      UxSetTheme(Hdr, 'ItemsView', nil);
+  end;
+end;
 {$ENDIF}
 
 function GetPalette(Dark: Boolean): TThemePalette;
@@ -236,6 +255,16 @@ begin
   else if ACtrl is TTreeView then
   begin
     TV := TTreeView(ACtrl);
+    if Dark then
+    begin
+      TV.Options := TV.Options - [tvoThemedDraw];
+      TV.ExpandSignColor := P.TextMuted;
+    end
+    else
+    begin
+      TV.Options := TV.Options + [tvoThemedDraw];
+      TV.ExpandSignColor := clWindowFrame;
+    end;
     TV.BackgroundColor := P.EditorBg;
     TV.Color := P.EditorBg;
     TV.Font.Color := P.TextPrimary;
@@ -246,6 +275,7 @@ begin
     if TV.HandleAllocated then
       SetControlExplorerTheme(TV.Handle, Dark);
     {$ENDIF}
+    TV.Invalidate;
   end
   else if ACtrl is TListView then
   begin
@@ -254,8 +284,12 @@ begin
     LV.Font.Color := P.TextPrimary;
     {$IFDEF WINDOWS}
     if LV.HandleAllocated then
+    begin
       SetControlExplorerTheme(LV.Handle, Dark);
+      SetListViewHeaderTheme(LV.Handle, Dark);
+    end;
     {$ENDIF}
+    LV.Invalidate;
   end
   else if ACtrl is TSynEdit then
   begin

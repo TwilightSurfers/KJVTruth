@@ -183,6 +183,8 @@ object Form1: TForm1
           TabOrder = 0
           ViewStyle = vsReport
           OnColumnClick = lvColumnClick
+          OnCustomDrawItem = lvCustomDrawItem
+          OnCustomDrawSubItem = lvCustomDrawSubItem
         end
       end
       object tsChapters: TTabSheet
@@ -202,6 +204,8 @@ object Form1: TForm1
           TabOrder = 0
           ViewStyle = vsReport
           OnColumnClick = lvColumnClick
+          OnCustomDrawItem = lvCustomDrawItem
+          OnCustomDrawSubItem = lvCustomDrawSubItem
           OnDblClick = lvChaptersDblClick
         end
       end
@@ -264,6 +268,8 @@ object Form1: TForm1
           TabOrder = 0
           ViewStyle = vsReport
           OnColumnClick = lvColumnClick
+          OnCustomDrawItem = lvCustomDrawItem
+          OnCustomDrawSubItem = lvCustomDrawSubItem
         end
       end
     end
@@ -295,6 +301,7 @@ object Form1: TForm1
       Align = alClient
       ReadOnly = True
       TabOrder = 0
+      OnCustomDrawItem = TreeView1CustomDrawItem
       OnSelectionChanged = TreeView1SelectionChanged
       Options = [tvoAutoItemHeight, tvoHideSelection, tvoKeepCollapsedNodes, tvoReadOnly, tvoShowButtons, tvoShowLines, tvoShowRoot, tvoToolTips, tvoThemedDraw]
     end
@@ -362,6 +369,8 @@ object Form1: TForm1
       TabOrder = 0
       ViewStyle = vsReport
       OnColumnClick = lvColumnClick
+      OnCustomDrawItem = lvCustomDrawItem
+      OnCustomDrawSubItem = lvCustomDrawSubItem
       OnDblClick = lvVerseWordsDblClick
     end
   end
