@@ -3,7 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KJV Only Electronic Bible - KJV Truth Revealed</title>
+  <title>KJV Truth — Free King James Bible Study, Search &amp; Cross-References</title>
+  <meta name="description" content="Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting &amp; 3 &amp; 7 analysis.">
+  <meta name="keywords" content="King James Bible, KJV Bible study, KJV search, Bible word count, Bible cross references, Pure Cambridge Edition, Scripture comparison, KJV Truth">
+  <meta name="author" content="Elmer Twilley Jr. (Twilight Surfers Development)">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://kjvtruth.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KJV Truth">
+  <meta property="og:title" content="KJV Truth — Free King James Bible Study, Search &amp; Cross-References">
+  <meta property="og:description" content="Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting &amp; 3 &amp; 7 analysis.">
+  <meta property="og:url" content="https://kjvtruth.org/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="KJV Truth — Free King James Bible Study, Search &amp; Cross-References">
+  <meta name="twitter:description" content="Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting &amp; 3 &amp; 7 analysis.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "KJV Truth",
+    "url": "https://kjvtruth.org/",
+    "applicationCategory": "ReferenceApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting & 3 & 7 analysis.",
+    "author": { "@type": "Person", "name": "Elmer Twilley Jr." }
+  }
+  </script>
   <link rel="icon" href="favicon.ico">
   <link rel="stylesheet" href="css/theme.css">
 </head>
@@ -84,6 +110,7 @@
         <div class="menu-dropdown">
           <button data-toggle="highlightNames"><span class="chk"></span><span>Highlight Names</span></button>
           <button data-toggle="darkMode"><span class="chk"></span><span>Dark Mode</span><kbd>Ctrl+D</kbd></button>
+          <button data-toggle="showVerseOfDay"><span class="chk"></span><span>Verse of the Day</span></button>
           <div class="menu-sep"></div>
           <button data-action="resetLayout"><span>Reset Panel Layout</span></button>
         </div>
@@ -124,6 +151,15 @@
         <span id="lblSearchInfo" class="search-info"></span>
       </div>
     </section>
+
+    <!-- Dismissable Verse of the Day Banner -->
+    <div class="votd-bar hidden" id="votdBar">
+      <div class="votd-text" id="votdText" title="Click to read and compare today's Verse of the Day"></div>
+      <div class="votd-actions">
+        <button id="btnVotdRead" class="btn btn-sm" type="button">Read Verse</button>
+        <button id="btnVotdDismiss" class="btn btn-sm" type="button" title="Hide Verse of the Day (re-enable anytime under View)">Dismiss</button>
+      </div>
+    </div>
 
     <!-- Main Workspace (Left Tree | Center Reader+Results | Right Verse Words) -->
     <main class="workspace" id="workspace">

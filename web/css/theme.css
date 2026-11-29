@@ -262,6 +262,30 @@ html, body {
   color: var(--text-muted);
 }
 
+/* ---- Verse of the Day Banner ---- */
+.votd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 12px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.votd-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-style: italic;
+  cursor: pointer;
+}
+.votd-text strong { font-style: normal; color: var(--text-header); }
+.votd-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.btn-sm { height: 22px; padding: 0 9px; font-size: 12px; }
+
 /* ---- Main Workspace & Splitters ---- */
 .workspace {
   flex: 1;

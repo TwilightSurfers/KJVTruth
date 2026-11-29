@@ -13,7 +13,7 @@ program KJVTruthTests;
 
 uses
   Classes, SysUtils, BibleData, SearchEngine, CompareEngine, CrossRefs,
-  NumberStats, PdfReport;
+  NumberStats, PdfReport, VerseOfDay;
 
 var
   Bible: TBible;
@@ -295,7 +295,7 @@ end;
 
 procedure RunNumbersAndPdfChecks;
 var
-  V, I: Integer;
+  V, I, B, C, VN: Integer;
   Rows: TNumberRowArray;
   AllExact: Boolean;
   Data: TResearchReportData;
@@ -356,6 +356,13 @@ begin
     SR.Free;
     if FileExists(PdfPath) then DeleteFile(PdfPath);
   end;
+
+  // Verify all 60 Verse of the Day references resolve cleanly
+  AllExact := True;
+  for I := 0 to VOTD_COUNT - 1 do
+    if not Bible.ParseReference(VOTD_REFS[I], B, C, VN) then AllExact := False;
+  Check(AllExact, Format('all %d Verse of the Day references are valid KJV verses', [VOTD_COUNT]));
+  WriteLn('VOTD_TODAY|', VerseOfDayRef(Date));
 end;
 
 var

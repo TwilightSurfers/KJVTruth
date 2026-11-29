@@ -49,6 +49,7 @@ type
     // view
     HighlightNames: Boolean;
     DarkMode: Boolean;
+    ShowVerseOfDay: Boolean;
     FontSize: Integer;
     // application
     MinimizeToTray: Boolean;
@@ -209,6 +210,7 @@ begin
 
     HighlightNames := Ini.ReadBool('View', 'HighlightNames', True);
     DarkMode := Ini.ReadBool('View', 'DarkMode', False);
+    ShowVerseOfDay := Ini.ReadBool('View', 'ShowVerseOfDay', True);
     FontSize := Ini.ReadInteger('View', 'FontSize', 11);
 
     MinimizeToTray := Ini.ReadBool('Application', 'MinimizeToTray', True);
@@ -272,6 +274,7 @@ begin
 
     Ini.WriteBool('View', 'HighlightNames', HighlightNames);
     Ini.WriteBool('View', 'DarkMode', DarkMode);
+    Ini.WriteBool('View', 'ShowVerseOfDay', ShowVerseOfDay);
     Ini.WriteInteger('View', 'FontSize', FontSize);
 
     Ini.WriteBool('Application', 'MinimizeToTray', MinimizeToTray);

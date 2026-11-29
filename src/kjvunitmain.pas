@@ -26,7 +26,7 @@ uses
   SynEdit, SynEditWrappedView,
   BibleData, SearchEngine, CompareEngine, CrossRefs, HighlightRules,
   KJVHighlighter, AppSettings, ResultView, SettingsForm, NumberStats, PdfReport,
-  AppTheme;
+  AppTheme, VerseOfDay;
 
 type
 
@@ -42,11 +42,13 @@ type
     acCmpSupplied: TAction;
     acCopyVerse: TAction;
     acDarkMode: TAction;
+    acDismissVotd: TAction;
     acExit: TAction;
     acExport: TAction;
     acExportPdf: TAction;
     acFocusSearch: TAction;
     acGoTo: TAction;
+    acGoToVotd: TAction;
     acHighlightFirstInTree: TAction;
     acHighlightNames: TAction;
     acIncludePossessives: TAction;
@@ -74,6 +76,7 @@ type
     acSearch: TAction;
     acSearchAsYouType: TAction;
     acSettings: TAction;
+    acShowVotd: TAction;
     acWholeWords: TAction;
     ActionList1: TActionList;
     btnClear: TButton;
@@ -82,6 +85,8 @@ type
     btnNext: TSpeedButton;
     btnPrev: TSpeedButton;
     btnSearch: TButton;
+    btnVotdDismiss: TSpeedButton;
+    btnVotdRead: TSpeedButton;
     chkAutoExpandTree: TCheckBox;
     chkHighlightFirst: TCheckBox;
     edtSearch: TEdit;
@@ -90,6 +95,7 @@ type
     lblSearch: TLabel;
     lblSearchInfo: TLabel;
     lblVerseWords: TLabel;
+    lblVotd: TLabel;
     lvBooks: TListView;
     lvChapters: TListView;
     lvNumbers: TListView;
@@ -159,6 +165,7 @@ type
     miDarkMode: TMenuItem;
     miExportPdf: TMenuItem;
     miHighlightFirstInTree: TMenuItem;
+    miShowVotd: TMenuItem;
     miTreeSep: TMenuItem;
     tmDarkMode: TMenuItem;
     Panel1: TPanel;
@@ -166,6 +173,7 @@ type
     Panel3: TPanel;
     Panel4: TPanel;
     Panel5: TPanel;
+    pnlVotd: TPanel;
     pgResults: TPageControl;
     pgStats: TPageControl;
     SaveDialog1: TSaveDialog;
@@ -196,11 +204,13 @@ type
     procedure acAboutExecute(Sender: TObject);
     procedure acClearSearchExecute(Sender: TObject);
     procedure acCopyVerseExecute(Sender: TObject);
+    procedure acDismissVotdExecute(Sender: TObject);
     procedure acExitExecute(Sender: TObject);
     procedure acExportExecute(Sender: TObject);
     procedure acExportPdfExecute(Sender: TObject);
     procedure acFocusSearchExecute(Sender: TObject);
     procedure acGoToExecute(Sender: TObject);
+    procedure acGoToVotdExecute(Sender: TObject);
     procedure acMinimizeToTrayExecute(Sender: TObject);
     procedure acNextChapterExecute(Sender: TObject);
     procedure acNextVerseExecute(Sender: TObject);
@@ -223,6 +233,7 @@ type
     procedure FormDestroy(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure FormWindowStateChange(Sender: TObject);
+    procedure lblVotdClick(Sender: TObject);
     procedure lvChaptersDblClick(Sender: TObject);
     procedure lvColumnClick(Sender: TObject; Column: TListColumn);
     procedure lvCustomDrawItem(Sender: TCustomListView; Item: TListItem;
@@ -259,6 +270,7 @@ type
     VerseNodes: array of TTreeNode;
     FFirstMatchNode: TTreeNode;
     FLastHintNode: TTreeNode;
+    FVotdVerse: Integer;
     CurVerse: Integer;
     FShownChapter: Integer;
     FLoaded: Boolean;
@@ -273,6 +285,7 @@ type
     FLastIns, FLastCaps, FLastNum: string;
     procedure AlignSplitters;
     procedure LoadTabIcons;
+    procedure UpdateVerseOfDay;
     procedure HighlightFirstOccurrenceInTree;
     function NodeHintText(Node: TTreeNode): string;
     procedure LoadBible;
@@ -474,6 +487,38 @@ begin
       P32.Free;
     end;
   end;
+end;
+
+procedure TForm1.UpdateVerseOfDay;
+var
+  Ref, Txt: string;
+begin
+  pnlVotd.Visible := Settings.ShowVerseOfDay and FLoaded;
+  if not pnlVotd.Visible then Exit;
+  FVotdVerse := VerseOfDayVerseIndex(Bible, Date);
+  Ref := Bible.VerseRef(FVotdVerse);
+  Txt := Bible.Verses[FVotdVerse].Text;
+  lblVotd.Caption := Format('Verse of the Day (%s): "%s"', [Ref, Txt]);
+  lblVotd.Hint := Ref + LineEnding + Txt + LineEnding + '(Click to read and compare)';
+  lblVotd.ShowHint := True;
+end;
+
+procedure TForm1.acGoToVotdExecute(Sender: TObject);
+begin
+  if FLoaded and (FVotdVerse >= 0) then
+    SelectVerse(FVotdVerse, False);
+end;
+
+procedure TForm1.acDismissVotdExecute(Sender: TObject);
+begin
+  Settings.ShowVerseOfDay := False;
+  pnlVotd.Visible := False;
+  Settings.Save;
+end;
+
+procedure TForm1.lblVotdClick(Sender: TObject);
+begin
+  acGoToVotd.Execute;
 end;
 
 procedure TForm1.FormChangeBounds(Sender: TObject);
@@ -709,6 +754,7 @@ begin
     Screen.Cursor := crDefault;
   end;
   if not FLoaded then Exit;
+  UpdateVerseOfDay;
   FLoadingUi := True;
   try
     if edtSearch.Text = '' then edtSearch.Text := Settings.LastQuery;
@@ -1312,7 +1358,8 @@ begin
   else if A = acHighlightNames then Settings.HighlightNames := not Settings.HighlightNames
   else if A = acDarkMode then Settings.DarkMode := not Settings.DarkMode
   else if A = acHighlightFirstInTree then Settings.HighlightFirstInTree := not Settings.HighlightFirstInTree
-  else if A = acAutoExpandTree then Settings.AutoExpandTree := not Settings.AutoExpandTree;
+  else if A = acAutoExpandTree then Settings.AutoExpandTree := not Settings.AutoExpandTree
+  else if A = acShowVotd then Settings.ShowVerseOfDay := not Settings.ShowVerseOfDay;
   case A.Tag of
     1: if Trim(edtSearch.Text) <> '' then DoSearch;
     2:
@@ -1330,6 +1377,11 @@ begin
     5:
       begin
         HighlightFirstOccurrenceInTree;
+        Settings.Save;
+      end;
+    6:
+      begin
+        UpdateVerseOfDay;
         Settings.Save;
       end;
   end;
@@ -1364,6 +1416,8 @@ begin
   else if A = acDarkMode then A.Checked := Settings.DarkMode
   else if A = acHighlightFirstInTree then A.Checked := Settings.HighlightFirstInTree
   else if A = acAutoExpandTree then A.Checked := Settings.AutoExpandTree
+  else if A = acShowVotd then A.Checked := Settings.ShowVerseOfDay
+  else if (A = acGoToVotd) or (A = acDismissVotd) then A.Enabled := Ready
   else if A = acPrevVerse then A.Enabled := Ready and (CurVerse > 0)
   else if A = acNextVerse then A.Enabled := Ready and (CurVerse >= 0) and (CurVerse < Bible.VerseCount - 1)
   else if A = acPrevChapter then A.Enabled := Ready and (CurVerse >= 0) and (Bible.Verses[CurVerse].ChapterIndex > 0)

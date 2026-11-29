@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.4.0] - 2026-11-29
+
+### Added
+- **Synced Verse of the Day (Lazarus Desktop + Web Edition):** Added a deterministic 60-verse Verse of the Day (`src/verseofday.pas` + `web/js/verseofday.js`) that displays the exact same verse on any calendar date in both editions, with click-to-read navigation, a **Dismiss** button, and a persistent **View → Verse of the Day** toggle (`kjvtruth.ini` / `localStorage`).
+- **SEO & Discoverability (`web/`):** Added optimized `<title>`, 163-character meta description, canonical URL (`https://kjvtruth.org/`), Open Graph & Twitter Card tags, JSON-LD `WebApplication` structured data, `web/robots.txt`, and `web/sitemap.xml`.
+
 ## [1.3.0] - 2026-11-29
 
 ### Added

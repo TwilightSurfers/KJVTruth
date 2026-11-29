@@ -145,6 +145,47 @@ object Form1: TForm1
       ParentColor = False
     end
   end
+  object pnlVotd: TPanel
+    Left = 0
+    Height = 34
+    Top = 92
+    Width = 1387
+    Align = alTop
+    BevelOuter = bvLowered
+    ClientHeight = 34
+    ClientWidth = 1387
+    TabOrder = 5
+    object lblVotd: TLabel
+      Left = 12
+      Height = 20
+      Top = 7
+      Width = 1180
+      Anchors = [akTop, akLeft, akRight]
+      AutoSize = False
+      Caption = ''
+      Cursor = crHandPoint
+      Font.Style = [fsItalic]
+      ParentColor = False
+      ParentFont = False
+      OnClick = lblVotdClick
+    end
+    object btnVotdRead: TSpeedButton
+      Left = 1212
+      Height = 24
+      Top = 5
+      Width = 96
+      Action = acGoToVotd
+      Anchors = [akTop, akRight]
+    end
+    object btnVotdDismiss: TSpeedButton
+      Left = 1314
+      Height = 24
+      Top = 5
+      Width = 62
+      Action = acDismissVotd
+      Anchors = [akTop, akRight]
+    end
+  end
   object Panel3: TPanel
     Left = 0
     Height = 230
@@ -903,6 +944,22 @@ object Form1: TForm1
       ShortCut = 16452
       Tag = 4
     end
+    object acShowVotd: TAction
+      Caption = '&Verse of the Day'
+      Hint = 'Show or hide the Verse of the Day banner'
+      OnExecute = OptionActionExecute
+      Tag = 6
+    end
+    object acGoToVotd: TAction
+      Caption = 'Read Verse'
+      Hint = 'Jump to today''s Verse of the Day'
+      OnExecute = acGoToVotdExecute
+    end
+    object acDismissVotd: TAction
+      Caption = 'Dismiss'
+      Hint = 'Hide the Verse of the Day banner (re-enable anytime under View)'
+      OnExecute = acDismissVotdExecute
+    end
     object acSettings: TAction
       Caption = '&Settings...'
       Hint = 'Highlight names, stop words and compare settings'
@@ -1084,6 +1141,9 @@ object Form1: TForm1
       end
       object miDarkMode: TMenuItem
         Action = acDarkMode
+      end
+      object miShowVotd: TMenuItem
+        Action = acShowVotd
       end
     end
     object mi49: TMenuItem

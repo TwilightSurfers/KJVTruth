@@ -98,6 +98,7 @@ export function defaultSettings() {
     // View
     highlightNames: true,
     darkMode: false,
+    showVerseOfDay: true,
     fontSize: 15,
     // Layout (persisted splitter positions & active tabs)
     treeWidth: 280,

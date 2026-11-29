@@ -6,6 +6,7 @@ import {
 } from './settings.js';
 import { KJVHighlighter, escapeHtml } from './highlighter.js';
 import { exportResearchPdf, exportTextFile } from './pdf-export.js';
+import { verseOfDayRef } from './verseofday.js';
 
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString('en-US');
@@ -45,6 +46,7 @@ function callWorker(type, payload = {}) {
 let settings = loadSettings();
 let bibleMeta = null;           // { books, chapters, verseCount, totalTokens, xrefCount }
 let curVerse = 0;
+let votdVerse = -1;
 let curDetail = null;           // latest getVerseDetail response
 let activeSearch = null;        // latest search response (when search box non-empty)
 let searchTimer = null;
@@ -860,6 +862,8 @@ function onOptionChanged(key) {
   syncMenusAndChecks();
   if (key === 'darkMode' || key === 'highlightNames') {
     applyTheme();
+  } else if (key === 'showVerseOfDay') {
+    updateVerseOfDay();
   } else if (key === 'highlightFirstInTree' || key === 'autoExpandTree') {
     if (firstMatchVerse >= 0 && settings.highlightFirstInTree && settings.autoExpandTree) {
       revealVerseInTree(firstMatchVerse, true).then(updateTreeNodeIcons);
@@ -883,6 +887,14 @@ function wireUI() {
   $('btnNext').addEventListener('click', actions.nextVerse);
   $('btnGoTo').addEventListener('click', actions.goTo);
   $('btnExportPdf').addEventListener('click', actions.exportPdf);
+  $('btnVotdRead').addEventListener('click', () => { if (votdVerse >= 0) selectVerse(votdVerse, true); });
+  $('votdText').addEventListener('click', () => { if (votdVerse >= 0) selectVerse(votdVerse, true); });
+  $('btnVotdDismiss').addEventListener('click', () => {
+    settings.showVerseOfDay = false;
+    saveSettings(settings);
+    syncMenusAndChecks();
+    updateVerseOfDay();
+  });
   $('btnQuickTheme').addEventListener('click', () => {
     settings.darkMode = !settings.darkMode;
     saveSettings(settings);
@@ -1056,6 +1068,25 @@ function wireUI() {
   });
 }
 
+async function updateVerseOfDay() {
+  const bar = $('votdBar');
+  if (!settings.showVerseOfDay || !bibleMeta) {
+    bar.classList.add('hidden');
+    return;
+  }
+  const ref = verseOfDayRef(new Date());
+  const parsed = await callWorker('parseRef', { ref });
+  if (parsed.verseIndex < 0) {
+    bar.classList.add('hidden');
+    return;
+  }
+  votdVerse = parsed.verseIndex;
+  const info = await callWorker('getVerseText', { verseIndex: votdVerse });
+  $('votdText').innerHTML = `<strong>Verse of the Day (${escapeHtml(info.ref)}):</strong> &ldquo;${escapeHtml(info.text)}&rdquo;`;
+  $('votdText').title = `${info.ref}\n${info.text}\n(Click to read and compare)`;
+  bar.classList.remove('hidden');
+}
+
 // ---- Boot ----
 async function boot() {
   wireUI();
@@ -1066,6 +1097,7 @@ async function boot() {
     $('statusMain').textContent = `Loaded ${fmtNum(bibleMeta.verseCount)} verses, ${fmtNum(bibleMeta.totalTokens)} words (${bibleMeta.loadMs} ms)` +
       (bibleMeta.xrefLoaded ? `, ${fmtNum(bibleMeta.xrefCount)} cross references` : '');
     buildTreeRoot();
+    await updateVerseOfDay();
     const startRes = await callWorker('findVerse', {
       book: settings.lastBook,
       chapter: settings.lastChapter,

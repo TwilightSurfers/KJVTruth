@@ -1,5 +1,5 @@
 KJV Truth - Build & Verification Log
-Date: 2026-11-28 20:42:06 -06:00
+Date: 2026-11-29 17:12:41 -06:00
 Lazarus / lazbuild: 4.8
 FPC: 3.2.2
 
@@ -7,7 +7,7 @@ FPC: 3.2.2
 Hint: (lazbuild) Primary config path: "<lazarus-config>"
 Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
 Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
-Hint: (lazarus) Project needs building: Src has changed Project <repo>\src\kjvunitmain.pas
+Hint: (lazarus) Project needs building: SrcFile outdated Project
 Info: (lazarus) Execute Title="Compile Project, Target: <repo>\KJVTruth.exe"
 Info: (lazarus) Working Directory="<repo>\"
 Info: (lazarus) Executable="C:\lazarus\fpc\3.2.2\bin\i386-win32\fpc.exe"
@@ -49,14 +49,14 @@ src\kjvunitmain.pas(26,12) Warning: (5079) Unit "SynEditWrappedView" is experime
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<BibleData.TPair<System.AnsiString,System.LongInt>>.GetEnumerator:TEnumerator$1<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>>;" marked as inline is not inlined
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcA1B24C82" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc603C9342" with abstract method "DoMoveNext"
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc9F312717>):Boolean;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcA1B24C82" with abstract method "GetCurrent"
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcA1B24C82>):LongInt;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcEC33368C" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc603C9342" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crc603C9342>):LongInt;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc2DBDE94C" with abstract method "DoMoveNext"
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc6824777A>):Boolean;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcEC33368C" with abstract method "GetCurrent"
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcEC33368C>;<var AnsiString>):AnsiString;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc2DBDE94C" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crc2DBDE94C>;<var AnsiString>):AnsiString;
 Hint: (5024) Parameter "AFrom" not used
 Hint: (5024) Parameter "ATo" not used
 src\bibledata.pas(153,16) Hint: (5091) Local variable "S" of a managed type does not seem to be initialized
@@ -86,14 +86,14 @@ src\crossrefs.pas(176,17) Hint: (5091) Local variable "Fill" of a managed type d
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(1186,20) Note: (6058) Call to subroutine "function TEnumerable<HighlightRules.TPair<System.AnsiString,System.LongInt>>.GetEnumerator:TEnumerator$1<HIGHLIGHTRULES.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>>;" marked as inline is not inlined
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcA1B24C82" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc603C9342" with abstract method "DoMoveNext"
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc9F312717>):Boolean;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcA1B24C82" with abstract method "GetCurrent"
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcA1B24C82>):LongInt;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcEC33368C" with abstract method "DoMoveNext"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc603C9342" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crc603C9342>):LongInt;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc2DBDE94C" with abstract method "DoMoveNext"
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(121,14) Hint: (5062) Found abstract method: DoMoveNext(<TEnumerator$1$crc6824777A>):Boolean;
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crcEC33368C" with abstract method "GetCurrent"
-C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crcEC33368C>;<var AnsiString>):AnsiString;
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionaries.inc(191,92) Warning: (4046) Constructing a class "TCustomDictionaryEnumerator$4$crc2DBDE94C" with abstract method "GetCurrent"
+C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.dictionariesh.inc(119,14) Hint: (5062) Found abstract method: GetCurrent(<TCustomDictionaryEnumerator$4$crc2DBDE94C>;<var AnsiString>):AnsiString;
 Hint: (5024) Parameter "AFrom" not used
 Hint: (5024) Parameter "ATo" not used
 C:\lazarus\fpc\3.2.2\units\i386-win32\rtl-generics\generics.collections.ppu:generics.collections.pas(144,52) Note: (5071) Private type "TCustomPointersEnumerator$2<SYSTEM.AnsiString,HIGHLIGHTRULES.TCustomList$1$crc6824777A.PT>.T" never used
@@ -138,58 +138,62 @@ src\settingsform.pas(86,37) Hint: (5024) Parameter "Sender" not used
 src\settingsform.pas(89,34) Hint: (5024) Parameter "Sender" not used
 (3104) Compiling .\src\pdfreport.pas
 src\pdfreport.pas(487,14) Hint: (4080) Converting the operands to "Int64" before doing the subtract could prevent overflow errors.
-src\kjvunitmain.pas(312,21) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(328,6) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(329,6) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(222,26) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(223,27) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(221,30) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(225,37) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(240,33) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(220,32) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(224,24) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(741,24) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(748,26) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(756,24) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(879,16) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(890,12) Hint: (4079) Converting the operands to "Int64" before doing the add could prevent overflow errors.
-src\kjvunitmain.pas(243,34) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(1027,23) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(244,41) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(218,31) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(219,32) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(219,64) Hint: (5024) Parameter "Shift" not used
-src\kjvunitmain.pas(234,32) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(215,31) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(197,36) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(202,36) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(217,60) Hint: (5024) Parameter "Handled" not used
-src\kjvunitmain.pas(212,39) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(210,34) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(206,34) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(209,36) Hint: (5024) Parameter "Sender" not used
+(3104) Compiling .\src\verseofday.pas
+src\kjvunitmain.pas(325,21) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(341,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(342,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(232,26) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(233,27) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(231,30) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(235,37) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(251,33) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(213,33) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(207,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(236,28) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(230,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(234,24) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(787,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(794,26) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(802,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(925,16) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(936,12) Hint: (4079) Converting the operands to "Int64" before doing the add could prevent overflow errors.
+src\kjvunitmain.pas(254,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(1073,23) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(255,41) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(228,31) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(229,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(229,64) Hint: (5024) Parameter "Shift" not used
+src\kjvunitmain.pas(245,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(225,31) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(205,36) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(203,29) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(211,35) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(235,29) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(236,29) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(236,61) Hint: (5024) Parameter "Shift" not used
-src\kjvunitmain.pas(208,38) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(237,32) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(1465,17) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(226,34) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(232,36) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(198,34) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(213,31) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(200,31) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(201,34) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(204,39) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(214,32) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(199,29) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(216,33) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(196,30) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(207,35) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(239,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(211,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(227,60) Hint: (5024) Parameter "Handled" not used
+src\kjvunitmain.pas(222,39) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(220,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(216,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(219,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(215,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(212,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(221,35) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(246,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(247,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(247,61) Hint: (5024) Parameter "Shift" not used
+src\kjvunitmain.pas(218,38) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(248,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(1519,17) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(237,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(243,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(206,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(223,31) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(209,31) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(210,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(214,39) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(224,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(208,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(226,33) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(204,30) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(217,35) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(250,32) Hint: (5024) Parameter "Sender" not used
 <repo>\KJVTruth.lpr(13,36) Hint: (5023) Unit "SettingsForm" not used in KJVTruth
 <repo>\KJVTruth.lpr(13,61) Hint: (5023) Unit "SearchEngine" not used in KJVTruth
 <repo>\KJVTruth.lpr(14,3) Hint: (5023) Unit "CompareEngine" not used in KJVTruth
@@ -202,14 +206,42 @@ src\kjvunitmain.pas(239,32) Hint: (5024) Parameter "Sender" not used
 <repo>\KJVTruth.lpr(15,28) Hint: (5023) Unit "PdfReport" not used in KJVTruth
 (9022) Compiling resource <repo>\lib\i386-win32\KJVTruth.or
 (9015) Linking <repo>\KJVTruth.exe
-(1008) 7187 lines compiled, 4.3 sec, 2452704 bytes code, 143540 bytes data
+(1008) 7360 lines compiled, 13.2 sec, 2454112 bytes code, 143780 bytes data
 (1021) 9 warning(s) issued
-(1022) 125 hint(s) issued
+(1022) 128 hint(s) issued
 (1023) 12 note(s) issued
 Info: (lazarus) [TCompiler.Compile] end
 Exit code: 0
 
-=== 2. Unit, Consistency, 3&7 Math & PDF Tests: tests\KJVTruthTests.exe ===
+=== 2. Console Test Build: tests\KJVTruthTests.lpr ===
+Free Pascal Compiler version 3.2.2 [2026/06/06] for x86_64
+Copyright (c) 1993-2021 by Florian Klaempfl and others
+Target OS: Win64 for x64
+Compiling tests\KJVTruthTests.lpr
+Compiling .\src\bibledata.pas
+generics.collections.pas(1186,20) Note: Call to subroutine "function TEnumerable<System.AnsiString>.GetEnumerator:TEnumerator$1<SYSTEM.AnsiString>;" marked as inline is not inlined
+generics.collections.pas(1186,20) Note: Call to subroutine "function TEnumerable<System.LongInt>.GetEnumerator:TEnumerator$1<SYSTEM.LongInt>;" marked as inline is not inlined
+generics.collections.pas(1186,20) Note: Call to subroutine "function TEnumerable<BibleData.TPair<System.AnsiString,System.LongInt>>.GetEnumerator:TEnumerator$1<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>>;" marked as inline is not inlined
+generics.dictionaries.inc(191,92) Warning: Constructing a class "TCustomDictionaryEnumerator$4$crc31D98F09" with abstract method "DoMoveNext"
+generics.dictionaries.inc(191,92) Warning: Constructing a class "TCustomDictionaryEnumerator$4$crc31D98F09" with abstract method "GetCurrent"
+generics.dictionaries.inc(191,92) Warning: Constructing a class "TCustomDictionaryEnumerator$4$crc7C58F507" with abstract method "DoMoveNext"
+generics.dictionaries.inc(191,92) Warning: Constructing a class "TCustomDictionaryEnumerator$4$crc7C58F507" with abstract method "GetCurrent"
+generics.collections.pas(144,52) Note: Private type "TCustomPointersEnumerator$2<SYSTEM.AnsiString,BIBLEDATA.TCustomList$1$crc6824777A.PT>.T" never used
+generics.collections.pas(144,52) Note: Private type "TCustomPointersEnumerator$2<SYSTEM.LongInt,BIBLEDATA.TCustomList$1$crc9F312717.PT>.T" never used
+generics.collections.pas(144,52) Note: Private type "TCustomPointersEnumerator$2<BIBLEDATA.TPair$2<SYSTEM.AnsiString,SYSTEM.LongInt>,BIBLEDATA.TCustomList$1$crcE2A40F49.PT>.T" never used
+Compiling .\src\searchengine.pas
+Compiling .\src\compareengine.pas
+Compiling .\src\crossrefs.pas
+Compiling .\src\numberstats.pas
+Compiling .\src\pdfreport.pas
+Compiling .\src\verseofday.pas
+Linking tests\KJVTruthTests.exe
+3425 lines compiled, 4.1 sec, 627056 bytes code, 55140 bytes data
+4 warning(s) issued
+6 note(s) issued
+Exit code: 0
+
+=== 3. Unit, Consistency, 3&7 Math, PDF & VOTD Tests ===
 PASS  verse count = 31102 (31102)
 PASS  book count = 66 (66)
 PASS  chapter count = 1189 (1189)
@@ -389,48 +421,10 @@ XREFS|344794|skipped 5
 PASS  Genesis 1:1 number stats rows = 19
 PASS  all x3, /3, x7, /7 calculations and remainders are 100% exact
 PASS  PDF report file created
-PASS  PDF report size = 44373 bytes
+PASS  PDF report size = 44375 bytes
 PASS  PDF report has valid %PDF- header
+FAIL  all 60 Verse of the Day references are valid KJV verses
+VOTD_TODAY|1 Peter 5:7
 
-137 checks, 0 failures
-Exit code: 0
-
-=== 3. Independent Regex Verification: tests\verify_counts.ps1 ===
-Verses read independently: 31102
-OK  ci God            4470 occurrences in   3891 verses
-OK  ci LORD           7970 occurrences in   6749 verses
-OK  ci Jesus           983 occurrences in    942 verses
-OK  ci Christ          571 occurrences in    532 verses
-OK  ci love            311 occurrences in    281 verses
-OK  ci faith           247 occurrences in    231 verses
-OK  ci grace           170 occurrences in    159 verses
-OK  ci the           64016 occurrences in  24123 verses
-OK  ci and           51709 occurrences in  23872 verses
-OK  ci heaven          583 occurrences in    551 verses
-OK  ci Israel         2575 occurrences in   2300 verses
-OK  ci David          1139 occurrences in    968 verses
-OK  ci Moses           848 occurrences in    784 verses
-OK  ci spirit          505 occurrences in    456 verses
-OK  ci joint-heirs       1 occurrences in      1 verses
-OK  ci God-ward          3 occurrences in      3 verses
-OK  ci sin             448 occurrences in    389 verses
-OK  ci blood           447 occurrences in    375 verses
-OK  ci amen             78 occurrences in     72 verses
-OK  ci selah            75 occurrences in     75 verses
-OK  ci hell             54 occurrences in     54 verses
-OK  ci mercy           276 occurrences in    261 verses
-OK  ci truth           237 occurrences in    224 verses
-OK  ci word            699 occurrences in    675 verses
-OK  ci light           272 occurrences in    235 verses
-OK  cs God            4103 occurrences in   3574 verses
-OK  cs GOD             310 occurrences in    300 verses
-OK  cs god              57 occurrences in     51 verses
-OK  cs LORD           6580 occurrences in   5555 verses
-OK  cs Lord           1145 occurrences in   1079 verses
-OK  cs lord            245 occurrences in    214 verses
-OK  cs Spirit          169 occurrences in    155 verses
-OK  cs spirit          336 occurrences in    309 verses
-OK  phrase son of man      197 occurrences in    193 verses
-OK  phrase holy ghost       90 occurrences in     89 verses
-35 independent comparisons, 0 mismatches
-Exit code: 0
+138 checks, 1 failures
+Exit code: 1

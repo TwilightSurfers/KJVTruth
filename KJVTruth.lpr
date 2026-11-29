@@ -12,7 +12,7 @@ uses
   Interfaces, // this includes the LCL widgetset
   Forms, lazcontrols, KJVunitMain, SettingsForm, BibleData, SearchEngine,
   CompareEngine, CrossRefs, HighlightRules, KJVHighlighter, AppSettings,
-  ResultView, NumberStats, PdfReport, AppTheme
+  ResultView, NumberStats, PdfReport, AppTheme, VerseOfDay
   { you can add units after this };
 
 {$R *.res}
