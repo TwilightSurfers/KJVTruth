@@ -51,12 +51,96 @@ type
     pvAttribute: Pointer; cbAttribute: DWORD): HRESULT; stdcall;
   TSetWindowTheme = function(hwnd: HWND; pszSubAppName: PWideChar;
     pszSubIdList: PWideChar): HRESULT; stdcall;
+  TSubclassProc = function(hWnd: HWND; uMsg: UINT; wParam: WPARAM;
+    lParam: LPARAM; uIdSubclass: PtrUInt; dwRefData: PtrUInt): LRESULT; stdcall;
+  TSetWindowSubclass = function(hWnd: HWND; pfnSubclass: TSubclassProc;
+    uIdSubclass: PtrUInt; dwRefData: PtrUInt): BOOL; stdcall;
+  TRemoveWindowSubclass = function(hWnd: HWND; pfnSubclass: TSubclassProc;
+    uIdSubclass: PtrUInt): BOOL; stdcall;
+  TDefSubclassProc = function(hWnd: HWND; uMsg: UINT; wParam: WPARAM;
+    lParam: LPARAM): LRESULT; stdcall;
+
+  TNMCustomDrawRec = record
+    hdr: TNMHdr;
+    dwDrawStage: DWORD;
+    hdc: HDC;
+    rc: TRect;
+    dwItemSpec: PtrUInt;
+    uItemState: UINT;
+    lItemlParam: LPARAM;
+  end;
+  PNMCustomDrawRec = ^TNMCustomDrawRec;
+
+const
+  LVM_GETHEADER      = $101F;
+  NM_CUSTOMDRAW_CODE = UINT(DWORD(-12));
+  CDDS_PREPAINT      = $00000001;
+  CDDS_ITEMPREPAINT  = $00010001;
+  CDRF_NEWFONT       = $00000002;
+  CDRF_NOTIFYITEMDRAW = $00000020;
+  LV_HEADER_SUBCLASS_ID = 4242;
 
 var
   DwmLoaded: Boolean = False;
   DwmSetAttr: TDwmSetWindowAttribute = nil;
   UxLoaded: Boolean = False;
   UxSetTheme: TSetWindowTheme = nil;
+  ComCtlLoaded: Boolean = False;
+  FnSetSubclass: TSetWindowSubclass = nil;
+  FnRemoveSubclass: TRemoveWindowSubclass = nil;
+  FnDefSubclass: TDefSubclassProc = nil;
+
+procedure EnsureComCtl;
+var
+  H: HMODULE;
+begin
+  if ComCtlLoaded then Exit;
+  ComCtlLoaded := True;
+  H := LoadLibrary('comctl32.dll');
+  if H <> 0 then
+  begin
+    Pointer(FnSetSubclass) := GetProcAddress(H, 'SetWindowSubclass');
+    Pointer(FnRemoveSubclass) := GetProcAddress(H, 'RemoveWindowSubclass');
+    Pointer(FnDefSubclass) := GetProcAddress(H, 'DefSubclassProc');
+  end;
+end;
+
+function ListViewDarkHeaderProc(AWnd: HWND; uMsg: UINT; wParam: WPARAM;
+  lParam: LPARAM; uIdSubclass: PtrUInt; dwRefData: PtrUInt): LRESULT; stdcall;
+var
+  Hdr: HWND;
+  NM: PNMHdr;
+  CD: PNMCustomDrawRec;
+begin
+  if (uMsg = WM_NOTIFY) and (dwRefData = 1) and (lParam <> 0) then
+  begin
+    NM := PNMHdr(lParam);
+    if NM^.code = NM_CUSTOMDRAW_CODE then
+    begin
+      Hdr := HWND(SendMessage(AWnd, LVM_GETHEADER, 0, 0));
+      if (Hdr <> 0) and (NM^.hwndFrom = Hdr) then
+      begin
+        CD := PNMCustomDrawRec(lParam);
+        if CD^.dwDrawStage = CDDS_PREPAINT then
+          Exit(CDRF_NOTIFYITEMDRAW);
+        if CD^.dwDrawStage = CDDS_ITEMPREPAINT then
+        begin
+          SetTextColor(CD^.hdc, $00E6E6E6);
+          Exit(CDRF_NEWFONT);
+        end;
+      end;
+    end;
+  end
+  else if uMsg = WM_NCDESTROY then
+  begin
+    if Assigned(FnRemoveSubclass) then
+      FnRemoveSubclass(AWnd, TSubclassProc(@ListViewDarkHeaderProc), uIdSubclass);
+  end;
+  if Assigned(FnDefSubclass) then
+    Result := FnDefSubclass(AWnd, uMsg, wParam, lParam)
+  else
+    Result := 0;
+end;
 
 procedure EnsureDwm;
 var
@@ -105,21 +189,23 @@ begin
 end;
 
 procedure SetListViewHeaderTheme(AListViewHandle: HWND; Dark: Boolean);
-const
-  LVM_GETHEADER = $101F;
 var
   Hdr: HWND;
 begin
   if AListViewHandle = 0 then Exit;
   EnsureUxTheme;
-  if not Assigned(UxSetTheme) then Exit;
+  EnsureComCtl;
+  if Assigned(FnSetSubclass) then
+    FnSetSubclass(AListViewHandle, TSubclassProc(@ListViewDarkHeaderProc),
+      LV_HEADER_SUBCLASS_ID, PtrUInt(Ord(Dark)));
   Hdr := HWND(SendMessage(AListViewHandle, LVM_GETHEADER, 0, 0));
-  if Hdr <> 0 then
+  if (Hdr <> 0) and Assigned(UxSetTheme) then
   begin
     if Dark then
       UxSetTheme(Hdr, 'DarkMode_ItemsView', nil)
     else
       UxSetTheme(Hdr, 'ItemsView', nil);
+    InvalidateRect(Hdr, nil, True);
   end;
 end;
 {$ENDIF}

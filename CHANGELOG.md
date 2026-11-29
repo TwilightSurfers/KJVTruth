@@ -2,6 +2,14 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.2.3] - 2026-11-28
+
+### Added
+- **Multi-DPI Tab Glyphs (`TImageList` `ilTabs` & `assets/icons/`):** Added high-resolution (16px, 24px, 32px scaled) Lazarus PNG icons to all tabs in `pgResults` (*Similar verses*, *Shared phrases*, *Cross references*, *Search results*) and `pgStats` (*Counts summary*, *Counts by book*, *Counts by chapter*, *Numbers (3 & 7)*) so every tab is visually distinct and crisp at any display DPI.
+
+### Fixed
+- **Dark Mode Table Header Text (`SysHeader32`):** Subclassed `TListView` `WM_NOTIFY` (`NM_CUSTOMDRAW` on the header control) in `AppTheme` so column header text renders in crisp light gray (`#E6E6E6`) on the dark header bar in Dark Mode and reverts cleanly in Light Mode.
+
 ## [1.2.2] - 2026-11-28
 
 ### Fixed

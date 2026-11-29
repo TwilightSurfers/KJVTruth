@@ -82,6 +82,7 @@ type
     btnSearch: TButton;
     edtSearch: TEdit;
     EditorPopup: TPopupMenu;
+    ilTabs: TImageList;
     lblSearch: TLabel;
     lblSearchInfo: TLabel;
     lblVerseWords: TLabel;
@@ -261,6 +262,7 @@ type
     FFirstShowDone: Boolean;
     FLastIns, FLastCaps, FLastNum: string;
     procedure AlignSplitters;
+    procedure LoadTabIcons;
     procedure LoadBible;
     procedure BuildTree;
     procedure SelectVerse(V: Integer; FromTree: Boolean);
@@ -344,6 +346,7 @@ begin
 
   Settings := TAppSettings.Create;
   Settings.Load;
+  LoadTabIcons;
   Rules := THighlightRuleList.Create;
   Rules.LoadFromFile(Settings.HighlightsFileName);
   if not FileExists(Settings.HighlightsFileName) then
@@ -413,6 +416,42 @@ end;
 procedure TForm1.TrayIcon1DblClick(Sender: TObject);
 begin
   acRestore.Execute;
+end;
+
+procedure TForm1.LoadTabIcons;
+const
+  ICON_NAMES: array[0..7] of string = (
+    'tab_similar', 'tab_phrases', 'tab_xrefs', 'tab_search',
+    'tab_summary', 'tab_books', 'tab_chapters', 'tab_numbers');
+var
+  Dir, Base: string;
+  I: Integer;
+  P16, P24, P32: TPortableNetworkGraphic;
+begin
+  Dir := Settings.Dir + 'assets' + PathDelim + 'icons' + PathDelim;
+  ilTabs.Clear;
+  ilTabs.Scaled := True;
+  ilTabs.RegisterResolutions([16, 24, 32]);
+  for I := 0 to High(ICON_NAMES) do
+  begin
+    Base := Dir + ICON_NAMES[I];
+    if not FileExists(Base + '_16.png') then Continue;
+    P16 := TPortableNetworkGraphic.Create;
+    P24 := TPortableNetworkGraphic.Create;
+    P32 := TPortableNetworkGraphic.Create;
+    try
+      P16.LoadFromFile(Base + '_16.png');
+      if FileExists(Base + '_24.png') then P24.LoadFromFile(Base + '_24.png')
+      else P24.Assign(P16);
+      if FileExists(Base + '_32.png') then P32.LoadFromFile(Base + '_32.png')
+      else P32.Assign(P24);
+      ilTabs.AddMultipleResolutions([TCustomBitmap(P16), TCustomBitmap(P24), TCustomBitmap(P32)]);
+    finally
+      P16.Free;
+      P24.Free;
+      P32.Free;
+    end;
+  end;
 end;
 
 procedure TForm1.FormChangeBounds(Sender: TObject);
