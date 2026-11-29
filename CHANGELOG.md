@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.2.4] - 2026-11-28
+
+### Fixed
+- **Dark Mode Button Styling (`TSpeedButton` & `TButton`):** Added custom dark-mode painting for `TSpeedButton` controls (rounded dark surface, crisp border, hover/pressed/disabled states) and proper Win10/11 `DarkMode_Explorer` / default theme toggling for `TButton` controls so buttons keep a clean, modern style in both Dark and Light modes.
+
 ## [1.2.3] - 2026-11-28
 
 ### Added

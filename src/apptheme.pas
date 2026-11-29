@@ -21,7 +21,7 @@ interface
 
 uses
   Classes, SysUtils, Math, Graphics, Controls, Forms, StdCtrls, ExtCtrls,
-  ComCtrls, Buttons, CheckLst, Spin, SynEdit
+  ComCtrls, Buttons, CheckLst, Spin, LCLIntf, LCLType, SynEdit
   {$IFDEF WINDOWS}, Windows{$ENDIF};
 
 type
@@ -188,6 +188,18 @@ begin
     UxSetTheme(AHandle, 'Explorer', nil);
 end;
 
+procedure SetButtonTheme(AHandle: HWND; Dark: Boolean);
+begin
+  if AHandle = 0 then Exit;
+  EnsureUxTheme;
+  if not Assigned(UxSetTheme) then Exit;
+  if Dark then
+    UxSetTheme(AHandle, 'DarkMode_Explorer', nil)
+  else
+    UxSetTheme(AHandle, nil, nil);
+  InvalidateRect(AHandle, nil, True);
+end;
+
 procedure SetListViewHeaderTheme(AListViewHandle: HWND; Dark: Boolean);
 var
   Hdr: HWND;
@@ -265,6 +277,74 @@ begin
   Result := TColor(R or (G shl 8) or (B shl 16));
 end;
 
+type
+  TThemeButtonPainter = class
+  public
+    procedure PaintDarkSpeedButton(Sender: TObject);
+  end;
+
+var
+  ButtonPainter: TThemeButtonPainter = nil;
+
+procedure TThemeButtonPainter.PaintDarkSpeedButton(Sender: TObject);
+var
+  SB: TSpeedButton;
+  R: TRect;
+  FillCol, BorderCol, TextCol: TColor;
+  Pressed: Boolean;
+  Cap: string;
+  Flags: Cardinal;
+begin
+  if not (Sender is TSpeedButton) then Exit;
+  SB := TSpeedButton(Sender);
+  R := SB.ClientRect;
+  Pressed := SB.Enabled and SB.MouseInClient and ((GetKeyState(VK_LBUTTON) and $8000) <> 0);
+  if not SB.Enabled then
+  begin
+    FillCol := TColor($2D2A2A);
+    BorderCol := TColor($3C3838);
+    TextCol := TColor($757070);
+  end
+  else if Pressed or SB.Down then
+  begin
+    FillCol := TColor($784F26);   // #264F78 accent press
+    BorderCol := TColor($D89F6A); // #6A9FD8
+    TextCol := TColor($FFFFFF);
+  end
+  else if SB.MouseInClient then
+  begin
+    FillCol := TColor($443E3E);   // #3E3E44 hover
+    BorderCol := TColor($A87A52);
+    TextCol := TColor($FFFFFF);
+  end
+  else
+  begin
+    FillCol := TColor($373333);   // #333337 normal dark button
+    BorderCol := TColor($544D4D); // #4D4D54 subtle border
+    TextCol := TColor($E6E6E6);
+  end;
+
+  SB.Canvas.Brush.Style := bsSolid;
+  SB.Canvas.Brush.Color := TColor($262525);
+  SB.Canvas.FillRect(R);
+
+  SB.Canvas.Brush.Color := FillCol;
+  SB.Canvas.Pen.Style := psSolid;
+  SB.Canvas.Pen.Color := BorderCol;
+  SB.Canvas.RoundRect(R.Left, R.Top, R.Right, R.Bottom, 5, 5);
+
+  Cap := SB.Caption;
+  if Cap <> '' then
+  begin
+    SB.Canvas.Font.Assign(SB.Font);
+    SB.Canvas.Font.Color := TextCol;
+    SB.Canvas.Brush.Style := bsClear;
+    Flags := DT_CENTER or DT_VCENTER or DT_SINGLELINE;
+    InflateRect(R, -4, -1);
+    DrawText(SB.Canvas.Handle, PChar(Cap), Length(Cap), R, Flags);
+  end;
+end;
+
 procedure StyleControl(ACtrl: TControl; const P: TThemePalette; Dark: Boolean);
 var
   I: Integer;
@@ -328,14 +408,26 @@ begin
   end
   else if ACtrl is TSpeedButton then
   begin
-    TSpeedButton(ACtrl).Flat := True;
-    TSpeedButton(ACtrl).Font.Color := P.TextPrimary;
+    if Dark then
+    begin
+      if ButtonPainter = nil then ButtonPainter := TThemeButtonPainter.Create;
+      TSpeedButton(ACtrl).Flat := False;
+      TSpeedButton(ACtrl).Font.Color := P.TextPrimary;
+      TSpeedButton(ACtrl).OnPaint := @ButtonPainter.PaintDarkSpeedButton;
+    end
+    else
+    begin
+      TSpeedButton(ACtrl).OnPaint := nil;
+      TSpeedButton(ACtrl).Flat := False;
+      TSpeedButton(ACtrl).Font.Color := P.TextPrimary;
+    end;
+    TSpeedButton(ACtrl).Invalidate;
   end
   else if ACtrl is TButton then
   begin
     {$IFDEF WINDOWS}
     if TButton(ACtrl).HandleAllocated then
-      SetControlExplorerTheme(TButton(ACtrl).Handle, Dark);
+      SetButtonTheme(TButton(ACtrl).Handle, Dark);
     {$ENDIF}
   end
   else if ACtrl is TTreeView then
@@ -437,5 +529,8 @@ begin
   end;
   AForm.Invalidate;
 end;
+
+finalization
+  ButtonPainter.Free;
 
 end.
