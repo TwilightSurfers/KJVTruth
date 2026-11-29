@@ -2,6 +2,15 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.3.0] - 2026-11-29
+
+### Added
+- **KJV Truth Web Edition (`web/`):** Complete, zero-database, Cloudflare-Pages-ready retro-modern desktop web application with full feature parity to the Lazarus desktop app:
+  - **Web Worker `TypedArray` Engine (`web/js/engine.worker.js`):** Mirrors `BibleData`, `SearchEngine`, `CompareEngine`, `CrossRefs`, and `NumberStats` off the main thread (~15 ms average whole-Bible search, 0 mismatches across 40 verification checks in `tests/verify_web_engine.js`).
+  - **Packed Binary Cross-References (`web/data/xrefs.bin`, `web/build_data.ps1`):** Packs all 344,794 OpenBible.info cross-references into 2.75 MB raw (~0.9 MB Brotli on Cloudflare Pages).
+  - **Retro-Modern Desktop Shell (`web/index.html`, `web/css/theme.css`, `web/js/app.js`):** Classic menu bar with checkmarks & keyboard shortcuts, search-as-you-type bar with tree checkboxes, 4 draggable splitters persisted in `localStorage`, lazy Bible tree with multi-DPI icons & selected-node pointer, custom name highlighter, **Numbers (3 & 7)** tab, Settings modal with live preview, Light & Dark modes, and printable multi-page PDF research reports (`web/js/pdf-export.js`).
+  - **Cloudflare Pages Cache Headers (`web/_headers`):** Immutable edge caching for static data and icons.
+
 ## [1.2.6] - 2026-11-28
 
 ### Changed

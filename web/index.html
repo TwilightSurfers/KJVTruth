@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KJV Only Electronic Bible - KJV Truth Revealed</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Classic Desktop Menu Bar -->
+    <header class="menubar" id="menubar" role="menubar">
+      <div class="menu-brand">
+        <img src="icons/tree_bible_16.png" alt="" width="16" height="16">
+        <span>KJV Truth</span>
+      </div>
+      <div class="menu-group" data-menu="file">
+        <button class="menu-trigger" type="button">File</button>
+        <div class="menu-dropdown">
+          <button data-action="exportTxt"><span>Export Results (.txt)...</span><kbd>Ctrl+E</kbd></button>
+          <button data-action="exportPdf"><span>Export PDF Report...</span><kbd>Ctrl+P</kbd></button>
+          <div class="menu-sep"></div>
+          <button data-action="exportSettings"><span>Export Settings (.json)...</span></button>
+          <button data-action="importSettings"><span>Import Settings (.json)...</span></button>
+        </div>
+      </div>
+      <div class="menu-group" data-menu="read">
+        <button class="menu-trigger" type="button">Read</button>
+        <div class="menu-dropdown">
+          <button data-action="goTo"><span>Go to Verse...</span><kbd>Ctrl+G</kbd></button>
+          <button data-action="prevVerse"><span>Previous Verse</span><kbd>Alt+Left</kbd></button>
+          <button data-action="nextVerse"><span>Next Verse</span><kbd>Alt+Right</kbd></button>
+          <div class="menu-sep"></div>
+          <button data-action="prevChapter"><span>Previous Chapter</span></button>
+          <button data-action="nextChapter"><span>Next Chapter</span></button>
+          <div class="menu-sep"></div>
+          <button data-action="copyVerse"><span>Copy Verse</span></button>
+        </div>
+      </div>
+      <div class="menu-group" data-menu="search">
+        <button class="menu-trigger" type="button">Search</button>
+        <div class="menu-dropdown">
+          <button data-action="focusSearch"><span>Find...</span><kbd>Ctrl+F</kbd></button>
+          <button data-action="searchNow"><span>Search Now</span><kbd>Enter</kbd></button>
+          <button data-action="clearSearch"><span>Clear Search</span><kbd>Esc</kbd></button>
+          <div class="menu-sep"></div>
+          <button data-toggle="searchAsYouType"><span class="chk"></span><span>Search As You Type</span></button>
+          <div class="menu-sep"></div>
+          <div class="menu-label">Search Mode</div>
+          <button data-radio="mode:all"><span class="chk"></span><span>All Words</span></button>
+          <button data-radio="mode:any"><span class="chk"></span><span>Any Word</span></button>
+          <button data-radio="mode:phrase"><span class="chk"></span><span>Exact Phrase</span></button>
+          <div class="menu-sep"></div>
+          <div class="menu-label">Search Scope</div>
+          <button data-radio="scope:bible"><span class="chk"></span><span>Whole Bible</span></button>
+          <button data-radio="scope:ot"><span class="chk"></span><span>Old Testament</span></button>
+          <button data-radio="scope:nt"><span class="chk"></span><span>New Testament</span></button>
+          <button data-radio="scope:book"><span class="chk"></span><span>Current Book</span></button>
+          <button data-radio="scope:chapter"><span class="chk"></span><span>Current Chapter</span></button>
+          <div class="menu-sep"></div>
+          <button data-toggle="caseSensitive"><span class="chk"></span><span>Case Sensitive</span></button>
+          <button data-toggle="wholeWords"><span class="chk"></span><span>Whole Words Only</span></button>
+          <button data-toggle="includeStopWords"><span class="chk"></span><span>Include Stop Words</span></button>
+          <button data-toggle="includePossessives"><span class="chk"></span><span>Count Possessive Forms</span></button>
+          <button data-toggle="includeSupplied"><span class="chk"></span><span>Count Supplied [italic] Words</span></button>
+          <div class="menu-sep"></div>
+          <button data-toggle="highlightFirstInTree"><span class="chk"></span><span>Highlight first occurrence in tree</span></button>
+          <button data-toggle="autoExpandTree"><span class="chk"></span><span>Expand tree to match on search</span></button>
+        </div>
+      </div>
+      <div class="menu-group" data-menu="compare">
+        <button class="menu-trigger" type="button">Compare</button>
+        <div class="menu-dropdown">
+          <button data-toggle="cmpIncludeStopWords"><span class="chk"></span><span>Include Stop Words</span></button>
+          <button data-toggle="cmpIncludeSupplied"><span class="chk"></span><span>Include Supplied [italic] Words</span></button>
+          <button data-toggle="cmpOtherTestament"><span class="chk"></span><span>Other Testament Only</span></button>
+          <div class="menu-sep"></div>
+          <button data-action="refreshCompare"><span>Refresh Comparison</span></button>
+        </div>
+      </div>
+      <div class="menu-group" data-menu="view">
+        <button class="menu-trigger" type="button">View</button>
+        <div class="menu-dropdown">
+          <button data-toggle="highlightNames"><span class="chk"></span><span>Highlight Names</span></button>
+          <button data-toggle="darkMode"><span class="chk"></span><span>Dark Mode</span><kbd>Ctrl+D</kbd></button>
+          <div class="menu-sep"></div>
+          <button data-action="resetLayout"><span>Reset Panel Layout</span></button>
+        </div>
+      </div>
+      <div class="menu-group" data-menu="tools">
+        <button class="menu-trigger" type="button">Tools</button>
+        <div class="menu-dropdown">
+          <button data-action="openSettings"><span>Settings...</span><kbd>F2</kbd></button>
+        </div>
+      </div>
+      <div class="menu-group" data-menu="help">
+        <button class="menu-trigger" type="button">Help</button>
+        <div class="menu-dropdown">
+          <button data-action="openAbout"><span>About KJV Truth</span></button>
+        </div>
+      </div>
+      <div class="menubar-spacer"></div>
+      <button id="btnQuickTheme" class="menubar-pill" type="button" title="Toggle Dark / Light Mode (Ctrl+D)">Dark Mode</button>
+    </header>
+
+    <!-- Top Search & Navigation Panel (Panel1) -->
+    <section class="top-panel" id="panelTop">
+      <div class="search-row">
+        <label for="edtSearch" class="search-label">Search:</label>
+        <input id="edtSearch" type="text" class="search-input" autocomplete="off" spellcheck="false"
+               placeholder="Type a word, &quot;exact phrase&quot;, or wildcard (bless*) — updates as you type">
+        <button id="btnSearch" class="btn" type="button">Search Now</button>
+        <button id="btnClear" class="btn" type="button">Clear</button>
+        <span class="toolbar-sep"></span>
+        <button id="btnPrev" class="btn btn-nav" type="button" title="Previous verse (Alt+Left)">&#9664; Prev</button>
+        <button id="btnNext" class="btn btn-nav" type="button" title="Next verse (Alt+Right)">Next &#9654;</button>
+        <button id="btnGoTo" class="btn btn-nav" type="button" title="Jump to reference (Ctrl+G)">Go to Verse...</button>
+        <button id="btnExportPdf" class="btn btn-accent" type="button" title="Export PDF Research Report (Ctrl+P)">Export PDF Report...</button>
+      </div>
+      <div class="search-opts-row">
+        <label class="chk-inline"><input id="chkHighlightFirst" type="checkbox"> Highlight first occurrence in tree</label>
+        <label class="chk-inline"><input id="chkAutoExpandTree" type="checkbox"> Expand tree to match on search</label>
+        <span id="lblSearchInfo" class="search-info"></span>
+      </div>
+    </section>
+
+    <!-- Main Workspace (Left Tree | Center Reader+Results | Right Verse Words) -->
+    <main class="workspace" id="workspace">
+      <div class="main-row" id="mainRow">
+        <!-- Left Panel: Bible Tree -->
+        <aside class="pane pane-tree" id="paneTree">
+          <div class="tree-scroll" id="bibleTree" role="tree" aria-label="King James Bible"></div>
+        </aside>
+
+        <div class="splitter splitter-v" id="splitLeft" title="Drag to resize Bible tree"></div>
+
+        <!-- Center Panel: Reader + Result Tabs -->
+        <section class="pane pane-center" id="paneCenter">
+          <div class="reader-pane" id="paneReader">
+            <div class="reader-header" id="readerHeader">Loading King James Bible...</div>
+            <div class="reader-body" id="readerBody"></div>
+          </div>
+
+          <div class="splitter splitter-h" id="splitCenter" title="Drag to resize reader"></div>
+
+          <div class="results-pane" id="paneResults">
+            <div class="tabbar" id="resultTabs" role="tablist">
+              <button class="tab active" data-tab="similar" type="button">
+                <img src="icons/tab_similar_16.png" alt="" width="16" height="16">
+                <span>Similar verses</span> <span class="badge" id="cntSimilar">0</span>
+              </button>
+              <button class="tab" data-tab="phrases" type="button">
+                <img src="icons/tab_phrases_16.png" alt="" width="16" height="16">
+                <span>Shared phrases</span> <span class="badge" id="cntPhrases">0</span>
+              </button>
+              <button class="tab" data-tab="xrefs" type="button">
+                <img src="icons/tab_xrefs_16.png" alt="" width="16" height="16">
+                <span>Cross references</span> <span class="badge" id="cntXRefs">0</span>
+              </button>
+              <button class="tab" data-tab="search" type="button">
+                <img src="icons/tab_search_16.png" alt="" width="16" height="16">
+                <span>Search results</span> <span class="badge" id="cntSearch">0</span>
+              </button>
+            </div>
+            <div class="tab-content" id="resultContent"></div>
+          </div>
+        </section>
+
+        <div class="splitter splitter-v" id="splitRight" title="Drag to resize Words in Verse"></div>
+
+        <!-- Right Panel: Words in Verse -->
+        <aside class="pane pane-words" id="paneWords">
+          <div class="pane-title" id="lblVerseWords">Words in selected verse</div>
+          <div class="table-wrap">
+            <table class="data-table" id="tblVerseWords">
+              <thead>
+                <tr>
+                  <th data-col="word">Word</th>
+                  <th data-col="inVerse" class="num">In verse</th>
+                  <th data-col="inBible" class="num">In Bible</th>
+                  <th data-col="verses" class="num">Verses</th>
+                  <th data-col="isStop">Note</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </aside>
+      </div>
+
+      <div class="splitter splitter-h" id="splitBottom" title="Drag to resize bottom counts panel"></div>
+
+      <!-- Bottom Panel: Detailed Counts & Numbers (3 & 7) -->
+      <section class="pane pane-bottom" id="paneBottom">
+        <div class="tabbar" id="statsTabs" role="tablist">
+          <button class="tab active" data-tab="summary" type="button">
+            <img src="icons/tab_summary_16.png" alt="" width="16" height="16">
+            <span>Counts summary</span>
+          </button>
+          <button class="tab" data-tab="books" type="button">
+            <img src="icons/tab_books_16.png" alt="" width="16" height="16">
+            <span>Counts by book</span>
+          </button>
+          <button class="tab" data-tab="chapters" type="button">
+            <img src="icons/tab_chapters_16.png" alt="" width="16" height="16">
+            <span>Counts by chapter</span>
+          </button>
+          <button class="tab" data-tab="numbers" type="button">
+            <img src="icons/tab_numbers_16.png" alt="" width="16" height="16">
+            <span id="lblNumbersTab">Numbers (3 &amp; 7)</span>
+          </button>
+        </div>
+        <div class="stats-body" id="statsBody">
+          <pre id="viewSummary" class="summary-pre"></pre>
+          <div id="viewBooks" class="table-wrap hidden">
+            <table class="data-table" id="tblBooks">
+              <thead>
+                <tr>
+                  <th data-col="book">Book</th>
+                  <th data-col="verses" class="num">Verses</th>
+                  <th data-col="occ" class="num">Hits</th>
+                  <th data-col="pct" class="num">% of all hits</th>
+                  <th data-col="per1000" class="num">Hits / 1,000 words</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="viewChapters" class="table-wrap hidden">
+            <table class="data-table" id="tblChapters">
+              <thead>
+                <tr>
+                  <th data-col="chapterIndex">Chapter</th>
+                  <th data-col="verses" class="num">Verses</th>
+                  <th data-col="occ" class="num">Hits</th>
+                  <th data-col="pct" class="num">% of all hits</th>
+                  <th data-col="per1000" class="num">Hits / 1,000 words</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="viewNumbers" class="table-wrap hidden">
+            <table class="data-table" id="tblNumbers">
+              <thead>
+                <tr>
+                  <th data-col="label">Item / Word</th>
+                  <th data-col="category">Type</th>
+                  <th data-col="inVerse" class="num">In verse</th>
+                  <th data-col="total" class="num">Total</th>
+                  <th data-col="times3" class="num">&times; 3</th>
+                  <th data-col="div3Text" class="num">&divide; 3</th>
+                  <th data-col="times7" class="num">&times; 7</th>
+                  <th data-col="div7Text" class="num">&divide; 7</th>
+                  <th data-col="note">Divisibility / Notes</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Classic Desktop Status Bar -->
+    <footer class="statusbar" id="statusbar">
+      <div class="status-cell status-main" id="statusMain">Loading King James Bible...</div>
+      <div class="status-cell status-fixed" id="statusVerse">Genesis 1:1</div>
+      <div class="status-cell status-fixed" id="statusSearch"></div>
+      <div class="status-cell status-small" id="statusTheme">LIGHT</div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal Dialog -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal" role="dialog" aria-labelledby="settingsTitle">
+      <div class="modal-titlebar">
+        <span id="settingsTitle">KJV Truth &mdash; Settings</span>
+        <button class="modal-close" id="btnCloseSettings" type="button">&times;</button>
+      </div>
+      <div class="tabbar" id="settingsTabs">
+        <button class="tab active" data-stab="highlights" type="button">Highlighted names</button>
+        <button class="tab" data-stab="stopwords" type="button">Stop words</button>
+        <button class="tab" data-stab="options" type="button">Search and compare</button>
+      </div>
+      <div class="modal-body">
+        <!-- Tab 1: Highlighted names -->
+        <div id="stabHighlights" class="stab-pane">
+          <div class="hl-layout">
+            <div class="hl-left">
+              <div class="field-label">Groups (check to enable, top group wins):</div>
+              <div class="rule-list" id="ruleList"></div>
+              <div class="rule-btns">
+                <button class="btn" id="btnRuleAdd" type="button" title="Add group">+</button>
+                <button class="btn" id="btnRuleDel" type="button" title="Delete group">&minus;</button>
+                <button class="btn" id="btnRuleUp" type="button" title="Move up">&#9650;</button>
+                <button class="btn" id="btnRuleDown" type="button" title="Move down">&#9660;</button>
+              </div>
+              <button class="btn full-w" id="btnRuleReset" type="button">Restore default groups</button>
+            </div>
+            <div class="hl-right">
+              <div class="hl-top-fields">
+                <label class="grow">
+                  <span class="field-label">Group name:</span>
+                  <input id="edtRuleName" type="text" class="text-input">
+                </label>
+                <label>
+                  <span class="field-label">Color:</span>
+                  <input id="edtRuleColor" type="color" class="color-input">
+                </label>
+              </div>
+              <label>
+                <span class="field-label">Words and phrases (separate with semicolons or new lines):</span>
+                <textarea id="memRuleWords" rows="4" class="text-area"></textarea>
+              </label>
+              <div class="hl-checks">
+                <label class="chk-inline"><input id="chkRuleBold" type="checkbox"> Bold</label>
+                <label class="chk-inline"><input id="chkRuleItalic" type="checkbox"> Italic</label>
+                <label class="chk-inline"><input id="chkRuleCase" type="checkbox"> Match capitals exactly (LORD is not Lord)</label>
+              </div>
+              <div class="field-label">Preview:</div>
+              <div id="hlPreview" class="hl-preview"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Stop words -->
+        <div id="stabStopwords" class="stab-pane hidden">
+          <div class="stop-bar">
+            <button class="btn" id="btnStopReset" type="button">Restore default stop words</button>
+            <button class="btn" id="btnStopSort" type="button">Sort A to Z</button>
+            <span id="lblStopCount" class="muted"></span>
+          </div>
+          <div class="field-label">One stop word per line (excluded unless Search &gt; Include Stop Words is checked):</div>
+          <textarea id="memStops" rows="15" class="text-area mono"></textarea>
+        </div>
+
+        <!-- Tab 3: Search and compare numeric options -->
+        <div id="stabOptions" class="stab-pane hidden">
+          <div class="opts-grid">
+            <fieldset class="retro-group">
+              <legend>Search</legend>
+              <label class="opt-row"><span>Characters before searching:</span><input id="numMinChars" type="number" min="1" max="20"></label>
+              <label class="opt-row"><span>Wait after typing (ms):</span><input id="numDebounce" type="number" min="0" max="3000" step="50"></label>
+              <label class="opt-row"><span>Verses listed in Search results:</span><input id="numMaxDisplay" type="number" min="10" max="31102" step="50"></label>
+              <label class="opt-row"><span>Reader text size (px):</span><input id="numFontSize" type="number" min="11" max="28"></label>
+            </fieldset>
+            <fieldset class="retro-group">
+              <legend>Compare</legend>
+              <label class="opt-row"><span>Similar verses: shared words needed:</span><input id="numMinShared" type="number" min="1" max="50"></label>
+              <label class="opt-row"><span>Shared phrases: words in a row needed:</span><input id="numMinPhrase" type="number" min="2" max="50"></label>
+              <label class="opt-row"><span>Most results per list:</span><input id="numMaxResults" type="number" min="5" max="1000" step="10"></label>
+              <label class="opt-row"><span>Cross references: votes needed:</span><input id="numMinVotes" type="number" min="-100" max="1000"></label>
+            </fieldset>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="muted">Saved automatically in browser localStorage</span>
+        <div>
+          <button class="btn btn-accent" id="btnSettingsOk" type="button">OK</button>
+          <button class="btn" id="btnSettingsCancel" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Go To Verse Modal -->
+  <div class="modal-backdrop hidden" id="gotoModal">
+    <div class="modal modal-sm" role="dialog">
+      <div class="modal-titlebar">
+        <span>Go to Verse</span>
+        <button class="modal-close" id="btnCloseGoto" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>
+          <span class="field-label">Reference (e.g. John 3:16, 1 Cor 13, Ps 23:1):</span>
+          <input id="edtGoto" type="text" class="text-input">
+        </label>
+        <div id="gotoError" class="error-text"></div>
+      </div>
+      <div class="modal-footer">
+        <span></span>
+        <div>
+          <button class="btn btn-accent" id="btnGotoOk" type="button">Go</button>
+          <button class="btn" id="btnGotoCancel" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal-backdrop hidden" id="aboutModal">
+    <div class="modal modal-sm" role="dialog">
+      <div class="modal-titlebar">
+        <span>About KJV Truth</span>
+        <button class="modal-close" id="btnCloseAbout" type="button">&times;</button>
+      </div>
+      <div class="modal-body about-body">
+        <div class="about-head">
+          <img src="favicon.ico" alt="KJV Truth" width="48" height="48">
+          <div>
+            <strong>KJV Only Electronic Bible &mdash; KJV Truth Revealed</strong>
+            <div class="muted">Web Edition (Retro-Modern Desktop)</div>
+          </div>
+        </div>
+        <p>Compare the verse you are reading with verses that are similar, share its words or phrases, or are referenced by it, and get 100% accurate word counts and Number 3 &amp; 7 analysis.</p>
+        <p><strong>Bible text:</strong> King James Bible, Pure Cambridge Edition (www.BibleProtector.com).<br>
+           <strong>Cross references:</strong> OpenBible.info (CC-BY).</p>
+        <p><strong>Elmer Twilley Jr.</strong> &mdash; Twilight Surfers Development<br>
+           <a href="https://github.com/TwilightSurfers/KJVTruth" target="_blank" rel="noopener">https://github.com/TwilightSurfers/KJVTruth</a></p>
+      </div>
+      <div class="modal-footer">
+        <span></span>
+        <button class="btn btn-accent" id="btnAboutOk" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <input id="fileImportSettings" type="file" accept=".json" class="hidden">
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
