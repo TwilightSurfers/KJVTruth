@@ -213,6 +213,7 @@ type
     procedure FormCloseQuery(Sender: TObject; var CanClose: Boolean);
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
+    procedure FormShow(Sender: TObject);
     procedure FormWindowStateChange(Sender: TObject);
     procedure lvChaptersDblClick(Sender: TObject);
     procedure lvColumnClick(Sender: TObject; Column: TListColumn);
@@ -226,6 +227,7 @@ type
     procedure seReaderClick(Sender: TObject);
     procedure seReaderKeyUp(Sender: TObject; var Key: Word; Shift: TShiftState);
     procedure seResultDblClick(Sender: TObject);
+    procedure SplitterPaint(Sender: TObject);
     procedure StatusTimerTimer(Sender: TObject);
     procedure TrayIcon1DblClick(Sender: TObject);
     procedure TreeView1CustomDrawItem(Sender: TCustomTreeView; Node: TTreeNode;
@@ -256,7 +258,9 @@ type
     FSortDesc: Boolean;
     FNormalBounds: TRect;
     FWindowReady: Boolean;
+    FFirstShowDone: Boolean;
     FLastIns, FLastCaps, FLastNum: string;
+    procedure AlignSplitters;
     procedure LoadBible;
     procedure BuildTree;
     procedure SelectVerse(V: Integer; FromTree: Boolean);
@@ -413,8 +417,76 @@ end;
 
 procedure TForm1.FormChangeBounds(Sender: TObject);
 begin
-  if FWindowReady and (WindowState = wsNormal) then
+  if FWindowReady and Visible and (WindowState = wsNormal) then
     FNormalBounds := BoundsRect;
+end;
+
+procedure TForm1.AlignSplitters;
+begin
+  DisableAlign;
+  try
+    // Bottom stack (from bottom up): StatusBar1 -> Panel3 -> Splitter2
+    StatusBar1.Top := ClientHeight;
+    Panel3.Top := StatusBar1.Top - Panel3.Height;
+    Splitter2.Top := Panel3.Top - Splitter2.Height;
+
+    // Left stack (left to right): Panel2 -> Splitter1
+    Panel2.Left := 0;
+    Splitter1.Left := Panel2.Width;
+
+    // Right stack (right to left): Panel4 -> Splitter3
+    Panel4.Left := ClientWidth - Panel4.Width;
+    Splitter3.Left := Panel4.Left - Splitter3.Width;
+  finally
+    EnableAlign;
+  end;
+
+  Panel5.DisableAlign;
+  try
+    // Center vertical stack (top down): seReader -> Splitter4 -> pgResults
+    seReader.Top := 0;
+    Splitter4.Top := seReader.Height;
+  finally
+    Panel5.EnableAlign;
+  end;
+end;
+
+procedure TForm1.FormShow(Sender: TObject);
+begin
+  if FFirstShowDone then Exit;
+  FFirstShowDone := True;
+  // Re-clamp panels against actual client size after DPI/maximize and ensure splitters stay on the right side
+  Panel2.Width := Max(160, Min(Panel2.Width, Max(280, (ClientWidth * 35) div 100)));
+  Panel4.Width := Max(180, Min(Panel4.Width, Max(320, (ClientWidth * 35) div 100)));
+  Panel3.Height := Max(150, Min(Panel3.Height, Max(230, (ClientHeight * 45) div 100)));
+  seReader.Height := Max(110, Min(seReader.Height, Max(200, (Panel5.ClientHeight * 65) div 100)));
+  AlignSplitters;
+end;
+
+procedure TForm1.SplitterPaint(Sender: TObject);
+var
+  Sp: TSplitter;
+  P: TThemePalette;
+  CX, CY, I: Integer;
+begin
+  Sp := Sender as TSplitter;
+  P := AppTheme.GetPalette(Settings.DarkMode);
+  Sp.Canvas.Brush.Color := P.SplitterBg;
+  Sp.Canvas.FillRect(Sp.ClientRect);
+  // Draw a subtle 3-dot grip in the center so splitters are easy to spot and grab
+  Sp.Canvas.Brush.Color := P.TextMuted;
+  CX := Sp.Width div 2;
+  CY := Sp.Height div 2;
+  if Sp.Align in [alTop, alBottom] then
+  begin
+    for I := -1 to 1 do
+      Sp.Canvas.FillRect(CX + I * 10 - 2, CY - 1, CX + I * 10 + 3, CY + 2);
+  end
+  else
+  begin
+    for I := -1 to 1 do
+      Sp.Canvas.FillRect(CX - 1, CY + I * 10 - 2, CX + 2, CY + I * 10 + 3);
+  end;
 end;
 
 procedure TForm1.ApplyWindowSettings;
@@ -448,11 +520,12 @@ begin
   end;
   FNormalBounds := BoundsRect;
 
-  // Restore all draggable splitter/panel positions cleanly
-  Panel2.Width := Max(160, Min(Settings.TreeWidth, Max(280, ClientWidth div 2)));
-  Panel4.Width := Max(180, Min(Settings.WordsPanelWidth, Max(320, ClientWidth div 2)));
-  Panel3.Height := Max(160, Min(Settings.BottomHeight, Max(230, ClientHeight div 2)));
-  seReader.Height := Max(110, Min(Settings.ReaderHeight, Max(200, Panel5.ClientHeight - 120)));
+  // Restore all draggable splitter/panel positions cleanly and guarantee stacking order
+  Panel2.Width := Max(160, Min(Settings.TreeWidth, Max(280, (ClientWidth * 35) div 100)));
+  Panel4.Width := Max(180, Min(Settings.WordsPanelWidth, Max(320, (ClientWidth * 35) div 100)));
+  Panel3.Height := Max(150, Min(Settings.BottomHeight, Max(230, (ClientHeight * 45) div 100)));
+  seReader.Height := Max(110, Min(Settings.ReaderHeight, Max(200, (Panel5.ClientHeight * 65) div 100)));
+  AlignSplitters;
 
   if (Settings.ActiveResultTab >= 0) and (Settings.ActiveResultTab < pgResults.PageCount) then
     pgResults.ActivePageIndex := Settings.ActiveResultTab;

@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.2.2] - 2026-11-28
+
+### Fixed
+- **Splitter Ordering & Vertical/Horizontal Panel Resizing:** Added `AlignSplitters` (run on restore and first show) so `Splitter1`–`Splitter4` never jump to the wrong side of their panels when restoring larger sizes from `kjvtruth.ini` or maximizing on ultrawide/high-DPI monitors. Increased splitter hit area to 8px with `AutoSnap = False`, `Beveled = True`, and a subtle 3-dot grip bar so every panel scales smoothly both vertically and horizontally.
+
 ## [1.2.1] - 2026-11-28
 
 ### Fixed

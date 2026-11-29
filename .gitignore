@@ -18,3 +18,6 @@ kjvtruth.ini
 crash.log
 *.bak
 *~
+
+# Local screenshots
+Screenshot*.png

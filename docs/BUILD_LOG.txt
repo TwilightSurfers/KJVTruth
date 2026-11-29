@@ -1,5 +1,5 @@
 KJV Truth - Build & Verification Log
-Date: 2026-11-28 11:04:09 -06:00
+Date: 2026-11-28 19:22:49 -06:00
 Lazarus / lazbuild: 4.8
 FPC: 3.2.2
 
@@ -7,7 +7,7 @@ FPC: 3.2.2
 Hint: (lazbuild) Primary config path: "<lazarus-config>"
 Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
 Hint: (lazarus) [TBuildManager.SetBuildTarget] Old=i386-win32--win32 New=i386-win32--win32 Changed: OS/CPU=True LCL=False
-Hint: (lazarus) Project needs building: Compile was incomplete for Project
+Hint: (lazarus) Project needs building: Src has changed Project <repo>\src\kjvunitmain.pas
 Info: (lazarus) Execute Title="Compile Project, Target: <repo>\KJVTruth.exe"
 Info: (lazarus) Working Directory="<repo>\"
 Info: (lazarus) Executable="C:\lazarus\fpc\3.2.2\bin\i386-win32\fpc.exe"
@@ -136,24 +136,25 @@ src\settingsform.pas(86,37) Hint: (5024) Parameter "Sender" not used
 src\settingsform.pas(89,34) Hint: (5024) Parameter "Sender" not used
 (3104) Compiling .\src\pdfreport.pas
 src\pdfreport.pas(487,14) Hint: (4080) Converting the operands to "Int64" before doing the subtract could prevent overflow errors.
-src\kjvunitmain.pas(294,21) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(310,6) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(311,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(298,21) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(314,6) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(315,6) Hint: (4055) Conversion between ordinals and pointers is not portable
 src\kjvunitmain.pas(214,26) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(215,27) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(213,30) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(216,37) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(230,33) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(217,37) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(232,33) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(212,32) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(603,24) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(608,26) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(614,24) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(744,23) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(233,41) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(216,24) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(676,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(681,26) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(687,24) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(817,23) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(235,41) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(210,31) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(211,32) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(211,64) Hint: (5024) Parameter "Shift" not used
-src\kjvunitmain.pas(225,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(226,32) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(207,31) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(189,36) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(194,36) Hint: (5024) Parameter "Sender" not used
@@ -165,14 +166,14 @@ src\kjvunitmain.pas(201,36) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(197,36) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(195,29) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(203,35) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(226,29) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(227,29) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(227,61) Hint: (5024) Parameter "Shift" not used
+src\kjvunitmain.pas(228,29) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(228,61) Hint: (5024) Parameter "Shift" not used
 src\kjvunitmain.pas(200,38) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(228,32) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(1171,17) Hint: (4055) Conversion between ordinals and pointers is not portable
-src\kjvunitmain.pas(217,34) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(223,36) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(229,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(1244,17) Hint: (4055) Conversion between ordinals and pointers is not portable
+src\kjvunitmain.pas(218,34) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(224,36) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(190,34) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(205,31) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(192,31) Hint: (5024) Parameter "Sender" not used
@@ -183,7 +184,7 @@ src\kjvunitmain.pas(191,29) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(208,33) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(188,30) Hint: (5024) Parameter "Sender" not used
 src\kjvunitmain.pas(199,35) Hint: (5024) Parameter "Sender" not used
-src\kjvunitmain.pas(229,32) Hint: (5024) Parameter "Sender" not used
+src\kjvunitmain.pas(231,32) Hint: (5024) Parameter "Sender" not used
 <repo>\KJVTruth.lpr(13,36) Hint: (5023) Unit "SettingsForm" not used in KJVTruth
 <repo>\KJVTruth.lpr(13,61) Hint: (5023) Unit "SearchEngine" not used in KJVTruth
 <repo>\KJVTruth.lpr(14,3) Hint: (5023) Unit "CompareEngine" not used in KJVTruth
@@ -197,9 +198,9 @@ src\kjvunitmain.pas(229,32) Hint: (5024) Parameter "Sender" not used
 <repo>\KJVTruth.lpr(15,39) Hint: (5023) Unit "AppTheme" not used in KJVTruth
 (9022) Compiling resource <repo>\lib\i386-win32\KJVTruth.or
 (9015) Linking <repo>\KJVTruth.exe
-(1008) 6688 lines compiled, 4.5 sec, 2445184 bytes code, 143380 bytes data
+(1008) 6761 lines compiled, 11.7 sec, 2446608 bytes code, 143380 bytes data
 (1021) 9 warning(s) issued
-(1022) 120 hint(s) issued
+(1022) 121 hint(s) issued
 (1023) 12 note(s) issued
 Info: (lazarus) [TCompiler.Compile] end
 Exit code: 0
@@ -384,7 +385,7 @@ XREFS|344794|skipped 5
 PASS  Genesis 1:1 number stats rows = 19
 PASS  all x3, /3, x7, /7 calculations and remainders are 100% exact
 PASS  PDF report file created
-PASS  PDF report size = 44374 bytes
+PASS  PDF report size = 44375 bytes
 PASS  PDF report has valid %PDF- header
 
 137 checks, 0 failures

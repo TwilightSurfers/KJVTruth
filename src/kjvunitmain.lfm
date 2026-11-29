@@ -11,6 +11,7 @@ object Form1: TForm1
   OnCloseQuery = FormCloseQuery
   OnCreate = FormCreate
   OnDestroy = FormDestroy
+  OnShow = FormShow
   OnWindowStateChange = FormWindowStateChange
   Position = poDesigned
   LCLVersion = '3.8.0.0'
@@ -277,10 +278,14 @@ object Form1: TForm1
   object Splitter2: TSplitter
     Cursor = crVSplit
     Left = 0
-    Height = 6
-    Top = 538
+    Height = 8
+    Top = 536
     Width = 1387
     Align = alBottom
+    AutoSnap = False
+    Beveled = True
+    MinSize = 80
+    OnPaint = SplitterPaint
     ResizeAnchor = akBottom
   end
   object Panel2: TPanel
@@ -310,7 +315,11 @@ object Form1: TForm1
     Left = 280
     Height = 468
     Top = 70
-    Width = 6
+    Width = 8
+    AutoSnap = False
+    Beveled = True
+    MinSize = 80
+    OnPaint = SplitterPaint
   end
   object Panel4: TPanel
     Left = 1050
@@ -375,11 +384,15 @@ object Form1: TForm1
     end
   end
   object Splitter3: TSplitter
-    Left = 1044
+    Left = 1042
     Height = 468
     Top = 70
-    Width = 6
+    Width = 8
     Align = alRight
+    AutoSnap = False
+    Beveled = True
+    MinSize = 80
+    OnPaint = SplitterPaint
     ResizeAnchor = akRight
   end
   object Panel5: TPanel
@@ -442,10 +455,14 @@ object Form1: TForm1
     object Splitter4: TSplitter
       Cursor = crVSplit
       Left = 0
-      Height = 6
+      Height = 8
       Top = 220
       Width = 758
       Align = alTop
+      AutoSnap = False
+      Beveled = True
+      MinSize = 80
+      OnPaint = SplitterPaint
       ResizeAnchor = akTop
     end
     object pgResults: TPageControl
