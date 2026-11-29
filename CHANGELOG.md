@@ -2,6 +2,15 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.2.5] - 2026-11-28
+
+### Added
+- **Bible Tree Node Icons:** Added multi-DPI (16px, 24px, 32px) icons for the Bible root, books, chapters, verses, and highlighted first search match (`tree_bible`, `tree_book`, `tree_chapter`, `tree_verse`, `tree_hit`) via `ilTabs`.
+- **Tree Options Panel (`pnlTreeOpts`):** Added action-bound, INI-persisted checkboxes beneath the Bible tree:
+  - **Highlight first occurrence in tree** — O(1) lookup via pre-indexed `VerseNodes` marks the first matching verse with a gold star icon and bold accent highlight in both Light and Dark modes.
+  - **Expand tree to match on search** — automatically expands and scrolls the tree to the first matching verse without stealing focus from the search box.
+- **Dynamic Tree Tooltips (`NodeHintText`):** Hovering or selecting any root, book, chapter, or verse node dynamically updates the tooltip with verse/word counts, full verse text, and active search match statistics (cached per node for zero hover overhead).
+
 ## [1.2.4] - 2026-11-28
 
 ### Fixed

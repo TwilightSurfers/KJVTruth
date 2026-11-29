@@ -305,15 +305,47 @@ object Form1: TForm1
     TabOrder = 2
     object TreeView1: TTreeView
       Left = 0
-      Height = 468
+      Height = 416
       Top = 0
       Width = 280
       Align = alClient
+      Images = ilTabs
       ReadOnly = True
+      ShowHint = True
       TabOrder = 0
       OnCustomDrawItem = TreeView1CustomDrawItem
+      OnMouseMove = TreeView1MouseMove
       OnSelectionChanged = TreeView1SelectionChanged
       Options = [tvoAutoItemHeight, tvoHideSelection, tvoKeepCollapsedNodes, tvoReadOnly, tvoShowButtons, tvoShowLines, tvoShowRoot, tvoToolTips, tvoThemedDraw]
+    end
+    object pnlTreeOpts: TPanel
+      Left = 0
+      Height = 52
+      Top = 416
+      Width = 280
+      Align = alBottom
+      BevelOuter = bvNone
+      ClientHeight = 52
+      ClientWidth = 280
+      TabOrder = 1
+      object chkHighlightFirst: TCheckBox
+        Left = 8
+        Height = 22
+        Top = 4
+        Width = 264
+        Action = acHighlightFirstInTree
+        Anchors = [akTop, akLeft, akRight]
+        TabOrder = 0
+      end
+      object chkAutoExpandTree: TCheckBox
+        Left = 8
+        Height = 22
+        Top = 27
+        Width = 264
+        Action = acAutoExpandTree
+        Anchors = [akTop, akLeft, akRight]
+        TabOrder = 1
+      end
     end
   end
   object Splitter1: TSplitter
@@ -840,6 +872,18 @@ object Form1: TForm1
       OnExecute = OptionActionExecute
       Tag = 1
     end
+    object acHighlightFirstInTree: TAction
+      Caption = 'Highlight first occurrence in tree'
+      Hint = 'Highlight the first matching verse inside the Bible tree'
+      OnExecute = OptionActionExecute
+      Tag = 5
+    end
+    object acAutoExpandTree: TAction
+      Caption = 'Expand tree to match on search'
+      Hint = 'Automatically expand and scroll the Bible tree to the first matching verse'
+      OnExecute = OptionActionExecute
+      Tag = 5
+    end
     object acCmpStopWords: TAction
       Caption = 'Include &Stop Words'
       OnExecute = OptionActionExecute
@@ -1017,6 +1061,15 @@ object Form1: TForm1
       end
       object mi40: TMenuItem
         Action = acIncludeSupplied
+      end
+      object miTreeSep: TMenuItem
+        Caption = '-'
+      end
+      object miHighlightFirstInTree: TMenuItem
+        Action = acHighlightFirstInTree
+      end
+      object miAutoExpandTree: TMenuItem
+        Action = acAutoExpandTree
       end
     end
     object mi41: TMenuItem

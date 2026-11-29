@@ -34,6 +34,7 @@ type
 
   TForm1 = class(TForm)
     acAbout: TAction;
+    acAutoExpandTree: TAction;
     acCaseSensitive: TAction;
     acClearSearch: TAction;
     acCmpOtherTestament: TAction;
@@ -46,6 +47,7 @@ type
     acExportPdf: TAction;
     acFocusSearch: TAction;
     acGoTo: TAction;
+    acHighlightFirstInTree: TAction;
     acHighlightNames: TAction;
     acIncludePossessives: TAction;
     acIncludeStopWords: TAction;
@@ -80,6 +82,8 @@ type
     btnNext: TSpeedButton;
     btnPrev: TSpeedButton;
     btnSearch: TButton;
+    chkAutoExpandTree: TCheckBox;
+    chkHighlightFirst: TCheckBox;
     edtSearch: TEdit;
     EditorPopup: TPopupMenu;
     ilTabs: TImageList;
@@ -151,14 +155,18 @@ type
     mi51: TMenuItem;
     mi52: TMenuItem;
     mi53: TMenuItem;
+    miAutoExpandTree: TMenuItem;
     miDarkMode: TMenuItem;
     miExportPdf: TMenuItem;
+    miHighlightFirstInTree: TMenuItem;
+    miTreeSep: TMenuItem;
     tmDarkMode: TMenuItem;
     Panel1: TPanel;
     Panel2: TPanel;
     Panel3: TPanel;
     Panel4: TPanel;
     Panel5: TPanel;
+    pnlTreeOpts: TPanel;
     pgResults: TPageControl;
     pgStats: TPageControl;
     SaveDialog1: TSaveDialog;
@@ -233,6 +241,7 @@ type
     procedure TrayIcon1DblClick(Sender: TObject);
     procedure TreeView1CustomDrawItem(Sender: TCustomTreeView; Node: TTreeNode;
       State: TCustomDrawState; var DefaultDraw: Boolean);
+    procedure TreeView1MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
     procedure TreeView1SelectionChanged(Sender: TObject);
   private
     Settings: TAppSettings;
@@ -249,6 +258,8 @@ type
     FLastNumberRows: TNumberRowArray;
     hlReader, hlSimilar, hlPhrases, hlXRefs, hlSearch: TKJVHighlighter;
     VerseNodes: array of TTreeNode;
+    FFirstMatchNode: TTreeNode;
+    FLastHintNode: TTreeNode;
     CurVerse: Integer;
     FShownChapter: Integer;
     FLoaded: Boolean;
@@ -263,6 +274,8 @@ type
     FLastIns, FLastCaps, FLastNum: string;
     procedure AlignSplitters;
     procedure LoadTabIcons;
+    procedure HighlightFirstOccurrenceInTree;
+    function NodeHintText(Node: TTreeNode): string;
     procedure LoadBible;
     procedure BuildTree;
     procedure SelectVerse(V: Integer; FromTree: Boolean);
@@ -418,11 +431,19 @@ begin
   acRestore.Execute;
 end;
 
+const
+  IMG_TREE_BIBLE   = 8;
+  IMG_TREE_BOOK    = 9;
+  IMG_TREE_CHAPTER = 10;
+  IMG_TREE_VERSE   = 11;
+  IMG_TREE_HIT     = 12;
+
 procedure TForm1.LoadTabIcons;
 const
-  ICON_NAMES: array[0..7] of string = (
+  ICON_NAMES: array[0..12] of string = (
     'tab_similar', 'tab_phrases', 'tab_xrefs', 'tab_search',
-    'tab_summary', 'tab_books', 'tab_chapters', 'tab_numbers');
+    'tab_summary', 'tab_books', 'tab_chapters', 'tab_numbers',
+    'tree_bible', 'tree_book', 'tree_chapter', 'tree_verse', 'tree_hit');
 var
   Dir, Base: string;
   I: Integer;
@@ -704,26 +725,36 @@ var
   T: string;
 begin
   FSelecting := True;
+  FFirstMatchNode := nil;
+  FLastHintNode := nil;
   TreeView1.Items.BeginUpdate;
   try
     TreeView1.Items.Clear;
     SetLength(VerseNodes, Bible.VerseCount);
     Root := TreeView1.Items.Add(nil, 'King James Bible (' + GroupDigits(Bible.VerseCount) + ' verses)');
+    Root.ImageIndex := IMG_TREE_BIBLE;
+    Root.SelectedIndex := IMG_TREE_BIBLE;
     for B := 0 to High(Bible.Books) do
     begin
       BookNode := TreeView1.Items.AddChild(Root, Bible.Books[B].Name);
-      BookNode.Data := Pointer(PtrInt(Bible.Books[B].FirstVerse + 1));
+      BookNode.Data := Pointer(PtrUInt(Bible.Books[B].FirstVerse + 1));
+      BookNode.ImageIndex := IMG_TREE_BOOK;
+      BookNode.SelectedIndex := IMG_TREE_BOOK;
       for C := 1 to Bible.Books[B].ChapterCount do
       begin
         CI := Bible.Books[B].FirstChapterIndex + C - 1;
         ChapNode := TreeView1.Items.AddChild(BookNode, 'Chapter ' + IntToStr(C));
-        ChapNode.Data := Pointer(PtrInt(Bible.Chapters[CI].FirstVerse + 1));
+        ChapNode.Data := Pointer(PtrUInt(Bible.Chapters[CI].FirstVerse + 1));
+        ChapNode.ImageIndex := IMG_TREE_CHAPTER;
+        ChapNode.SelectedIndex := IMG_TREE_CHAPTER;
         for V := Bible.Chapters[CI].FirstVerse to Bible.Chapters[CI].LastVerse do
         begin
           T := Bible.Verses[V].Text;
           if Length(T) > 90 then T := Copy(T, 1, 90) + '...';
           Node := TreeView1.Items.AddChild(ChapNode, IntToStr(Bible.Verses[V].Verse) + '  ' + T);
-          Node.Data := Pointer(PtrInt(V + 1));
+          Node.Data := Pointer(PtrUInt(V + 1));
+          Node.ImageIndex := IMG_TREE_VERSE;
+          Node.SelectedIndex := IMG_TREE_VERSE;
           VerseNodes[V] := Node;
         end;
       end;
@@ -795,21 +826,159 @@ procedure TForm1.TreeView1CustomDrawItem(Sender: TCustomTreeView; Node: TTreeNod
   State: TCustomDrawState; var DefaultDraw: Boolean);
 var
   P: TThemePalette;
+  IsFirstHit: Boolean;
 begin
   DefaultDraw := True;
-  if not Settings.DarkMode then Exit;
-  P := AppTheme.GetPalette(True);
-  if cdsSelected in State then
+  IsFirstHit := (Node <> nil) and (Node = FFirstMatchNode) and Settings.HighlightFirstInTree;
+  if Settings.DarkMode then
   begin
-    Sender.Canvas.Brush.Color := P.SelectionBg;
-    Sender.Canvas.Font.Color := P.SelectionText;
+    P := AppTheme.GetPalette(True);
+    if cdsSelected in State then
+    begin
+      Sender.Canvas.Brush.Color := P.SelectionBg;
+      Sender.Canvas.Font.Color := P.SelectionText;
+    end
+    else if IsFirstHit then
+    begin
+      Sender.Canvas.Brush.Color := TColor($1E3A4A);
+      Sender.Canvas.Font.Color := TColor($4FD5FF);
+      Sender.Canvas.Font.Style := [fsBold];
+    end
+    else
+    begin
+      Sender.Canvas.Brush.Color := P.EditorBg;
+      Sender.Canvas.Font.Color := P.TextPrimary;
+    end;
   end
-  else
+  else if IsFirstHit and not (cdsSelected in State) then
   begin
-    Sender.Canvas.Brush.Color := P.EditorBg;
-    Sender.Canvas.Font.Color := P.TextPrimary;
+    Sender.Canvas.Brush.Color := TColor($C2F4FF); // soft gold highlight (BGR)
+    Sender.Canvas.Font.Color := TColor($803000);
+    Sender.Canvas.Font.Style := [fsBold];
   end;
+end;
+
+function TForm1.NodeHintText(Node: TTreeNode): string;
+var
+  V, B, CI, Hits: Integer;
+begin
+  Result := '';
+  if (Bible = nil) or (Node = nil) then Exit;
+  if Node.Level = 0 then
+  begin
+    Result := Format('King James Bible - %d books, %s chapters, %s verses, %s words',
+      [Length(Bible.Books), GroupDigits(Length(Bible.Chapters)),
+       GroupDigits(Bible.VerseCount), GroupDigits(Bible.TotalTokens)]);
+    if (FResult <> nil) and (FResult.Message = '') then
+      Result := Result + LineEnding + Format('Active search "%s": %s matching verses (%s hits)',
+        [FResult.Query, GroupDigits(FResult.MatchCount), GroupDigits(FResult.TotalOccurrences)]);
+    Exit;
+  end;
+  if Node.Data = nil then Exit;
+  V := Integer(PtrUInt(Node.Data)) - 1;
+  if (V < 0) or (V >= Bible.VerseCount) then Exit;
+  B := Bible.Verses[V].Book;
+  CI := Bible.Verses[V].ChapterIndex;
+  case Node.Level of
+    1:
+      begin
+        Result := Format('%s (%s) - %d chapters, %s verses, %s words',
+          [Bible.Books[B].Name,
+           IfThen(Bible.IsNewTestament(B), 'New Testament', 'Old Testament'),
+           Bible.Books[B].ChapterCount,
+           GroupDigits(Bible.Books[B].LastVerse - Bible.Books[B].FirstVerse + 1),
+           GroupDigits(Bible.Books[B].TokenCount)]);
+        if (FResult <> nil) and (FResult.Message = '') and (B <= High(FResult.BookOcc)) then
+          Result := Result + LineEnding + Format('Search "%s": %s hits in %s verses',
+            [FResult.Query, GroupDigits(FResult.BookOcc[B]), GroupDigits(FResult.BookVerses[B])]);
+      end;
+    2:
+      begin
+        Result := Format('%s - %d verses, %s words',
+          [Bible.ChapterRef(CI),
+           Bible.Chapters[CI].LastVerse - Bible.Chapters[CI].FirstVerse + 1,
+           GroupDigits(Bible.Chapters[CI].TokenCount)]);
+        if (FResult <> nil) and (FResult.Message = '') and (CI <= High(FResult.ChapterOcc)) then
+          Result := Result + LineEnding + Format('Search "%s": %s hits in %s verses',
+            [FResult.Query, GroupDigits(FResult.ChapterOcc[CI]), GroupDigits(FResult.ChapterVerses[CI])]);
+      end;
+    3:
+      begin
+        Result := Format('%s (%d words)%s%s',
+          [Bible.VerseRef(V), Length(Bible.Verses[V].Tokens), LineEnding, Bible.Verses[V].Text]);
+        if Node = FFirstMatchNode then
+        begin
+          Hits := 0;
+          if (FResult <> nil) and (FResult.MatchCount > 0) then Hits := FResult.VerseOcc[0];
+          Result := Result + LineEnding + Format('[First occurrence of "%s" - %d hit(s)]',
+            [FResult.Query, Hits]);
+        end;
+      end;
+  end;
+end;
+
+procedure TForm1.TreeView1MouseMove(Sender: TObject; Shift: TShiftState; X, Y: Integer);
+var
+  N: TTreeNode;
+begin
+  if Bible = nil then Exit;
+  N := TreeView1.GetNodeAt(X, Y);
+  if N = FLastHintNode then Exit;
+  FLastHintNode := N;
+  if N <> nil then
+    TreeView1.Hint := NodeHintText(N)
+  else
+    TreeView1.Hint := '';
+  Application.CancelHint;
+  if Shift <> [] then Exit;
+end;
+
+procedure TForm1.HighlightFirstOccurrenceInTree;
+var
+  V: Integer;
+  Node: TTreeNode;
+  PrevFocus: TWinControl;
+begin
+  // Restore previous first-match icon
+  if FFirstMatchNode <> nil then
+  begin
+    FFirstMatchNode.ImageIndex := IMG_TREE_VERSE;
+    FFirstMatchNode.SelectedIndex := IMG_TREE_VERSE;
+    FFirstMatchNode := nil;
+  end;
+  FLastHintNode := nil;
+
+  if (not FLoaded) or (not Settings.HighlightFirstInTree) or
+     (FResult = nil) or (FResult.Message <> '') or (FResult.MatchCount = 0) then
+  begin
+    TreeView1.Invalidate;
+    Exit;
+  end;
+
+  // O(1) direct node lookup using the pre-indexed VerseNodes array
+  V := FResult.Verses[0];
+  if (V < 0) or (V >= Length(VerseNodes)) then Exit;
+  Node := VerseNodes[V];
   if Node = nil then Exit;
+
+  FFirstMatchNode := Node;
+  Node.ImageIndex := IMG_TREE_HIT;
+  Node.SelectedIndex := IMG_TREE_HIT;
+  TreeView1.Hint := NodeHintText(Node);
+
+  if Settings.AutoExpandTree then
+  begin
+    PrevFocus := ActiveControl;
+    FSelecting := True;
+    try
+      Node.MakeVisible;
+    finally
+      FSelecting := False;
+    end;
+    if (PrevFocus <> nil) and PrevFocus.CanFocus and (ActiveControl <> PrevFocus) then
+      PrevFocus.SetFocus;
+  end;
+  TreeView1.Invalidate;
 end;
 
 procedure TForm1.lvCustomDrawItem(Sender: TCustomListView; Item: TListItem;
@@ -852,6 +1021,7 @@ var
 begin
   if FSelecting or (Bible = nil) then Exit;
   N := TreeView1.Selected;
+  if N <> nil then TreeView1.Hint := NodeHintText(N);
   if (N = nil) or (N.Data = nil) then Exit;
   SelectVerse(Integer(PtrUInt(N.Data)) - 1, True);
 end;
@@ -1012,6 +1182,7 @@ begin
       tsSearch.Caption := 'Search results';
       StatusBar1.Panels[4].Text := '';
       UpdateSearchHighlight;
+      HighlightFirstOccurrenceInTree;
       RefreshVerseCounts;
       RefreshNumbers;
       Exit;
@@ -1038,6 +1209,7 @@ begin
       Screen.Cursor := crDefault;
     end;
     UpdateSearchHighlight;
+    HighlightFirstOccurrenceInTree;
     RefreshNumbers;
     if FResult.Message <> '' then
     begin
@@ -1137,7 +1309,9 @@ begin
   else if A = acCmpSupplied then Settings.CmpIncludeSupplied := not Settings.CmpIncludeSupplied
   else if A = acCmpOtherTestament then Settings.CmpOtherTestament := not Settings.CmpOtherTestament
   else if A = acHighlightNames then Settings.HighlightNames := not Settings.HighlightNames
-  else if A = acDarkMode then Settings.DarkMode := not Settings.DarkMode;
+  else if A = acDarkMode then Settings.DarkMode := not Settings.DarkMode
+  else if A = acHighlightFirstInTree then Settings.HighlightFirstInTree := not Settings.HighlightFirstInTree
+  else if A = acAutoExpandTree then Settings.AutoExpandTree := not Settings.AutoExpandTree;
   case A.Tag of
     1: if Trim(edtSearch.Text) <> '' then DoSearch;
     2:
@@ -1150,6 +1324,11 @@ begin
       begin
         ApplyTheme;
         StoreWindowSettings;
+        Settings.Save;
+      end;
+    5:
+      begin
+        HighlightFirstOccurrenceInTree;
         Settings.Save;
       end;
   end;
@@ -1182,6 +1361,8 @@ begin
   else if A = acCmpOtherTestament then A.Checked := Settings.CmpOtherTestament
   else if A = acHighlightNames then A.Checked := Settings.HighlightNames
   else if A = acDarkMode then A.Checked := Settings.DarkMode
+  else if A = acHighlightFirstInTree then A.Checked := Settings.HighlightFirstInTree
+  else if A = acAutoExpandTree then A.Checked := Settings.AutoExpandTree
   else if A = acPrevVerse then A.Enabled := Ready and (CurVerse > 0)
   else if A = acNextVerse then A.Enabled := Ready and (CurVerse >= 0) and (CurVerse < Bible.VerseCount - 1)
   else if A = acPrevChapter then A.Enabled := Ready and (CurVerse >= 0) and (Bible.Verses[CurVerse].ChapterIndex > 0)

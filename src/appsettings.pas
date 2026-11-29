@@ -35,6 +35,8 @@ type
     IncludeStopWords: Boolean;
     IncludePossessives: Boolean;
     IncludeSupplied: Boolean;
+    HighlightFirstInTree: Boolean;
+    AutoExpandTree: Boolean;
     MaxDisplay: Integer;          // verses listed in the results tab
     // compare options (Compare menu)
     CmpIncludeStopWords: Boolean;
@@ -193,6 +195,8 @@ begin
     IncludeStopWords := Ini.ReadBool('Search', 'IncludeStopWords', False);
     IncludePossessives := Ini.ReadBool('Search', 'IncludePossessives', True);
     IncludeSupplied := Ini.ReadBool('Search', 'IncludeSuppliedWords', True);
+    HighlightFirstInTree := Ini.ReadBool('Search', 'HighlightFirstInTree', True);
+    AutoExpandTree := Ini.ReadBool('Search', 'AutoExpandTree', True);
     MaxDisplay := Ini.ReadInteger('Search', 'MaxDisplay', 300);
 
     CmpIncludeStopWords := Ini.ReadBool('Compare', 'IncludeStopWords', False);
@@ -254,6 +258,8 @@ begin
     Ini.WriteBool('Search', 'IncludeStopWords', IncludeStopWords);
     Ini.WriteBool('Search', 'IncludePossessives', IncludePossessives);
     Ini.WriteBool('Search', 'IncludeSuppliedWords', IncludeSupplied);
+    Ini.WriteBool('Search', 'HighlightFirstInTree', HighlightFirstInTree);
+    Ini.WriteBool('Search', 'AutoExpandTree', AutoExpandTree);
     Ini.WriteInteger('Search', 'MaxDisplay', MaxDisplay);
 
     Ini.WriteBool('Compare', 'IncludeStopWords', CmpIncludeStopWords);
