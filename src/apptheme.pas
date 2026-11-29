@@ -188,6 +188,19 @@ begin
     UxSetTheme(AHandle, 'Explorer', nil);
 end;
 
+procedure SetCheckBoxTheme(AHandle: HWND; Dark: Boolean);
+begin
+  if AHandle = 0 then Exit;
+  EnsureUxTheme;
+  if not Assigned(UxSetTheme) then Exit;
+  // Untheming a Win32 checkbox in dark mode lets Windows honor Font.Color (#E6E6E6)
+  if Dark then
+    UxSetTheme(AHandle, '', '')
+  else
+    UxSetTheme(AHandle, nil, nil);
+  InvalidateRect(AHandle, nil, True);
+end;
+
 procedure SetButtonTheme(AHandle: HWND; Dark: Boolean);
 begin
   if AHandle = 0 then Exit;
@@ -373,6 +386,11 @@ begin
   begin
     TCheckBox(ACtrl).Color := P.PanelBg;
     TCheckBox(ACtrl).Font.Color := P.TextPrimary;
+    {$IFDEF WINDOWS}
+    if TCheckBox(ACtrl).HandleAllocated then
+      SetCheckBoxTheme(TCheckBox(ACtrl).Handle, Dark);
+    {$ENDIF}
+    TCheckBox(ACtrl).Invalidate;
   end
   else if ACtrl is TEdit then
   begin

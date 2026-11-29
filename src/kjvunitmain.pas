@@ -166,7 +166,6 @@ type
     Panel3: TPanel;
     Panel4: TPanel;
     Panel5: TPanel;
-    pnlTreeOpts: TPanel;
     pgResults: TPageControl;
     pgStats: TPageControl;
     SaveDialog1: TSaveDialog;
@@ -432,18 +431,20 @@ begin
 end;
 
 const
-  IMG_TREE_BIBLE   = 8;
-  IMG_TREE_BOOK    = 9;
-  IMG_TREE_CHAPTER = 10;
-  IMG_TREE_VERSE   = 11;
-  IMG_TREE_HIT     = 12;
+  IMG_TREE_BIBLE    = 8;
+  IMG_TREE_BOOK     = 9;
+  IMG_TREE_CHAPTER  = 10;
+  IMG_TREE_VERSE    = 11;
+  IMG_TREE_HIT      = 12;
+  IMG_TREE_SELECTED = 13;
 
 procedure TForm1.LoadTabIcons;
 const
-  ICON_NAMES: array[0..12] of string = (
+  ICON_NAMES: array[0..13] of string = (
     'tab_similar', 'tab_phrases', 'tab_xrefs', 'tab_search',
     'tab_summary', 'tab_books', 'tab_chapters', 'tab_numbers',
-    'tree_bible', 'tree_book', 'tree_chapter', 'tree_verse', 'tree_hit');
+    'tree_bible', 'tree_book', 'tree_chapter', 'tree_verse', 'tree_hit',
+    'tree_selected');
 var
   Dir, Base: string;
   I: Integer;
@@ -739,14 +740,14 @@ begin
       BookNode := TreeView1.Items.AddChild(Root, Bible.Books[B].Name);
       BookNode.Data := Pointer(PtrUInt(Bible.Books[B].FirstVerse + 1));
       BookNode.ImageIndex := IMG_TREE_BOOK;
-      BookNode.SelectedIndex := IMG_TREE_BOOK;
+      BookNode.SelectedIndex := IMG_TREE_SELECTED;
       for C := 1 to Bible.Books[B].ChapterCount do
       begin
         CI := Bible.Books[B].FirstChapterIndex + C - 1;
         ChapNode := TreeView1.Items.AddChild(BookNode, 'Chapter ' + IntToStr(C));
         ChapNode.Data := Pointer(PtrUInt(Bible.Chapters[CI].FirstVerse + 1));
         ChapNode.ImageIndex := IMG_TREE_CHAPTER;
-        ChapNode.SelectedIndex := IMG_TREE_CHAPTER;
+        ChapNode.SelectedIndex := IMG_TREE_SELECTED;
         for V := Bible.Chapters[CI].FirstVerse to Bible.Chapters[CI].LastVerse do
         begin
           T := Bible.Verses[V].Text;
@@ -754,7 +755,7 @@ begin
           Node := TreeView1.Items.AddChild(ChapNode, IntToStr(Bible.Verses[V].Verse) + '  ' + T);
           Node.Data := Pointer(PtrUInt(V + 1));
           Node.ImageIndex := IMG_TREE_VERSE;
-          Node.SelectedIndex := IMG_TREE_VERSE;
+          Node.SelectedIndex := IMG_TREE_SELECTED;
           VerseNodes[V] := Node;
         end;
       end;
@@ -943,7 +944,7 @@ begin
   if FFirstMatchNode <> nil then
   begin
     FFirstMatchNode.ImageIndex := IMG_TREE_VERSE;
-    FFirstMatchNode.SelectedIndex := IMG_TREE_VERSE;
+    FFirstMatchNode.SelectedIndex := IMG_TREE_SELECTED;
     FFirstMatchNode := nil;
   end;
   FLastHintNode := nil;

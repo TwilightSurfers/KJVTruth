@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.2.6] - 2026-11-28
+
+### Changed
+- **Top Panel Tree Options:** Moved **Highlight first occurrence in tree** and **Expand tree to match on search** directly beneath the Search box in `Panel1` and added full Dark Mode checkbox text support (`SetCheckBoxTheme` in `AppTheme`) across all forms.
+- **Selected Tree Item Glyph:** Added a dedicated multi-DPI selection pointer glyph (`tree_selected`, `Forward_01`) for selected tree nodes while preserving the gold star (`tree_hit`) on the first search occurrence even when selected.
+
 ## [1.2.5] - 2026-11-28
 
 ### Added
