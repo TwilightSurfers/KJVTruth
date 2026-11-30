@@ -136,6 +136,14 @@ object Form1: TForm1
       Action = acAutoExpandTree
       TabOrder = 4
     end
+    object chkExactMatch: TCheckBox
+      Left = 565
+      Height = 22
+      Top = 44
+      Width = 140
+      Action = acExactMatch
+      TabOrder = 5
+    end
     object lblSearchInfo: TLabel
       Left = 70
       Height = 20
@@ -911,6 +919,12 @@ object Form1: TForm1
       Hint = 'Automatically expand and scroll the Bible tree to the first matching verse'
       OnExecute = OptionActionExecute
       Tag = 5
+    end
+    object acExactMatch: TAction
+      Caption = 'Exact match'
+      Hint = 'Match the exact phrase in order (synced with Search > Exact Phrase)'
+      OnExecute = OptionActionExecute
+      Tag = 1
     end
     object acCmpStopWords: TAction
       Caption = 'Include &Stop Words'

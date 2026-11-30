@@ -2,6 +2,14 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.4.3] - 2026-11-30
+
+### Added
+- **Exact Match Search Option (Lazarus Desktop + Web Edition):** Added an **Exact match** checkbox (`chkExactMatch` / `acExactMatch`) alongside the other quick search option checkboxes beneath the search bar in both editions, two-way synced with **Search → Exact Phrase** (`Settings.Mode`) and persisted automatically.
+
+### Improved
+- **Main Menu Typography & Mobile Metro Polish (`web/`):** Increased desktop menu bar font size (`14px`) and weight (`500`/`700`), bumped mobile Metro pivot headers (`31px`, `400` / `600` active), and tightened edge spacing across the Metro header, Verse of the Day tile, search bar, reader, tab bars, lists, tables, and bottom App Bar to a consistent `16px` mobile grid with safe-area padding.
+
 ## [1.4.2] - 2026-11-29
 
 ### Fixed

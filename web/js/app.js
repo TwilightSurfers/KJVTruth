@@ -147,6 +147,7 @@ function applyLayout() {
 function syncMenusAndChecks() {
   $('chkHighlightFirst').checked = !!settings.highlightFirstInTree;
   $('chkAutoExpandTree').checked = !!settings.autoExpandTree;
+  $('chkExactMatch').checked = settings.mode === 'phrase';
 
   document.querySelectorAll('[data-toggle]').forEach(btn => {
     const key = btn.dataset.toggle;
@@ -1027,6 +1028,11 @@ function wireUI() {
     settings.autoExpandTree = $('chkAutoExpandTree').checked;
     saveSettings(settings);
     onOptionChanged('autoExpandTree');
+  });
+  $('chkExactMatch').addEventListener('change', () => {
+    settings.mode = $('chkExactMatch').checked ? 'phrase' : 'all';
+    saveSettings(settings);
+    onOptionChanged('mode');
   });
 
   $('edtSearch').addEventListener('input', () => {

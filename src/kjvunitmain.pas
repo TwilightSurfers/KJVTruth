@@ -78,6 +78,7 @@ type
     acSettings: TAction;
     acShowVotd: TAction;
     acWholeWords: TAction;
+    acExactMatch: TAction;
     ActionList1: TActionList;
     btnClear: TButton;
     btnExportPdf: TSpeedButton;
@@ -88,6 +89,7 @@ type
     btnVotdDismiss: TSpeedButton;
     btnVotdRead: TSpeedButton;
     chkAutoExpandTree: TCheckBox;
+    chkExactMatch: TCheckBox;
     chkHighlightFirst: TCheckBox;
     edtSearch: TEdit;
     EditorPopup: TPopupMenu;
@@ -1342,6 +1344,12 @@ begin
   else if A = acModeAll then Settings.Mode := smAllWords
   else if A = acModeAny then Settings.Mode := smAnyWord
   else if A = acModePhrase then Settings.Mode := smPhrase
+  else if A = acExactMatch then
+  begin
+    if Settings.Mode = smPhrase then Settings.Mode := smAllWords
+    else Settings.Mode := smPhrase;
+    Settings.Save;
+  end
   else if A = acScopeBible then Settings.Scope := ssWholeBible
   else if A = acScopeOT then Settings.Scope := ssOldTestament
   else if A = acScopeNT then Settings.Scope := ssNewTestament
@@ -1399,6 +1407,7 @@ begin
   else if A = acModeAll then A.Checked := Settings.Mode = smAllWords
   else if A = acModeAny then A.Checked := Settings.Mode = smAnyWord
   else if A = acModePhrase then A.Checked := Settings.Mode = smPhrase
+  else if A = acExactMatch then A.Checked := Settings.Mode = smPhrase
   else if A = acScopeBible then A.Checked := Settings.Scope = ssWholeBible
   else if A = acScopeOT then A.Checked := Settings.Scope = ssOldTestament
   else if A = acScopeNT then A.Checked := Settings.Scope = ssNewTestament
