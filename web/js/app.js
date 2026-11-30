@@ -6,7 +6,7 @@ import {
 } from './settings.js';
 import { KJVHighlighter, escapeHtml } from './highlighter.js';
 import { exportResearchPdf, exportTextFile } from './pdf-export.js';
-import { verseOfDayRef } from './verseofday.js';
+import { verseOfDayEntry } from './verseofday.js';
 import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getAccentHex } from './tiles.js';
 
 const $ = id => document.getElementById(id);
@@ -54,7 +54,7 @@ let selectSeq = 0;              // guards against out-of-order async selectVerse
 let activeSearch = null;        // latest search response (when search box non-empty)
 let searchTimer = null;
 let firstMatchVerse = -1;
-let liveTileTimer = null;
+let liveTileTimers = [];
 let savedFlipIdx = 0;
 
 // Highlighters
@@ -186,23 +186,56 @@ function closeStartScreen() {
 }
 
 function startLiveTileLoop() {
-  if (liveTileTimer) return;
-  let tick = 0;
-  liveTileTimer = setInterval(() => {
+  if (liveTileTimers.length > 0) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+  // Staggered independent Metro Live Tile schedules (never all flipping at once)
+  const schedule = [
+    { id: 'tileVotd',    delay: 3200, interval: 6800, mode: 'flip' },
+    { id: 'tileSaved',   delay: 4800, interval: 7900, mode: 'saved' },
+    { id: 'tileBible',   delay: 6400, interval: 9200, mode: 'flip' },
+    { id: 'tileJourney', delay: 2200, interval: 7400, mode: 'peek' },
+    { id: 'tileCompare', delay: 5600, interval: 8500, mode: 'flip' },
+    { id: 'tileSearch',  delay: 7500, interval: 9600, mode: 'flip' },
+    { id: 'tileNumbers', delay: 4000, interval: 8800, mode: 'flip' }
+  ];
+
+  const triggerTile = item => {
     if (!document.body.classList.contains('start-open')) return;
-    tick++;
-    if (tick % 2 === 1) {
-      $('tileVotd')?.classList.toggle('flipped');
-    } else {
+    const el = $(item.id);
+    if (!el) return;
+    if (item.mode === 'saved') {
       ensureUserCollections();
       if (settings.savedVerses.length > 0) {
         savedFlipIdx = (savedFlipIdx + 1) % settings.savedVerses.length;
         const nextRef = settings.savedVerses[savedFlipIdx];
         if ($('tileSavedBackPreview')) $('tileSavedBackPreview').textContent = `${nextRef} — tap to open saved verses`;
-        $('tileSaved')?.classList.toggle('flipped');
       }
+      el.classList.toggle('flipped');
+    } else if (item.mode === 'peek') {
+      if (el.classList.contains('flipped')) {
+        el.classList.remove('flipped', 'peeking');
+      } else {
+        el.classList.add('peeking');
+        setTimeout(() => {
+          if (!document.body.classList.contains('start-open')) return;
+          el.classList.remove('peeking');
+          el.classList.add('flipped');
+        }, 1200);
+      }
+    } else {
+      el.classList.toggle('flipped');
     }
-  }, 5500);
+  };
+
+  for (const item of schedule) {
+    const startId = setTimeout(() => {
+      triggerTile(item);
+      const ivId = setInterval(() => triggerTile(item), item.interval);
+      liveTileTimers.push(ivId);
+    }, item.delay);
+    liveTileTimers.push(startId);
+  }
 }
 
 function renderEcosystemTiles() {
@@ -250,6 +283,7 @@ function updateStartScreenTiles() {
     const biblePhoto = matchPhotoForVerse(curDetail.ref, curDetail.text);
     if ($('tileBibleBg')) $('tileBibleBg').style.backgroundImage = `url('${biblePhoto.file}')`;
     if ($('tileBibleRef')) $('tileBibleRef').textContent = curDetail.ref;
+    if ($('tileBibleBackRef')) $('tileBibleBackRef').textContent = curDetail.ref;
     const totalCmp = (curDetail.xrefs?.length || 0) + (curDetail.similar?.length || 0);
     if ($('tileCompareCount')) $('tileCompareCount').textContent = String(curDetail.xrefs?.length || 0);
     if ($('tileCompareSub')) {
@@ -1529,25 +1563,26 @@ function wireUI() {
   });
 }
 
-async function updateVerseOfDay() {
-  const bar = $('votdBar');
-  if (!settings.showVerseOfDay || !bibleMeta) {
-    bar.classList.add('hidden');
-    return;
-  }
-  const ref = verseOfDayRef(new Date());
-  const parsed = await callWorker('parseRef', { ref });
-  if (parsed.verseIndex < 0) {
-    bar.classList.add('hidden');
-    return;
-  }
-  votdVerse = parsed.verseIndex;
-  const info = await callWorker('getVerseText', { verseIndex: votdVerse });
-  votdInfo = info;
-  $('votdText').innerHTML = `<strong>Verse of the Day (${escapeHtml(info.ref)}):</strong> &ldquo;${escapeHtml(info.text)}&rdquo;`;
-  $('votdText').title = `${info.ref}\n${info.text}\n(Click to read and compare)`;
-  bar.classList.remove('hidden');
+function renderInstantVerseOfDay() {
+  // Always populate the bundled Verse of the Day in < 1 ms (even before KJV.txt loads
+  // and even if the desktop top banner was dismissed).
+  const entry = verseOfDayEntry(new Date());
+  votdInfo = { ref: entry.ref, text: entry.text };
+  $('votdText').innerHTML = `<strong>Verse of the Day (${escapeHtml(entry.ref)}):</strong> &ldquo;${escapeHtml(entry.text)}&rdquo;`;
+  $('votdText').title = `${entry.ref}\n${entry.text}\n(Click to read and compare)`;
+  $('votdBar').classList.toggle('hidden', !settings.showVerseOfDay);
   updateStartScreenTiles();
+}
+
+async function updateVerseOfDay() {
+  renderInstantVerseOfDay();
+  if (!bibleMeta || !votdInfo) return;
+  try {
+    const parsed = await callWorker('parseRef', { ref: votdInfo.ref });
+    if (parsed.verseIndex >= 0) votdVerse = parsed.verseIndex;
+  } catch {
+    // Keep bundled fallback verse visible even if worker lookup fails
+  }
 }
 
 // ---- Boot ----
@@ -1555,6 +1590,7 @@ async function boot() {
   wireUI();
   applyTheme();
   applyLayout();
+  renderInstantVerseOfDay();
   if (isMobileView()) openStartScreen();
   try {
     bibleMeta = await callWorker('init', { stopWords: settings.stopWords });

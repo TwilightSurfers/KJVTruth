@@ -2,6 +2,14 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.1.0] - 2026-11-30
+
+### Improved
+- **Instant Verse of the Day on Mobile & Desktop (`web/js/verseofday.js`, `web/js/app.js`):** Bundled all 60 Pure Cambridge KJV Verse-of-the-Day texts directly into `verseofday.js` so the Start Screen tile paints in `< 1 ms` before `KJV.txt` finishes loading, decoupled the Start Screen Live Tile from the desktop banner's dismiss toggle, and guaranteed a fallback verse so `"Loading today's verse..."` never hangs.
+- **Staggered Metro Live Tile Motion (`web/index.html`, `web/css/theme.css`, `web/js/app.js`):** Added dual faces and staggered independent 5–10 s animations across all 7 Start Screen Live Tiles (mixing slide-up, slide-down, card flip, and classic Windows Phone peek), respecting `prefers-reduced-motion: reduce`.
+- **Two-Line Mobile Reader Tabs (`web/css/theme.css`):** Replaced the overflowing single-row scroller with a clean two-row wrapping Metro pivot bar so all 7 tabs (`read`, `bible`, `compare`, `words` / `search`, `counts`, `3 & 7`) display cleanly at 360 px and 390 px with zero clipping.
+- **Flat Theme-Matched Metro App Bar & Right-Aligned Header Buttons (`web/index.html`, `web/css/theme.css`):** Replaced circled mixed glyphs with uniform monochrome SVG icons, lowercase labels, a thin Metro accent top border, and accent-highlighted `next` primary action; right-aligned mobile Start Screen header buttons cleanly on a single line.
+
 ## [2.0.2] - 2026-11-30
 
 ### Fixed

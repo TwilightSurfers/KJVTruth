@@ -149,8 +149,8 @@
         </header>
 
         <div class="metro-tile-grid" id="metroTileGrid">
-          <!-- 1. Visual Verse of the Day (Wide 2x1 Live Tile with 3D flip/peek) -->
-          <div class="m-tile m-tile-wide m-tile-live m-tile-photo" id="tileVotd" role="button" tabindex="0" aria-label="Verse of the Day">
+          <!-- 1. Visual Verse of the Day (Wide 2x1 Live Tile — slide up) -->
+          <div class="m-tile m-tile-wide m-tile-live m-tile-anim-up m-tile-photo" id="tileVotd" role="button" tabindex="0" aria-label="Verse of the Day">
             <div class="m-tile-bg" id="tileVotdBg"></div>
             <div class="m-tile-scrim"></div>
             <div class="m-tile-face m-tile-front">
@@ -177,13 +177,13 @@
             </div>
           </div>
 
-          <!-- 2. KJV Bible (Wide 2x1 Photo Tile -> Full Study Interface) -->
-          <div class="m-tile m-tile-wide m-tile-photo m-tile-accent-tint" id="tileBible" role="button" tabindex="0" aria-label="Open King James Bible">
+          <!-- 2. KJV Bible (Wide 2x1 Live Photo Tile — slide down) -->
+          <div class="m-tile m-tile-wide m-tile-live m-tile-anim-down m-tile-photo m-tile-accent-tint" id="tileBible" role="button" tabindex="0" aria-label="Open King James Bible">
             <div class="m-tile-bg" id="tileBibleBg"></div>
             <div class="m-tile-scrim"></div>
-            <div class="m-tile-content">
+            <div class="m-tile-face m-tile-front">
               <div class="m-tile-top">
-                <span class="m-tile-icon">&#128214;</span>
+                <span class="m-tile-tag">CONTINUE READING</span>
                 <span class="m-tile-badge" id="tileBibleRef">Genesis 1:1</span>
               </div>
               <div class="m-tile-mid">
@@ -195,10 +195,21 @@
                 <span class="m-tile-hint">continue &rarr;</span>
               </div>
             </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">PURE CAMBRIDGE KJV</span>
+              </div>
+              <div class="m-tile-back-ref" id="tileBibleBackRef">Genesis 1:1</div>
+              <div class="m-tile-back-sub">66 books &bull; 1,189 chapters &bull; 31,102 verses &bull; 344,794 cross-references</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">bible</span>
+                <span class="m-tile-hint">open &rarr;</span>
+              </div>
+            </div>
           </div>
 
-          <!-- 3. Saved Verses (Medium 1x1 Live Photo Tile) -->
-          <div class="m-tile m-tile-med m-tile-live m-tile-photo" id="tileSaved" role="button" tabindex="0" aria-label="Saved Verses">
+          <!-- 3. Saved Verses (Medium 1x1 Live Photo Tile — 3D flip) -->
+          <div class="m-tile m-tile-med m-tile-live m-tile-anim-flip m-tile-photo" id="tileSaved" role="button" tabindex="0" aria-label="Saved Verses">
             <div class="m-tile-bg" id="tileSavedBg"></div>
             <div class="m-tile-scrim"></div>
             <div class="m-tile-face m-tile-front">
@@ -224,9 +235,9 @@
             </div>
           </div>
 
-          <!-- 4. Reading Journey (Medium 1x1 Accent Tile) -->
-          <div class="m-tile m-tile-med m-tile-accent" id="tileJourney" role="button" tabindex="0" aria-label="Reading Journey">
-            <div class="m-tile-content">
+          <!-- 4. Reading Journey (Medium 1x1 Live Accent Tile — peek) -->
+          <div class="m-tile m-tile-med m-tile-live m-tile-anim-peek m-tile-accent" id="tileJourney" role="button" tabindex="0" aria-label="Reading Journey">
+            <div class="m-tile-face m-tile-front">
               <div class="m-tile-top">
                 <span class="m-tile-tag">JOURNEY</span>
                 <span class="m-tile-count" id="tileJourneyPct">0%</span>
@@ -240,13 +251,22 @@
                 <span class="m-tile-label">reading journey</span>
               </div>
             </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">KEEP GOING</span>
+              </div>
+              <div class="m-tile-sub" id="tileJourneyBack">Pick up right where you left off in your reading journey</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">continue &rarr;</span>
+              </div>
+            </div>
           </div>
 
-          <!-- 5. Instant Search (Medium 1x1 Tile) -->
-          <div class="m-tile m-tile-med m-tile-accent-alt" id="tileSearch" role="button" tabindex="0" aria-label="Search Bible">
-            <div class="m-tile-content">
+          <!-- 5. Instant Search (Medium 1x1 Live Tile — slide down) -->
+          <div class="m-tile m-tile-med m-tile-live m-tile-anim-down m-tile-accent-alt" id="tileSearch" role="button" tabindex="0" aria-label="Search Bible">
+            <div class="m-tile-face m-tile-front">
               <div class="m-tile-top">
-                <span class="m-tile-icon">&#128269;</span>
+                <span class="m-tile-tag">SEARCH</span>
               </div>
               <div class="m-tile-mid">
                 <div class="m-tile-sub">Instant word, exact phrase &amp; wildcard search</div>
@@ -255,11 +275,20 @@
                 <span class="m-tile-label">search</span>
               </div>
             </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">790,686 WORDS</span>
+              </div>
+              <div class="m-tile-sub">Whole Bible, OT, NT, Book or Chapter &bull; ~15 ms search</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">find &rarr;</span>
+              </div>
+            </div>
           </div>
 
-          <!-- 6. Compare & Cross-References (Medium 1x1 Tile) -->
-          <div class="m-tile m-tile-med m-tile-accent" id="tileCompare" role="button" tabindex="0" aria-label="Compare and Cross-References">
-            <div class="m-tile-content">
+          <!-- 6. Compare & Cross-References (Medium 1x1 Live Tile — slide up) -->
+          <div class="m-tile m-tile-med m-tile-live m-tile-anim-up m-tile-accent" id="tileCompare" role="button" tabindex="0" aria-label="Compare and Cross-References">
+            <div class="m-tile-face m-tile-front">
               <div class="m-tile-top">
                 <span class="m-tile-tag">CROSS-REFS</span>
                 <span class="m-tile-count" id="tileCompareCount">0</span>
@@ -271,11 +300,20 @@
                 <span class="m-tile-label">compare</span>
               </div>
             </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">SCRIPTURE LINKS</span>
+              </div>
+              <div class="m-tile-sub">344,794 cross-references plus shared phrases &amp; similar verses</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">compare &rarr;</span>
+              </div>
+            </div>
           </div>
 
-          <!-- 7. Numbers 3 & 7 (Medium 1x1 Tile) -->
-          <div class="m-tile m-tile-med m-tile-accent-alt" id="tileNumbers" role="button" tabindex="0" aria-label="Numbers 3 and 7">
-            <div class="m-tile-content">
+          <!-- 7. Numbers 3 & 7 (Medium 1x1 Live Tile — 3D flip) -->
+          <div class="m-tile m-tile-med m-tile-live m-tile-anim-flip m-tile-accent-alt" id="tileNumbers" role="button" tabindex="0" aria-label="Numbers 3 and 7">
+            <div class="m-tile-face m-tile-front">
               <div class="m-tile-top">
                 <span class="m-tile-stat">3 &amp; 7</span>
               </div>
@@ -284,6 +322,15 @@
               </div>
               <div class="m-tile-foot">
                 <span class="m-tile-label">numbers</span>
+              </div>
+            </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">EXACT COUNTS</span>
+              </div>
+              <div class="m-tile-sub">Highlights exact multiples of 3, 7 &amp; 21 across every verse &amp; word</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">analyze &rarr;</span>
               </div>
             </div>
           </div>
@@ -507,25 +554,31 @@
       <div class="status-cell status-small" id="statusTheme">LIGHT</div>
     </footer>
 
-    <!-- Windows Phone Metro Bottom App Bar (visible <= 900px) -->
+    <!-- Flat Windows Phone Metro Bottom App Bar (visible <= 900px) -->
     <footer class="metro-appbar" id="metroAppBar">
       <button class="metro-ab-btn" data-maction="prevVerse" type="button" title="Previous verse">
-        <span class="metro-circle">&#9664;</span><span class="metro-ab-lbl">prev</span>
+        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+        <span class="metro-ab-lbl">prev</span>
       </button>
-      <button class="metro-ab-btn" data-maction="nextVerse" type="button" title="Next verse">
-        <span class="metro-circle">&#9654;</span><span class="metro-ab-lbl">next</span>
+      <button class="metro-ab-btn metro-ab-primary" data-maction="nextVerse" type="button" title="Next verse">
+        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+        <span class="metro-ab-lbl">next</span>
       </button>
       <button class="metro-ab-btn" data-maction="goTo" type="button" title="Go to verse">
-        <span class="metro-circle">#</span><span class="metro-ab-lbl">go to</span>
+        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 4L8 20M16 4l-2 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        <span class="metro-ab-lbl">go to</span>
       </button>
       <button class="metro-ab-btn" data-maction="exportPdf" type="button" title="PDF Report">
-        <span class="metro-circle">PDF</span><span class="metro-ab-lbl">report</span>
+        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3zm8 1v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+        <span class="metro-ab-lbl">report</span>
       </button>
-      <button class="metro-ab-btn" data-maction="toggleTheme" type="button" title="Light / Dark">
-        <span class="metro-circle">&#9680;</span><span class="metro-ab-lbl">theme</span>
+      <button class="metro-ab-btn" data-maction="toggleTheme" type="button" title="Toggle Light / Dark">
+        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+        <span class="metro-ab-lbl">theme</span>
       </button>
       <button class="metro-ab-btn" data-maction="openSettings" type="button" title="Settings">
-        <span class="metro-circle">&#9881;</span><span class="metro-ab-lbl">settings</span>
+        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/></svg>
+        <span class="metro-ab-lbl">settings</span>
       </button>
     </footer>
   </div>
