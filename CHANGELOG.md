@@ -2,6 +2,15 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.2.0] - 2026-11-30
+
+### Added
+- **Unified Chapter Navigation (Lazarus Desktop + Web Edition):**
+  - **Lazarus Desktop (`src/kjvunitmain.lfm`, `src/kjvunitmain.pas`):** Added a chapter navigation bar (`pnlReaderNav`) directly above the reader with action-bound **Previous Chapter (`Ctrl+Left`)**, **Quick Book & Chapter Picker**, and **Next Chapter (`Ctrl+Right`)** controls crossing book boundaries seamlessly.
+  - **Web Edition (`web/index.html`, `web/css/theme.css`, `web/js/app.js`):** Added **Previous / Next chapter** buttons at both the top reader header and the bottom of every chapter (showing the exact next chapter name, e.g., `Next chapter: Exodus 1 ▶` after Genesis 50, hidden after Revelation 22), plus `Ctrl+Left`/`Ctrl+Right` keyboard shortcuts and mobile long-press on `prev`/`next` to step full chapters.
+- **Quick Book & Chapter Picker (Lazarus + Web):** Click/tap the chapter header (or **Read → Choose Book & Chapter...**) to pick any of the 66 books (OT / NT grouped) and jump straight to any chapter number grid.
+- **Shareable Hash URLs (`/#/book/chapter/verse`, Web):** Every chapter and verse now updates the URL hash (e.g., `https://kjvtruth.org/#/john/3/16`), supporting bookmarks, sharing, direct mobile deep-linking, and browser Back/Forward navigation with zero server code.
+
 ## [2.1.0] - 2026-11-30
 
 ### Improved

@@ -56,6 +56,84 @@ let searchTimer = null;
 let firstMatchVerse = -1;
 let liveTileTimers = [];
 let savedFlipIdx = 0;
+let suppressHashSync = false;
+
+function bookSlug(name) {
+  return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+function chapterDisplayName(ci) {
+  if (!bibleMeta || ci < 0 || ci >= bibleMeta.chapters.length) return '';
+  const ch = bibleMeta.chapters[ci];
+  const bk = bibleMeta.books[ch.book];
+  return bk ? `${bk.name} ${ch.chapter}` : '';
+}
+
+function buildVerseHash(detail) {
+  if (!detail || !bibleMeta) return '';
+  const bk = bibleMeta.books[detail.book];
+  if (!bk) return '';
+  return `#/${bookSlug(bk.name)}/${detail.chapterNum}/${detail.verseNum}`;
+}
+
+async function resolveHashVerse(hashStr) {
+  const clean = String(hashStr || '').replace(/^#\/?/, '').trim();
+  if (!clean) return -1;
+  const parts = clean.split('/').filter(Boolean);
+  if (parts.length < 2) return -1;
+  const bookPart = decodeURIComponent(parts[0]).replace(/-/g, ' ');
+  const chapNum = parseInt(parts[1], 10);
+  const verseNum = parts[2] ? parseInt(parts[2], 10) : 1;
+  if (!chapNum || chapNum < 1) return -1;
+  const ref = `${bookPart} ${chapNum}:${verseNum > 0 ? verseNum : 1}`;
+  const res = await callWorker('parseRef', { ref });
+  return res.verseIndex;
+}
+
+function openBookPicker() {
+  if (!bibleMeta) return;
+  const curBook = curDetail ? curDetail.book : 0;
+  const curChap = curDetail ? curDetail.chapterNum : 1;
+  const renderBooks = (hostId, startIdx, endIdx) => {
+    const host = $(hostId);
+    if (!host) return;
+    host.innerHTML = bibleMeta.books.slice(startIdx, endIdx).map((bk, offset) => {
+      const bi = startIdx + offset;
+      return `<button class="picker-book-btn${bi === curBook ? ' active' : ''}" data-bi="${bi}" type="button">${escapeHtml(bk.name)}</button>`;
+    }).join('');
+    host.querySelectorAll('.picker-book-btn').forEach(btn => {
+      btn.addEventListener('click', () => showBookChapters(Number(btn.dataset.bi)));
+    });
+  };
+  const showBookChapters = bi => {
+    const bk = bibleMeta.books[bi];
+    if (!bk) return;
+    $('pickerBookName').textContent = bk.name;
+    const grid = $('pickerChapGrid');
+    let html = '';
+    for (let c = 1; c <= bk.chapterCount; c++) {
+      const isCur = bi === curBook && c === curChap;
+      html += `<button class="picker-chap-btn${isCur ? ' active' : ''}" data-ci="${bk.firstChapterIndex + c - 1}" type="button">${c}</button>`;
+    }
+    grid.innerHTML = html;
+    grid.querySelectorAll('.picker-chap-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const ci = Number(btn.dataset.ci);
+        $('pickerModal').classList.add('hidden');
+        closeStartScreen();
+        await selectVerse(bibleMeta.chapters[ci].firstVerse, true);
+        if (isMobileView()) setMetroPivot('read');
+      });
+    });
+    $('pickerBooksView').classList.add('hidden');
+    $('pickerChapsView').classList.remove('hidden');
+  };
+  renderBooks('pickerOTGrid', 0, 39);
+  renderBooks('pickerNTGrid', 39, bibleMeta.books.length);
+  $('pickerBooksView').classList.remove('hidden');
+  $('pickerChapsView').classList.add('hidden');
+  $('pickerModal').classList.remove('hidden');
+}
 
 // Highlighters
 const hlReader = new KJVHighlighter();
@@ -706,6 +784,12 @@ async function selectVerse(vIdx, revealInTree = true) {
   document.title = `KJV Truth - ${detail.ref}`;
   $('statusVerse').textContent = detail.ref;
   if ($('metroVerseRef')) $('metroVerseRef').textContent = detail.ref;
+  if (!suppressHashSync) {
+    const nextHash = buildVerseHash(detail);
+    if (nextHash && window.location.hash !== nextHash) {
+      try { history.pushState(null, '', nextHash); } catch {}
+    }
+  }
   updateSaveVerseButton();
   updateStartScreenTiles();
   $('lblVerseWords').textContent = `Words in ${detail.ref}`;
@@ -739,18 +823,35 @@ async function selectVerse(vIdx, revealInTree = true) {
 function renderReader() {
   if (!curDetail) return;
   const ch = curDetail.chapter;
-  $('readerHeader').textContent = `${ch.ref}  |  ${ch.verses.length} verses, ${fmtNum(ch.tokenCount)} words`;
+  const totalChaps = bibleMeta ? bibleMeta.chapters.length : 1189;
+  const ci = ch.chapterIndex;
+  $('readerHeader').textContent = `${ch.ref} \u25BE  |  ${ch.verses.length} verses, ${fmtNum(ch.tokenCount)} words`;
+  if ($('btnPrevChapTop')) $('btnPrevChapTop').disabled = ci <= 0;
+  if ($('btnNextChapTop')) $('btnNextChapTop').disabled = ci >= totalChaps - 1;
+
   const body = $('readerBody');
-  body.innerHTML = ch.verses.map(v => `
+  const versesHtml = ch.verses.map(v => `
     <div class="reader-verse${v.index === curVerse ? ' active' : ''}" data-v="${v.index}">
       <span class="vnum">${v.num}</span>${hlReader.highlightText(v.text)}
     </div>`).join('');
+
+  const prevName = ci > 0 ? chapterDisplayName(ci - 1) : '';
+  const nextName = ci < totalChaps - 1 ? chapterDisplayName(ci + 1) : '';
+  const footerHtml = (prevName || nextName) ? `
+    <nav class="chapter-footer-nav" aria-label="Chapter navigation">
+      ${prevName ? `<button class="chap-nav-btn chap-nav-prev" id="btnPrevChapBot" type="button">&#9664; ${escapeHtml(prevName)}</button>` : '<span></span>'}
+      ${nextName ? `<button class="chap-nav-btn chap-nav-next" id="btnNextChapBot" type="button">Next chapter: ${escapeHtml(nextName)} &#9654;</button>` : ''}
+    </nav>` : '';
+
+  body.innerHTML = versesHtml + footerHtml;
   body.querySelectorAll('.reader-verse').forEach(el => {
     el.addEventListener('click', () => {
       const idx = Number(el.dataset.v);
       if (idx !== curVerse) selectVerse(idx, true);
     });
   });
+  $('btnPrevChapBot')?.addEventListener('click', actions.prevChapter);
+  $('btnNextChapBot')?.addEventListener('click', actions.nextChapter);
   const activeEl = body.querySelector('.reader-verse.active');
   if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
 }
@@ -1128,6 +1229,7 @@ const actions = {
   openSavedVerses: () => openSavedVersesModal(),
   openStartScreen: () => openStartScreen(),
   openThemeModal: () => openThemeModal(),
+  openBookPicker: () => openBookPicker(),
   goTo: () => {
     $('edtGoto').value = curDetail ? curDetail.ref : 'Genesis 1:1';
     $('gotoError').textContent = '';
@@ -1271,8 +1373,25 @@ function wireUI() {
     btn.addEventListener('click', () => setMetroPivot(btn.dataset.pivot));
   });
   $('metroAppBar')?.querySelectorAll('[data-maction]').forEach(btn => {
+    const act = btn.dataset.maction;
+    let holdTimer = null;
+    let didHold = false;
+    if (act === 'prevVerse' || act === 'nextVerse') {
+      const startHold = () => {
+        didHold = false;
+        holdTimer = setTimeout(() => {
+          didHold = true;
+          if (act === 'prevVerse') actions.prevChapter();
+          else actions.nextChapter();
+        }, 450);
+      };
+      const cancelHold = () => { if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; } };
+      btn.addEventListener('touchstart', startHold, { passive: true });
+      btn.addEventListener('touchend', cancelHold, { passive: true });
+      btn.addEventListener('touchcancel', cancelHold, { passive: true });
+    }
     btn.addEventListener('click', () => {
-      const act = btn.dataset.maction;
+      if (didHold) { didHold = false; return; }
       if (act === 'toggleTheme') {
         settings.darkMode = !settings.darkMode;
         saveSettings(settings);
@@ -1307,6 +1426,15 @@ function wireUI() {
     applyTheme();
   });
   $('btnSaveVerse')?.addEventListener('click', actions.toggleSaveVerse);
+  $('readerHeader')?.addEventListener('click', openBookPicker);
+  $('btnPrevChapTop')?.addEventListener('click', actions.prevChapter);
+  $('btnNextChapTop')?.addEventListener('click', actions.nextChapter);
+  $('btnClosePicker')?.addEventListener('click', () => $('pickerModal').classList.add('hidden'));
+  $('btnPickerCancel')?.addEventListener('click', () => $('pickerModal').classList.add('hidden'));
+  $('btnPickerBack')?.addEventListener('click', () => {
+    $('pickerChapsView').classList.add('hidden');
+    $('pickerBooksView').classList.remove('hidden');
+  });
   $('btnMetroStart')?.addEventListener('click', openStartScreen);
 
   // Start Screen header & Live Tile actions
@@ -1560,6 +1688,24 @@ function wireUI() {
     else if (e.key === 'F2') { e.preventDefault(); actions.openSettings(); }
     else if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); actions.prevVerse(); }
     else if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); actions.nextVerse(); }
+    else if (e.ctrlKey && e.key === 'ArrowLeft') { e.preventDefault(); actions.prevChapter(); }
+    else if (e.ctrlKey && e.key === 'ArrowRight') { e.preventDefault(); actions.nextChapter(); }
+  });
+
+  // Browser Back / Forward support for /#/book/chapter/verse hash URLs
+  window.addEventListener('hashchange', async () => {
+    if (!bibleMeta) return;
+    const vIdx = await resolveHashVerse(window.location.hash);
+    if (vIdx >= 0 && vIdx !== curVerse) {
+      suppressHashSync = true;
+      try {
+        closeStartScreen();
+        await selectVerse(vIdx, true);
+        if (isMobileView()) setMetroPivot('read');
+      } finally {
+        suppressHashSync = false;
+      }
+    }
   });
 }
 
@@ -1598,14 +1744,27 @@ async function boot() {
       (bibleMeta.xrefLoaded ? `, ${fmtNum(bibleMeta.xrefCount)} cross references` : '');
     buildTreeRoot();
     await updateVerseOfDay();
-    const startRes = await callWorker('findVerse', {
-      book: settings.lastBook,
-      chapter: settings.lastChapter,
-      verse: settings.lastVerse
-    });
-    const startV = startRes.verseIndex >= 0 ? startRes.verseIndex : 0;
+    const hashV = await resolveHashVerse(window.location.hash);
+    let startV = hashV;
+    if (startV < 0) {
+      const startRes = await callWorker('findVerse', {
+        book: settings.lastBook,
+        chapter: settings.lastChapter,
+        verse: settings.lastVerse
+      });
+      startV = startRes.verseIndex >= 0 ? startRes.verseIndex : 0;
+    } else if (isMobileView()) {
+      // Direct shared link (e.g. /#/john/3/16) opens straight to the verse on mobile
+      closeStartScreen();
+      setMetroPivot('read');
+    }
     if (settings.lastQuery) $('edtSearch').value = settings.lastQuery;
-    await selectVerse(startV, true);
+    suppressHashSync = hashV >= 0;
+    try {
+      await selectVerse(startV, true);
+    } finally {
+      suppressHashSync = false;
+    }
     if ($('edtSearch').value.trim()) await runSearch();
     updateStartScreenTiles();
   } catch (err) {

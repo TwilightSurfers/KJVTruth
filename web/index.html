@@ -50,11 +50,12 @@
         <button class="menu-trigger" type="button">Read</button>
         <div class="menu-dropdown">
           <button data-action="goTo"><span>Go to Verse...</span><kbd>Ctrl+G</kbd></button>
+          <button data-action="openBookPicker"><span>Choose Book &amp; Chapter...</span></button>
           <button data-action="prevVerse"><span>Previous Verse</span><kbd>Alt+Left</kbd></button>
           <button data-action="nextVerse"><span>Next Verse</span><kbd>Alt+Right</kbd></button>
           <div class="menu-sep"></div>
-          <button data-action="prevChapter"><span>Previous Chapter</span></button>
-          <button data-action="nextChapter"><span>Next Chapter</span></button>
+          <button data-action="prevChapter"><span>Previous Chapter</span><kbd>Ctrl+Left</kbd></button>
+          <button data-action="nextChapter"><span>Next Chapter</span><kbd>Ctrl+Right</kbd></button>
           <div class="menu-sep"></div>
           <button data-action="copyVerse"><span>Copy Verse</span></button>
           <button data-action="toggleSaveVerse"><span>Save / Unsave Verse</span><kbd>Ctrl+B</kbd></button>
@@ -419,8 +420,12 @@
         <section class="pane pane-center" id="paneCenter">
           <div class="reader-pane" id="paneReader">
             <div class="reader-header-bar">
-              <div class="reader-header" id="readerHeader">Loading King James Bible...</div>
-              <button id="btnSaveVerse" class="btn-save-verse" type="button" title="Save or unsave current verse (Ctrl+B)">&#9734; Save</button>
+              <button class="reader-header reader-header-btn" id="readerHeader" type="button" title="Click to choose Book &amp; Chapter">Loading King James Bible...</button>
+              <div class="reader-header-actions">
+                <button id="btnPrevChapTop" class="btn-hdr-nav" type="button" title="Previous Chapter (Ctrl+Left)" aria-label="Previous Chapter">&#9664;</button>
+                <button id="btnNextChapTop" class="btn-hdr-nav" type="button" title="Next Chapter (Ctrl+Right)" aria-label="Next Chapter">&#9654;</button>
+                <button id="btnSaveVerse" class="btn-save-verse" type="button" title="Save or unsave current verse (Ctrl+B)">&#9734; Save</button>
+              </div>
             </div>
             <div class="reader-body" id="readerBody"></div>
           </div>
@@ -673,6 +678,35 @@
           <button class="btn btn-accent" id="btnSettingsOk" type="button">OK</button>
           <button class="btn" id="btnSettingsCancel" type="button">Cancel</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Book & Chapter Picker Modal -->
+  <div class="modal-backdrop hidden" id="pickerModal">
+    <div class="modal" role="dialog" aria-labelledby="pickerModalTitle">
+      <div class="modal-titlebar">
+        <span id="pickerModalTitle">Choose Book &amp; Chapter</span>
+        <button class="modal-close" id="btnClosePicker" type="button">&times;</button>
+      </div>
+      <div class="modal-body" id="pickerBody">
+        <div id="pickerBooksView">
+          <div class="picker-section-title">Old Testament (39 Books)</div>
+          <div class="picker-book-grid" id="pickerOTGrid"></div>
+          <div class="picker-section-title" style="margin-top:14px;">New Testament (27 Books)</div>
+          <div class="picker-book-grid" id="pickerNTGrid"></div>
+        </div>
+        <div id="pickerChapsView" class="hidden">
+          <div class="picker-chap-head">
+            <button class="btn" id="btnPickerBack" type="button">&larr; All Books</button>
+            <strong id="pickerBookName">Genesis</strong>
+          </div>
+          <div class="picker-chap-grid" id="pickerChapGrid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="muted">Tip: Ctrl+Left / Ctrl+Right steps chapters</span>
+        <button class="btn" id="btnPickerCancel" type="button">Close</button>
       </div>
     </div>
   </div>

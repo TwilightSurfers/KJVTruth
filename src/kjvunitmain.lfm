@@ -478,10 +478,45 @@ object Form1: TForm1
     ClientHeight = 468
     ClientWidth = 758
     TabOrder = 4
+    object pnlReaderNav: TPanel
+      Left = 0
+      Height = 30
+      Top = 0
+      Width = 758
+      Align = alTop
+      BevelOuter = bvNone
+      ClientHeight = 30
+      ClientWidth = 758
+      TabOrder = 2
+      object btnPrevChap: TSpeedButton
+        Left = 0
+        Height = 30
+        Top = 0
+        Width = 148
+        Action = acPrevChapter
+        Align = alLeft
+      end
+      object btnNextChap: TSpeedButton
+        Left = 610
+        Height = 30
+        Top = 0
+        Width = 148
+        Action = acNextChapter
+        Align = alRight
+      end
+      object btnBookPicker: TSpeedButton
+        Left = 148
+        Height = 30
+        Top = 0
+        Width = 462
+        Action = acBookPicker
+        Align = alClient
+      end
+    end
     object seReader: TSynEdit
       Left = 0
       Height = 220
-      Top = 0
+      Top = 30
       Width = 758
       Align = alTop
       Font.Height = -16
@@ -801,13 +836,20 @@ object Form1: TForm1
     end
     object acPrevChapter: TAction
       Caption = 'Pre&vious Chapter'
-      Hint = 'Previous chapter'
+      Hint = 'Previous chapter (Ctrl+Left)'
       OnExecute = acPrevChapterExecute
+      ShortCut = 16421
     end
     object acNextChapter: TAction
       Caption = 'Ne&xt Chapter'
-      Hint = 'Next chapter'
+      Hint = 'Next chapter (Ctrl+Right)'
       OnExecute = acNextChapterExecute
+      ShortCut = 16423
+    end
+    object acBookPicker: TAction
+      Caption = '&Choose Book & Chapter...'
+      Hint = 'Pick any book and chapter quickly'
+      OnExecute = acBookPickerExecute
     end
     object acCopyVerse: TAction
       Caption = '&Copy Verse'
@@ -1037,6 +1079,9 @@ object Form1: TForm1
       Caption = '&Read'
       object mi9: TMenuItem
         Action = acGoTo
+      end
+      object miBookPicker: TMenuItem
+        Action = acBookPicker
       end
       object mi10: TMenuItem
         Action = acPrevVerse

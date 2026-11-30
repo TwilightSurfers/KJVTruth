@@ -81,12 +81,16 @@ type
     acExactMatch: TAction;
     acToggleSaveVerse: TAction;
     acSavedVerses: TAction;
+    acBookPicker: TAction;
     ActionList1: TActionList;
+    btnBookPicker: TSpeedButton;
     btnClear: TButton;
     btnExportPdf: TSpeedButton;
     btnGoTo: TSpeedButton;
     btnNext: TSpeedButton;
+    btnNextChap: TSpeedButton;
     btnPrev: TSpeedButton;
+    btnPrevChap: TSpeedButton;
     btnSearch: TButton;
     btnVotdDismiss: TSpeedButton;
     btnVotdRead: TSpeedButton;
@@ -172,6 +176,7 @@ type
     miShowVotd: TMenuItem;
     miToggleSaveVerse: TMenuItem;
     miSavedVerses: TMenuItem;
+    miBookPicker: TMenuItem;
     miTreeSep: TMenuItem;
     tmDarkMode: TMenuItem;
     Panel1: TPanel;
@@ -179,6 +184,7 @@ type
     Panel3: TPanel;
     Panel4: TPanel;
     Panel5: TPanel;
+    pnlReaderNav: TPanel;
     pnlVotd: TPanel;
     pgResults: TPageControl;
     pgStats: TPageControl;
@@ -218,6 +224,7 @@ type
     procedure acExportPdfExecute(Sender: TObject);
     procedure acFocusSearchExecute(Sender: TObject);
     procedure acGoToExecute(Sender: TObject);
+    procedure acBookPickerExecute(Sender: TObject);
     procedure acGoToVotdExecute(Sender: TObject);
     procedure acMinimizeToTrayExecute(Sender: TObject);
     procedure acNextChapterExecute(Sender: TObject);
@@ -557,9 +564,10 @@ begin
 
   Panel5.DisableAlign;
   try
-    // Center vertical stack (top down): seReader -> Splitter4 -> pgResults
-    seReader.Top := 0;
-    Splitter4.Top := seReader.Height;
+    // Center vertical stack (top down): pnlReaderNav -> seReader -> Splitter4 -> pgResults
+    pnlReaderNav.Top := 0;
+    seReader.Top := pnlReaderNav.Height;
+    Splitter4.Top := seReader.Top + seReader.Height;
   finally
     Panel5.EnableAlign;
   end;
@@ -855,6 +863,7 @@ begin
   Settings.LastVerse := Bible.Verses[V].Verse;
   Settings.MarkChapterRead(Bible.ChapterRef(CI));
   Caption := Application.Title + ' - ' + Bible.VerseRef(V);
+  btnBookPicker.Caption := Bible.ChapterRef(CI) + '  (Pick Book / Chapter)';
   lblVerseWords.Caption := '  Words in ' + Bible.VerseRef(V);
   RefreshVerseWords;
   RefreshCompare;
@@ -1450,7 +1459,7 @@ begin
   else if A = acPrevChapter then A.Enabled := Ready and (CurVerse >= 0) and (Bible.Verses[CurVerse].ChapterIndex > 0)
   else if A = acNextChapter then A.Enabled := Ready and (CurVerse >= 0) and
     (Bible.Verses[CurVerse].ChapterIndex < High(Bible.Chapters))
-  else if (A = acSearch) or (A = acGoTo) or (A = acCopyVerse) or (A = acRefreshCompare) or
+  else if (A = acSearch) or (A = acGoTo) or (A = acBookPicker) or (A = acCopyVerse) or (A = acRefreshCompare) or
           (A = acOpenReference) or (A = acSavedVerses) then A.Enabled := Ready
   else if A = acToggleSaveVerse then
   begin
@@ -1503,6 +1512,31 @@ begin
   S := Bible.VerseRef(CurVerse);
   if InputQuery('Go to verse', 'Reference (for example John 3:16, 1 Cor 13, Ps 23:1):', S) then
     GoToReference(S);
+end;
+
+procedure TForm1.acBookPickerExecute(Sender: TObject);
+var
+  BookNames, ChapNames: array of string;
+  I, B, C, CI, CurB: Integer;
+begin
+  if (Bible = nil) or (Length(Bible.Books) = 0) then Exit;
+  SetLength(BookNames, Length(Bible.Books));
+  for I := 0 to High(Bible.Books) do
+    BookNames[I] := Format('%s (%d ch)', [Bible.Books[I].Name, Bible.Books[I].ChapterCount]);
+  CurB := 0;
+  if CurVerse >= 0 then CurB := Bible.Verses[CurVerse].Book;
+  B := InputCombo('Quick Book & Chapter Picker (Step 1 of 2)',
+    'Select a book of the King James Bible:', BookNames);
+  if (B < 0) or (B > High(Bible.Books)) then Exit;
+  SetLength(ChapNames, Bible.Books[B].ChapterCount);
+  for I := 0 to High(ChapNames) do
+    ChapNames[I] := Format('%s %d', [Bible.Books[B].Name, I + 1]);
+  C := InputCombo('Quick Book & Chapter Picker (Step 2 of 2)',
+    'Select a chapter in ' + Bible.Books[B].Name + ':', ChapNames);
+  if (C < 0) or (C >= Bible.Books[B].ChapterCount) then Exit;
+  CI := Bible.Books[B].FirstChapterIndex + C;
+  if (CI >= 0) and (CI <= High(Bible.Chapters)) then
+    SelectVerse(Bible.Chapters[CI].FirstVerse, False);
 end;
 
 procedure TForm1.acReaderPickExecute(Sender: TObject);
