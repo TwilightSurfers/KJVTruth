@@ -384,9 +384,12 @@ begin
   end
   else if ACtrl is TCheckBox then
   begin
+    TCheckBox(ACtrl).ParentColor := False;
+    TCheckBox(ACtrl).ParentFont := False;
     TCheckBox(ACtrl).Color := P.PanelBg;
     TCheckBox(ACtrl).Font.Color := P.TextPrimary;
     {$IFDEF WINDOWS}
+    TCheckBox(ACtrl).HandleNeeded;
     if TCheckBox(ACtrl).HandleAllocated then
       SetCheckBoxTheme(TCheckBox(ACtrl).Handle, Dark);
     {$ENDIF}
@@ -444,6 +447,7 @@ begin
   else if ACtrl is TButton then
   begin
     {$IFDEF WINDOWS}
+    TButton(ACtrl).HandleNeeded;
     if TButton(ACtrl).HandleAllocated then
       SetButtonTheme(TButton(ACtrl).Handle, Dark);
     {$ENDIF}
@@ -537,6 +541,7 @@ begin
     AForm.Color := P.FormBg;
     AForm.Font.Color := P.TextPrimary;
     {$IFDEF WINDOWS}
+    AForm.HandleNeeded;
     if AForm.HandleAllocated then
       SetDarkTitleBar(AForm.Handle, Dark);
     {$ENDIF}

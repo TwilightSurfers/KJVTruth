@@ -1,4 +1,15 @@
-/data/*
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-uzW5i/jA9DsCY3ZhF5AeAgGKB5/NdwJAqV+u4eVAL50='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; worker-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+
+/data/KJV.txt
+  Cache-Control: public, max-age=31536000, immutable
+
+/data/xrefs.bin
   Cache-Control: public, max-age=31536000, immutable
 
 /icons/*
@@ -7,5 +18,11 @@
 /img/*
   Cache-Control: public, max-age=31536000, immutable
 
+/css/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/js/*
+  Cache-Control: public, max-age=3600, must-revalidate
+
 /*.html
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, must-revalidate

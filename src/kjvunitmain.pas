@@ -575,6 +575,8 @@ begin
   Panel3.Height := Max(150, Min(Panel3.Height, Max(230, (ClientHeight * 45) div 100)));
   seReader.Height := Max(110, Min(seReader.Height, Max(200, (Panel5.ClientHeight * 65) div 100)));
   AlignSplitters;
+  // Re-apply native Win32 dark themes now that all child window handles are live
+  ApplyTheme;
 end;
 
 procedure TForm1.SplitterPaint(Sender: TObject);

@@ -2,6 +2,13 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.0.1] - 2026-11-30
+
+### Fixed
+- **Lazarus Desktop Dark Mode Checkboxes on Startup (`src/apptheme.pas`, `src/kjvunitmain.pas`):** Forced `HandleNeeded` and explicit `ParentColor := False` / `ParentFont := False` when styling Win32 `TCheckBox` controls, and re-applied `ApplyTheme` in `FormShow` so checkbox labels render in crisp light text immediately at launch without needing to toggle Dark Mode.
+- **Web 404 Handling (`web/404.html`):** Added a real branded 404 page so Cloudflare Pages returns genuine HTTP 404 responses for unknown URLs instead of serving `index.html` with 200 OK.
+- **Web Caching & Security Headers (`web/_headers`, `web/index.html`):** Narrowed the 1-year immutable `/data/*` cache rule to exact files `/data/KJV.txt` and `/data/xrefs.bin`, canonicalized the inline JSON-LD `<script>` to a single line with its exact SHA-256 hash in an enforcing `Content-Security-Policy` (no `'unsafe-inline'` in `script-src`), and mirrored `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Strict-Transport-Security`.
+
 ## [2.0.0] - 2026-11-30
 
 ### Added
