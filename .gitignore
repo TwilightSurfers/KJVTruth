@@ -15,6 +15,8 @@ backup/
 # Lazarus session and local user state
 *.lps
 kjvtruth.ini
+saved_verses.txt
+reading_progress.txt
 crash.log
 *.bak
 *~

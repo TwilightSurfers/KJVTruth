@@ -66,11 +66,15 @@ type
     LastBook, LastChapter, LastVerse: Integer;
     LastQuery: string;
     StopWords: TStringList;
+    SavedVerses: TStringList;
+    ChaptersRead: TStringList;
 
     constructor Create;
     destructor Destroy; override;
     function IniFileName: string;
     function StopWordsFileName: string;
+    function SavedVersesFileName: string;
+    function ReadingProgressFileName: string;
     function HighlightsFileName: string;
     function BibleFileName: string;
     function CrossRefFileName: string;
@@ -79,6 +83,13 @@ type
     procedure LoadStopWords;
     procedure SaveStopWords;
     procedure DefaultStopWords;
+    procedure LoadSavedVerses;
+    procedure SaveSavedVerses;
+    function IsVerseSaved(const Ref: string): Boolean;
+    function ToggleSavedVerse(const Ref: string): Boolean;
+    procedure LoadReadingProgress;
+    procedure SaveReadingProgress;
+    function MarkChapterRead(const ChapRef: string): Boolean;
     function SearchOptions(ScopeBook, ScopeChapter: Integer): TSearchOptions;
     function CompareOptions: TCompareOptions;
     property Dir: string read FDir;
@@ -98,10 +109,16 @@ begin
   FDir := ExtractFilePath(ParamStr(0));
   StopWords := TStringList.Create;
   StopWords.CaseSensitive := False;
+  SavedVerses := TStringList.Create;
+  SavedVerses.CaseSensitive := False;
+  ChaptersRead := TStringList.Create;
+  ChaptersRead.CaseSensitive := False;
 end;
 
 destructor TAppSettings.Destroy;
 begin
+  ChaptersRead.Free;
+  SavedVerses.Free;
   StopWords.Free;
   inherited Destroy;
 end;
@@ -114,6 +131,16 @@ end;
 function TAppSettings.StopWordsFileName: string;
 begin
   Result := FDir + 'stopwords.txt';
+end;
+
+function TAppSettings.SavedVersesFileName: string;
+begin
+  Result := FDir + 'saved_verses.txt';
+end;
+
+function TAppSettings.ReadingProgressFileName: string;
+begin
+  Result := FDir + 'reading_progress.txt';
 end;
 
 function TAppSettings.HighlightsFileName: string;
@@ -180,6 +207,119 @@ begin
   end;
 end;
 
+procedure TAppSettings.LoadSavedVerses;
+var
+  L: TStringList;
+  I: Integer;
+  S: string;
+begin
+  SavedVerses.Clear;
+  if not FileExists(SavedVersesFileName) then Exit;
+  L := TStringList.Create;
+  try
+    L.LoadFromFile(SavedVersesFileName);
+    for I := 0 to L.Count - 1 do
+    begin
+      S := Trim(L[I]);
+      if (S = '') or (S[1] = '#') then Continue;
+      if SavedVerses.IndexOf(S) < 0 then SavedVerses.Add(S);
+    end;
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TAppSettings.SaveSavedVerses;
+var
+  L: TStringList;
+  I: Integer;
+begin
+  L := TStringList.Create;
+  try
+    L.Add('# KJV Truth saved verses - one reference per line (for example: John 3:16).');
+    for I := 0 to SavedVerses.Count - 1 do
+      if Trim(SavedVerses[I]) <> '' then L.Add(Trim(SavedVerses[I]));
+    L.SaveToFile(SavedVersesFileName);
+  finally
+    L.Free;
+  end;
+end;
+
+function TAppSettings.IsVerseSaved(const Ref: string): Boolean;
+begin
+  Result := (Trim(Ref) <> '') and (SavedVerses.IndexOf(Trim(Ref)) >= 0);
+end;
+
+function TAppSettings.ToggleSavedVerse(const Ref: string): Boolean;
+var
+  Idx: Integer;
+  R: string;
+begin
+  R := Trim(Ref);
+  if R = '' then Exit(False);
+  Idx := SavedVerses.IndexOf(R);
+  if Idx >= 0 then
+  begin
+    SavedVerses.Delete(Idx);
+    Result := False;
+  end
+  else
+  begin
+    SavedVerses.Insert(0, R);
+    Result := True;
+  end;
+  SaveSavedVerses;
+end;
+
+procedure TAppSettings.LoadReadingProgress;
+var
+  L: TStringList;
+  I: Integer;
+  S: string;
+begin
+  ChaptersRead.Clear;
+  if not FileExists(ReadingProgressFileName) then Exit;
+  L := TStringList.Create;
+  try
+    L.LoadFromFile(ReadingProgressFileName);
+    for I := 0 to L.Count - 1 do
+    begin
+      S := Trim(L[I]);
+      if (S = '') or (S[1] = '#') then Continue;
+      if ChaptersRead.IndexOf(S) < 0 then ChaptersRead.Add(S);
+    end;
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TAppSettings.SaveReadingProgress;
+var
+  L: TStringList;
+  I: Integer;
+begin
+  L := TStringList.Create;
+  try
+    L.Add('# KJV Truth reading journey - chapters visited, one per line.');
+    for I := 0 to ChaptersRead.Count - 1 do
+      if Trim(ChaptersRead[I]) <> '' then L.Add(Trim(ChaptersRead[I]));
+    L.SaveToFile(ReadingProgressFileName);
+  finally
+    L.Free;
+  end;
+end;
+
+function TAppSettings.MarkChapterRead(const ChapRef: string): Boolean;
+var
+  R: string;
+begin
+  R := Trim(ChapRef);
+  if (R = '') or (ChaptersRead.IndexOf(R) >= 0) then Exit(False);
+  ChaptersRead.Add(R);
+  SaveReadingProgress;
+  Result := True;
+end;
+
 procedure TAppSettings.Load;
 var
   Ini: TIniFile;
@@ -242,6 +382,8 @@ begin
   if MaxDisplay < 1 then MaxDisplay := 1;
   if FontSize < 6 then FontSize := 6;
   LoadStopWords;
+  LoadSavedVerses;
+  LoadReadingProgress;
 end;
 
 procedure TAppSettings.Save;

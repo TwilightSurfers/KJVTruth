@@ -79,6 +79,8 @@ type
     acShowVotd: TAction;
     acWholeWords: TAction;
     acExactMatch: TAction;
+    acToggleSaveVerse: TAction;
+    acSavedVerses: TAction;
     ActionList1: TActionList;
     btnClear: TButton;
     btnExportPdf: TSpeedButton;
@@ -168,6 +170,8 @@ type
     miExportPdf: TMenuItem;
     miHighlightFirstInTree: TMenuItem;
     miShowVotd: TMenuItem;
+    miToggleSaveVerse: TMenuItem;
+    miSavedVerses: TMenuItem;
     miTreeSep: TMenuItem;
     tmDarkMode: TMenuItem;
     Panel1: TPanel;
@@ -206,6 +210,8 @@ type
     procedure acAboutExecute(Sender: TObject);
     procedure acClearSearchExecute(Sender: TObject);
     procedure acCopyVerseExecute(Sender: TObject);
+    procedure acToggleSaveVerseExecute(Sender: TObject);
+    procedure acSavedVersesExecute(Sender: TObject);
     procedure acDismissVotdExecute(Sender: TObject);
     procedure acExitExecute(Sender: TObject);
     procedure acExportExecute(Sender: TObject);
@@ -845,6 +851,7 @@ begin
   Settings.LastBook := Bible.Verses[V].Book;
   Settings.LastChapter := Bible.Verses[V].Chapter;
   Settings.LastVerse := Bible.Verses[V].Verse;
+  Settings.MarkChapterRead(Bible.ChapterRef(CI));
   Caption := Application.Title + ' - ' + Bible.VerseRef(V);
   lblVerseWords.Caption := '  Words in ' + Bible.VerseRef(V);
   RefreshVerseWords;
@@ -1433,7 +1440,15 @@ begin
   else if A = acNextChapter then A.Enabled := Ready and (CurVerse >= 0) and
     (Bible.Verses[CurVerse].ChapterIndex < High(Bible.Chapters))
   else if (A = acSearch) or (A = acGoTo) or (A = acCopyVerse) or (A = acRefreshCompare) or
-          (A = acOpenReference) then A.Enabled := Ready
+          (A = acOpenReference) or (A = acSavedVerses) then A.Enabled := Ready
+  else if A = acToggleSaveVerse then
+  begin
+    A.Enabled := Ready and (CurVerse >= 0);
+    if Ready and (CurVerse >= 0) then
+      A.Checked := Settings.IsVerseSaved(Bible.VerseRef(CurVerse))
+    else
+      A.Checked := False;
+  end
   else if A = acExportPdf then A.Enabled := Ready and (CurVerse >= 0)
   else if A = acExport then A.Enabled := Ready and (FResult <> nil) and (FResult.Message = '')
   else if A = acClearSearch then A.Enabled := Ready and (edtSearch.Text <> '');
@@ -1556,6 +1571,45 @@ procedure TForm1.acCopyVerseExecute(Sender: TObject);
 begin
   if CurVerse >= 0 then
     Clipboard.AsText := Bible.VerseRef(CurVerse) + ' ' + Bible.Verses[CurVerse].Text;
+end;
+
+procedure TForm1.acToggleSaveVerseExecute(Sender: TObject);
+var
+  Ref: string;
+  Saved: Boolean;
+begin
+  if (Bible = nil) or (CurVerse < 0) then Exit;
+  Ref := Bible.VerseRef(CurVerse);
+  Saved := Settings.ToggleSavedVerse(Ref);
+  if Saved then
+    SetMessage('Saved verse: ' + Ref)
+  else
+    SetMessage('Removed from saved verses: ' + Ref);
+end;
+
+procedure TForm1.acSavedVersesExecute(Sender: TObject);
+var
+  Arr: array of string;
+  I, Sel: Integer;
+  Prompt: string;
+begin
+  if Bible = nil then Exit;
+  Prompt := Format('Reading journey: %d / %d chapters visited.' + LineEnding,
+    [Settings.ChaptersRead.Count, Length(Bible.Chapters)]);
+  if Settings.SavedVerses.Count = 0 then
+  begin
+    MessageDlg('Saved Verses & Reading Journey',
+      Prompt + LineEnding + 'No saved verses yet. Press Ctrl+B (or Read > Save Verse) to bookmark any verse.',
+      mtInformation, [mbOK], 0);
+    Exit;
+  end;
+  SetLength(Arr, Settings.SavedVerses.Count);
+  for I := 0 to Settings.SavedVerses.Count - 1 do
+    Arr[I] := Settings.SavedVerses[I];
+  Sel := InputCombo('Saved Verses (' + IntToStr(Settings.SavedVerses.Count) + ')',
+    Prompt + 'Choose a saved verse to open:', Arr);
+  if (Sel >= 0) and (Sel < Length(Arr)) then
+    GoToReference(Arr[Sel]);
 end;
 
 procedure TForm1.acReloadExecute(Sender: TObject);

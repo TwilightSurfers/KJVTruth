@@ -2,6 +2,19 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.0.0] - 2026-11-30
+
+### Added
+- **Saved Verses & Reading Journey (Lazarus Desktop + Web Edition):**
+  - **Lazarus Desktop:** Added human-editable `saved_verses.txt` and `reading_progress.txt` persistence next to `kjvtruth.ini`, with **Read → Save Verse (`Ctrl+B`)**, **Read → Saved Verses...** picker dialog, and automatic chapter-visit tracking across all 1,189 chapters.
+  - **Web Edition:** Added `☆ Save` / `★ Saved` (`Ctrl+B`) in the Reader header and Read menu, a photo-backed **Saved Verses** Live Tile & collection modal (`Open`, `Copy`, `Remove`), and a **Reading Journey** Live Tile tracking chapters visited (`X / 1,189` + progress bar).
+- **Windows Phone 8.1 Metro Start Screen & Ecosystem Hub (`web/`):**
+  - Mobile opens directly onto an authentic **Metro Start Screen** with Wide (`2×1`) & Medium (`1×1`) Live Tiles, vertical peek/flip animations, tilt-on-tap physics, and a **`← start`** return button in the mobile header (plus a **`Start`** pill and **View → Start Screen** on desktop).
+  - **Curated 12-Image Serene Nature/Wildlife Pack (`web/img/tiles/*.jpg`, 858 KB total):** Zero-API-key, non-religious landscape, water, sky, forest, and wildlife backdrops dynamically matched to verses via safe nature keywords (`web/js/tiles.js`).
+  - **Original Windows Phone Accent Themes & Shell Photo Backdrop:** Switch between 8 classic Metro accents (Cobalt, Emerald, Crimson, Amber, Teal, Indigo, Sienna, Steel), Dark/Light modes, and **Serene Nature Photo Shell** vs. **Classic Solid Metro**.
+  - **Extensible Ecosystem Tile Registry (`ECOSYSTEM_MODULES`):** Ready-to-grow tile slots for future free KJV Truth modules (*Bible Studies*, *Language Lessons*, etc.).
+- **Open Graph & Twitter Social Share Banner:** Added `1200×630` `web/og-share.jpg` with `og:image` and `twitter:card="summary_large_image"`.
+
 ## [1.4.3] - 2026-11-30
 
 ### Added

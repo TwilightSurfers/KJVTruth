@@ -7,6 +7,7 @@ import {
 import { KJVHighlighter, escapeHtml } from './highlighter.js';
 import { exportResearchPdf, exportTextFile } from './pdf-export.js';
 import { verseOfDayRef } from './verseofday.js';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getAccentHex } from './tiles.js';
 
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString('en-US');
@@ -47,11 +48,14 @@ let settings = loadSettings();
 let bibleMeta = null;           // { books, chapters, verseCount, totalTokens, xrefCount }
 let curVerse = 0;
 let votdVerse = -1;
+let votdInfo = null;            // { ref, text } for Live Tile & Shell Backdrop
 let curDetail = null;           // latest getVerseDetail response
 let selectSeq = 0;              // guards against out-of-order async selectVerse calls
 let activeSearch = null;        // latest search response (when search box non-empty)
 let searchTimer = null;
 let firstMatchVerse = -1;
+let liveTileTimer = null;
+let savedFlipIdx = 0;
 
 // Highlighters
 const hlReader = new KJVHighlighter();
@@ -119,10 +123,19 @@ function setMetroPivot(pivot) {
 
 // ---- Theme & Layout ----
 function applyTheme() {
-  document.body.classList.toggle('dark', !!settings.darkMode);
+  const accentHex = getAccentHex(settings.metroAccent);
+  const accentObj = METRO_ACCENTS.find(a => a.id === settings.metroAccent) || METRO_ACCENTS[0];
+  document.documentElement.style.setProperty('--metro-accent', accentHex);
   document.documentElement.style.setProperty('--reader-font', `${settings.fontSize || 15}px`);
+  document.body.classList.toggle('dark', !!settings.darkMode);
+  document.body.classList.toggle('shell-photo', settings.shellBackdrop !== 'solid');
+
   $('btnQuickTheme').textContent = settings.darkMode ? 'Light Mode' : 'Dark Mode';
   $('statusTheme').textContent = settings.darkMode ? 'DARK' : 'LIGHT';
+  if ($('btnStartDark')) $('btnStartDark').textContent = settings.darkMode ? 'light' : 'dark';
+  if ($('tileThemeLabel')) {
+    $('tileThemeLabel').textContent = `${accentObj.name} • ${settings.shellBackdrop === 'solid' ? 'Classic Solid' : 'Photo Shell'}`;
+  }
   for (const h of [hlReader, hlCompare, hlSearch, hlPreview]) {
     h.darkMode = !!settings.darkMode;
     h.enabled = !!settings.highlightNames;
@@ -131,6 +144,225 @@ function applyTheme() {
   syncMenusAndChecks();
   renderReader();
   renderResultTab();
+  syncThemeModalState();
+}
+
+// ---- Windows Phone Metro Start Screen, Saved Verses & Reading Journey ----
+function ensureUserCollections() {
+  if (!Array.isArray(settings.savedVerses)) settings.savedVerses = [];
+  if (!Array.isArray(settings.chaptersRead)) settings.chaptersRead = [];
+}
+
+function isVerseSaved(ref) {
+  ensureUserCollections();
+  return Boolean(ref && settings.savedVerses.includes(ref));
+}
+
+function updateSaveVerseButton() {
+  const btn = $('btnSaveVerse');
+  if (!btn || !curDetail) return;
+  const saved = isVerseSaved(curDetail.ref);
+  btn.textContent = saved ? '★ Saved' : '☆ Save';
+  btn.classList.toggle('saved', saved);
+}
+
+function markChapterRead(chapterIndex) {
+  ensureUserCollections();
+  if (typeof chapterIndex !== 'number' || chapterIndex < 0) return;
+  if (!settings.chaptersRead.includes(chapterIndex)) {
+    settings.chaptersRead.push(chapterIndex);
+    saveSettings(settings);
+  }
+}
+
+function openStartScreen() {
+  document.body.classList.add('start-open');
+  updateStartScreenTiles();
+  startLiveTileLoop();
+}
+
+function closeStartScreen() {
+  document.body.classList.remove('start-open');
+}
+
+function startLiveTileLoop() {
+  if (liveTileTimer) return;
+  let tick = 0;
+  liveTileTimer = setInterval(() => {
+    if (!document.body.classList.contains('start-open')) return;
+    tick++;
+    if (tick % 2 === 1) {
+      $('tileVotd')?.classList.toggle('flipped');
+    } else {
+      ensureUserCollections();
+      if (settings.savedVerses.length > 0) {
+        savedFlipIdx = (savedFlipIdx + 1) % settings.savedVerses.length;
+        const nextRef = settings.savedVerses[savedFlipIdx];
+        if ($('tileSavedBackPreview')) $('tileSavedBackPreview').textContent = `${nextRef} — tap to open saved verses`;
+        $('tileSaved')?.classList.toggle('flipped');
+      }
+    }
+  }, 5500);
+}
+
+function renderEcosystemTiles() {
+  const host = $('ecosystemTiles');
+  if (!host) return;
+  host.innerHTML = ECOSYSTEM_MODULES.map(m => `
+    <div class="m-tile m-tile-med m-tile-photo m-tile-eco" data-eco="${escapeHtml(m.id)}" role="button" tabindex="0">
+      <div class="m-tile-bg" style="background-image:url('${escapeHtml(m.photo)}')"></div>
+      <div class="m-tile-scrim"></div>
+      <div class="m-tile-content">
+        <div class="m-tile-top">
+          <span class="m-tile-tag">${escapeHtml(m.badge)}</span>
+        </div>
+        <div class="m-tile-mid">
+          <div class="m-tile-sub">${escapeHtml(m.subtitle)}</div>
+        </div>
+        <div class="m-tile-foot">
+          <span class="m-tile-label">${escapeHtml(m.title.toLowerCase())}</span>
+        </div>
+      </div>
+    </div>`).join('');
+  host.querySelectorAll('[data-eco]').forEach(el => {
+    el.addEventListener('click', () => {
+      const mod = ECOSYSTEM_MODULES.find(x => x.id === el.dataset.eco);
+      if (mod) alert(`${mod.title}\n\n${mod.description}`);
+    });
+  });
+}
+
+function updateStartScreenTiles() {
+  ensureUserCollections();
+  // 1. Verse of the Day photo & shell backdrop
+  if (votdInfo) {
+    const photo = matchPhotoForVerse(votdInfo.ref, votdInfo.text);
+    if ($('tileVotdBg')) $('tileVotdBg').style.backgroundImage = `url('${photo.file}')`;
+    if ($('startBg')) $('startBg').style.backgroundImage = `url('${photo.file}')`;
+    if ($('tileVotdMood')) $('tileVotdMood').textContent = photo.label;
+    if ($('tileVotdQuote')) $('tileVotdQuote').textContent = `“${votdInfo.text}”`;
+    if ($('tileVotdRef')) $('tileVotdRef').textContent = votdInfo.ref;
+    if ($('tileVotdBackRef')) $('tileVotdBackRef').textContent = votdInfo.ref;
+  }
+
+  // 2. Bible Tile
+  if (curDetail) {
+    const biblePhoto = matchPhotoForVerse(curDetail.ref, curDetail.text);
+    if ($('tileBibleBg')) $('tileBibleBg').style.backgroundImage = `url('${biblePhoto.file}')`;
+    if ($('tileBibleRef')) $('tileBibleRef').textContent = curDetail.ref;
+    const totalCmp = (curDetail.xrefs?.length || 0) + (curDetail.similar?.length || 0);
+    if ($('tileCompareCount')) $('tileCompareCount').textContent = String(curDetail.xrefs?.length || 0);
+    if ($('tileCompareSub')) {
+      $('tileCompareSub').textContent = `${curDetail.ref}: ${curDetail.xrefs?.length || 0} cross-refs, ${curDetail.similar?.length || 0} similar (${totalCmp} links)`;
+    }
+  }
+
+  // 3. Saved Verses Tile
+  const savedCount = settings.savedVerses.length;
+  if ($('tileSavedCount')) $('tileSavedCount').textContent = String(savedCount);
+  const firstSaved = settings.savedVerses[0] || '';
+  const savedPhoto = matchPhotoForVerse(firstSaved || 'Psalm 23:1', firstSaved || 'still waters');
+  if ($('tileSavedBg')) $('tileSavedBg').style.backgroundImage = `url('${savedPhoto.file}')`;
+  if ($('tileSavedPreview')) {
+    $('tileSavedPreview').textContent = savedCount > 0
+      ? `Latest: ${firstSaved}${savedCount > 1 ? ` (+${savedCount - 1} more)` : ''}`
+      : 'Bookmark verses as you study';
+  }
+
+  // 4. Reading Journey Tile
+  const totalChaps = bibleMeta?.chapterCount || 1189;
+  const readCount = settings.chaptersRead.length;
+  const pct = Math.min(100, Math.round((readCount / totalChaps) * 100));
+  if ($('tileJourneyCount')) $('tileJourneyCount').textContent = `${fmtNum(readCount)} / ${fmtNum(totalChaps)}`;
+  if ($('tileJourneyPct')) $('tileJourneyPct').textContent = `${pct}%`;
+  if ($('tileJourneyBar')) $('tileJourneyBar').style.width = `${Math.max(readCount > 0 ? 3 : 0, pct)}%`;
+}
+
+async function openSavedVersesModal() {
+  ensureUserCollections();
+  const totalChaps = bibleMeta?.chapterCount || 1189;
+  const readCount = settings.chaptersRead.length;
+  const pct = ((readCount / totalChaps) * 100).toFixed(1);
+  $('savedJourneyText').textContent = `${fmtNum(readCount)} / ${fmtNum(totalChaps)} chapters visited (${pct}%)`;
+  $('savedJourneyBar').style.width = `${Math.min(100, (readCount / totalChaps) * 100)}%`;
+
+  const host = $('savedCardsList');
+  if (settings.savedVerses.length === 0) {
+    host.innerHTML = '<div class="empty-msg">No saved verses yet. Tap <strong>&#9734; Save</strong> in the reader (or press <strong>Ctrl+B</strong>) to save any verse to your collection.</div>';
+  } else {
+    const cards = await Promise.all(settings.savedVerses.map(async ref => {
+      const parsed = await callWorker('parseRef', { ref });
+      let text = '';
+      if (parsed.verseIndex >= 0) {
+        const info = await callWorker('getVerseText', { verseIndex: parsed.verseIndex });
+        text = info.text || '';
+      }
+      const photo = matchPhotoForVerse(ref, text);
+      return `
+        <div class="saved-card" data-ref="${escapeHtml(ref)}" data-v="${parsed.verseIndex}" style="background-image:url('${escapeHtml(photo.file)}')">
+          <div class="saved-card-ref">${escapeHtml(ref)}</div>
+          <div class="saved-card-text">&ldquo;${escapeHtml(text)}&rdquo;</div>
+          <div class="saved-card-actions">
+            <button class="saved-card-btn" data-sact="open" type="button">Open</button>
+            <button class="saved-card-btn" data-sact="copy" type="button">Copy</button>
+            <button class="saved-card-btn" data-sact="remove" type="button">Remove</button>
+          </div>
+        </div>`;
+    }));
+    host.innerHTML = cards.join('');
+    host.querySelectorAll('.saved-card').forEach(card => {
+      const ref = card.dataset.ref;
+      const vIdx = Number(card.dataset.v);
+      card.addEventListener('click', async e => {
+        const act = e.target?.dataset?.sact || 'open';
+        if (act === 'remove') {
+          e.stopPropagation();
+          settings.savedVerses = settings.savedVerses.filter(r => r !== ref);
+          saveSettings(settings);
+          updateSaveVerseButton();
+          updateStartScreenTiles();
+          openSavedVersesModal();
+        } else if (act === 'copy') {
+          e.stopPropagation();
+          const txt = card.querySelector('.saved-card-text')?.textContent || '';
+          navigator.clipboard?.writeText(`${ref} ${txt}`);
+          $('statusMain').textContent = `Copied ${ref} to clipboard`;
+        } else if (vIdx >= 0) {
+          $('savedModal').classList.add('hidden');
+          closeStartScreen();
+          await selectVerse(vIdx, true);
+          if (isMobileView()) setMetroPivot('read');
+        }
+      });
+    });
+  }
+  $('savedModal').classList.remove('hidden');
+}
+
+function syncThemeModalState() {
+  const grid = $('accentGrid');
+  if (grid && grid.childElementCount === 0) {
+    grid.innerHTML = METRO_ACCENTS.map(a => `
+      <button class="accent-tile" data-accent="${a.id}" style="background:${a.hex}" type="button">${escapeHtml(a.name)}</button>
+    `).join('');
+    grid.querySelectorAll('.accent-tile').forEach(btn => {
+      btn.addEventListener('click', () => {
+        settings.metroAccent = btn.dataset.accent;
+        saveSettings(settings);
+        applyTheme();
+      });
+    });
+  }
+  grid?.querySelectorAll('.accent-tile').forEach(b => b.classList.toggle('active', b.dataset.accent === (settings.metroAccent || 'cobalt')));
+  $('btnBackdropPhoto')?.classList.toggle('active', settings.shellBackdrop !== 'solid');
+  $('btnBackdropSolid')?.classList.toggle('active', settings.shellBackdrop === 'solid');
+  $('btnThemeLight')?.classList.toggle('active', !settings.darkMode);
+  $('btnThemeDark')?.classList.toggle('active', !!settings.darkMode);
+}
+
+function openThemeModal() {
+  syncThemeModalState();
+  $('themeModal').classList.remove('hidden');
 }
 
 function applyLayout() {
@@ -434,11 +666,14 @@ async function selectVerse(vIdx, revealInTree = true) {
   settings.lastBook = detail.book;
   settings.lastChapter = detail.chapterNum;
   settings.lastVerse = detail.verseNum;
+  markChapterRead(detail.chapterIndex);
   saveSettings(settings);
 
   document.title = `KJV Truth - ${detail.ref}`;
   $('statusVerse').textContent = detail.ref;
   if ($('metroVerseRef')) $('metroVerseRef').textContent = detail.ref;
+  updateSaveVerseButton();
+  updateStartScreenTiles();
   $('lblVerseWords').textContent = `Words in ${detail.ref}`;
   $('lblNumbersTab').textContent = `Numbers (3 & 7) - ${detail.ref}`;
   $('cntSimilar').textContent = String(detail.similar.length);
@@ -841,6 +1076,24 @@ const actions = {
     navigator.clipboard?.writeText(`${curDetail.ref} ${curDetail.text}`);
     $('statusMain').textContent = `Copied ${curDetail.ref} to clipboard`;
   },
+  toggleSaveVerse: () => {
+    if (!curDetail) return;
+    ensureUserCollections();
+    const ref = curDetail.ref;
+    if (settings.savedVerses.includes(ref)) {
+      settings.savedVerses = settings.savedVerses.filter(r => r !== ref);
+      $('statusMain').textContent = `Removed ${ref} from Saved Verses`;
+    } else {
+      settings.savedVerses.unshift(ref);
+      $('statusMain').textContent = `Saved ${ref} to Saved Verses`;
+    }
+    saveSettings(settings);
+    updateSaveVerseButton();
+    updateStartScreenTiles();
+  },
+  openSavedVerses: () => openSavedVersesModal(),
+  openStartScreen: () => openStartScreen(),
+  openThemeModal: () => openThemeModal(),
   goTo: () => {
     $('edtGoto').value = curDetail ? curDetail.ref : 'Genesis 1:1';
     $('gotoError').textContent = '';
@@ -1013,8 +1266,92 @@ function wireUI() {
       if (next !== idx) setMetroPivot(METRO_PIVOTS[next]);
     }
   }, { passive: true });
+  $('btnQuickStart')?.addEventListener('click', openStartScreen);
   $('btnQuickTheme').addEventListener('click', () => {
     settings.darkMode = !settings.darkMode;
+    saveSettings(settings);
+    applyTheme();
+  });
+  $('btnSaveVerse')?.addEventListener('click', actions.toggleSaveVerse);
+  $('btnMetroStart')?.addEventListener('click', openStartScreen);
+
+  // Start Screen header & Live Tile actions
+  $('btnStartTheme')?.addEventListener('click', openThemeModal);
+  $('btnStartDark')?.addEventListener('click', () => {
+    settings.darkMode = !settings.darkMode;
+    saveSettings(settings);
+    applyTheme();
+  });
+  $('btnStartEnterBible')?.addEventListener('click', () => {
+    closeStartScreen();
+    if (isMobileView()) setMetroPivot('read');
+  });
+  const wireTile = (id, fn) => {
+    const el = $(id);
+    if (!el) return;
+    el.addEventListener('click', fn);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); }
+    });
+  };
+  wireTile('tileVotd', async () => {
+    closeStartScreen();
+    if (votdVerse >= 0) await selectVerse(votdVerse, true);
+    if (isMobileView()) setMetroPivot('read');
+  });
+  wireTile('tileBible', () => {
+    closeStartScreen();
+    if (isMobileView()) setMetroPivot('read');
+  });
+  wireTile('tileSaved', () => openSavedVersesModal());
+  wireTile('tileJourney', () => {
+    closeStartScreen();
+    if (isMobileView()) setMetroPivot('read');
+  });
+  wireTile('tileSearch', () => {
+    closeStartScreen();
+    if (isMobileView()) setMetroPivot('search');
+    else actions.focusSearch();
+  });
+  wireTile('tileCompare', () => {
+    closeStartScreen();
+    if (isMobileView()) setMetroPivot('compare');
+    else setResultTab(bestCompareTab(curDetail, 'xrefs'));
+  });
+  wireTile('tileNumbers', () => {
+    closeStartScreen();
+    if (isMobileView()) setMetroPivot('numbers');
+    else setStatsTab('numbers');
+  });
+  wireTile('tileTheme', () => openThemeModal());
+  renderEcosystemTiles();
+
+  // Saved Verses & Theme Modals
+  $('btnCloseSaved')?.addEventListener('click', () => $('savedModal').classList.add('hidden'));
+  $('btnSavedOk')?.addEventListener('click', () => $('savedModal').classList.add('hidden'));
+  $('btnSaveCurrentFromModal')?.addEventListener('click', () => {
+    actions.toggleSaveVerse();
+    openSavedVersesModal();
+  });
+  $('btnCloseTheme')?.addEventListener('click', () => $('themeModal').classList.add('hidden'));
+  $('btnThemeOk')?.addEventListener('click', () => $('themeModal').classList.add('hidden'));
+  $('btnBackdropPhoto')?.addEventListener('click', () => {
+    settings.shellBackdrop = 'photo';
+    saveSettings(settings);
+    applyTheme();
+  });
+  $('btnBackdropSolid')?.addEventListener('click', () => {
+    settings.shellBackdrop = 'solid';
+    saveSettings(settings);
+    applyTheme();
+  });
+  $('btnThemeLight')?.addEventListener('click', () => {
+    settings.darkMode = false;
+    saveSettings(settings);
+    applyTheme();
+  });
+  $('btnThemeDark')?.addEventListener('click', () => {
+    settings.darkMode = true;
     saveSettings(settings);
     applyTheme();
   });
@@ -1180,7 +1517,8 @@ function wireUI() {
 
   // Global keyboard shortcuts
   window.addEventListener('keydown', e => {
-    if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); actions.focusSearch(); }
+    if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); closeStartScreen(); actions.focusSearch(); }
+    else if (e.ctrlKey && e.key.toLowerCase() === 'b') { e.preventDefault(); actions.toggleSaveVerse(); }
     else if (e.ctrlKey && e.key.toLowerCase() === 'd') { e.preventDefault(); settings.darkMode = !settings.darkMode; saveSettings(settings); applyTheme(); }
     else if (e.ctrlKey && e.key.toLowerCase() === 'g') { e.preventDefault(); actions.goTo(); }
     else if (e.ctrlKey && e.key.toLowerCase() === 'p') { e.preventDefault(); actions.exportPdf(); }
@@ -1205,9 +1543,11 @@ async function updateVerseOfDay() {
   }
   votdVerse = parsed.verseIndex;
   const info = await callWorker('getVerseText', { verseIndex: votdVerse });
+  votdInfo = info;
   $('votdText').innerHTML = `<strong>Verse of the Day (${escapeHtml(info.ref)}):</strong> &ldquo;${escapeHtml(info.text)}&rdquo;`;
   $('votdText').title = `${info.ref}\n${info.text}\n(Click to read and compare)`;
   bar.classList.remove('hidden');
+  updateStartScreenTiles();
 }
 
 // ---- Boot ----
@@ -1215,6 +1555,7 @@ async function boot() {
   wireUI();
   applyTheme();
   applyLayout();
+  if (isMobileView()) openStartScreen();
   try {
     bibleMeta = await callWorker('init', { stopWords: settings.stopWords });
     $('statusMain').textContent = `Loaded ${fmtNum(bibleMeta.verseCount)} verses, ${fmtNum(bibleMeta.totalTokens)} words (${bibleMeta.loadMs} ms)` +
@@ -1230,6 +1571,7 @@ async function boot() {
     if (settings.lastQuery) $('edtSearch').value = settings.lastQuery;
     await selectVerse(startV, true);
     if ($('edtSearch').value.trim()) await runSearch();
+    updateStartScreenTiles();
   } catch (err) {
     $('readerHeader').textContent = 'Error loading KJV Truth';
     $('readerBody').textContent = err.message;

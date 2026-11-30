@@ -95,10 +95,12 @@ export function defaultSettings() {
     cmpMinPhrase: 4,
     cmpMaxResults: 50,
     cmpMinVotes: 0,
-    // View
+    // View & Metro Shell
     highlightNames: true,
     darkMode: false,
     showVerseOfDay: true,
+    metroAccent: 'cobalt',     // cobalt | emerald | crimson | amber | teal | indigo | sienna | steel
+    shellBackdrop: 'photo',    // photo | solid
     fontSize: 15,
     // Layout (persisted splitter positions & active tabs)
     treeWidth: 280,
@@ -107,11 +109,13 @@ export function defaultSettings() {
     readerHeight: 230,
     activeResultTab: 'similar',
     activeStatsTab: 'summary',
-    // Reading state
+    // Reading state & personal journey
     lastBook: 0,
     lastChapter: 1,
     lastVerse: 1,
     lastQuery: '',
+    savedVerses: [],           // array of verse refs e.g. ["1 John 1:9", "Psalm 23:1"]
+    chaptersRead: [],          // array of chapter indices 0..1188
     // Editable lists
     stopWords: [...DEFAULT_STOP_WORDS],
     highlightRules: cloneRules(DEFAULT_HIGHLIGHT_RULES)

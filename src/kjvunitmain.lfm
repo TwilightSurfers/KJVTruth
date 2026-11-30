@@ -815,6 +815,17 @@ object Form1: TForm1
       OnExecute = acCopyVerseExecute
       ShortCut = 24643
     end
+    object acToggleSaveVerse: TAction
+      Caption = '&Save Verse'
+      Hint = 'Save or remove the current verse in Saved Verses'
+      OnExecute = acToggleSaveVerseExecute
+      ShortCut = 16450
+    end
+    object acSavedVerses: TAction
+      Caption = 'Sa&ved Verses...'
+      Hint = 'View saved verses and reading journey progress'
+      OnExecute = acSavedVersesExecute
+    end
     object acReaderPick: TAction
       Caption = 'Pick Verse in Reader'
       OnExecute = acReaderPickExecute
@@ -1047,6 +1058,12 @@ object Form1: TForm1
       end
       object mi16: TMenuItem
         Action = acCopyVerse
+      end
+      object miToggleSaveVerse: TMenuItem
+        Action = acToggleSaveVerse
+      end
+      object miSavedVerses: TMenuItem
+        Action = acSavedVerses
       end
       object mi17: TMenuItem
         Action = acOpenReference

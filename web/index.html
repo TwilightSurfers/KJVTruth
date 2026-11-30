@@ -67,6 +67,8 @@
           <button data-action="nextChapter"><span>Next Chapter</span></button>
           <div class="menu-sep"></div>
           <button data-action="copyVerse"><span>Copy Verse</span></button>
+          <button data-action="toggleSaveVerse"><span>Save / Unsave Verse</span><kbd>Ctrl+B</kbd></button>
+          <button data-action="openSavedVerses"><span>Saved Verses &amp; Journey...</span></button>
         </div>
       </div>
       <div class="menu-group" data-menu="search">
@@ -117,6 +119,9 @@
           <button data-toggle="darkMode"><span class="chk"></span><span>Dark Mode</span><kbd>Ctrl+D</kbd></button>
           <button data-toggle="showVerseOfDay"><span class="chk"></span><span>Verse of the Day</span></button>
           <div class="menu-sep"></div>
+          <button data-action="openStartScreen"><span>Start Screen (Metro Tiles)</span></button>
+          <button data-action="openThemeModal"><span>Metro Theme &amp; Backdrop...</span></button>
+          <div class="menu-sep"></div>
           <button data-action="resetLayout"><span>Reset Panel Layout</span></button>
         </div>
       </div>
@@ -133,13 +138,192 @@
         </div>
       </div>
       <div class="menubar-spacer"></div>
+      <button id="btnQuickStart" class="menubar-pill" type="button" title="Open Windows Metro Start Screen">Start</button>
       <button id="btnQuickTheme" class="menubar-pill" type="button" title="Toggle Dark / Light Mode (Ctrl+D)">Dark Mode</button>
     </header>
+
+    <!-- Windows Phone 8.1 / Metro Start Screen (Mobile Default Home + Desktop Toggle) -->
+    <section class="start-screen" id="startScreen" aria-label="KJV Truth Start Screen">
+      <div class="start-bg" id="startBg"></div>
+      <div class="start-inner">
+        <header class="start-header">
+          <div class="start-brand">
+            <span class="start-kicker">KJV TRUTH</span>
+            <h1 class="start-title">start</h1>
+          </div>
+          <div class="start-header-actions">
+            <button id="btnStartTheme" class="start-pill" type="button" title="Metro Theme &amp; Shell Backdrop">theme</button>
+            <button id="btnStartDark" class="start-pill" type="button" title="Toggle Dark / Light Mode">dark</button>
+            <button id="btnStartEnterBible" class="start-pill start-pill-accent" type="button" title="Open Bible Study Interface">bible &rarr;</button>
+          </div>
+        </header>
+
+        <div class="metro-tile-grid" id="metroTileGrid">
+          <!-- 1. Visual Verse of the Day (Wide 2x1 Live Tile with 3D flip/peek) -->
+          <div class="m-tile m-tile-wide m-tile-live m-tile-photo" id="tileVotd" role="button" tabindex="0" aria-label="Verse of the Day">
+            <div class="m-tile-bg" id="tileVotdBg"></div>
+            <div class="m-tile-scrim"></div>
+            <div class="m-tile-face m-tile-front">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">VERSE OF THE DAY</span>
+                <span class="m-tile-mood" id="tileVotdMood"></span>
+              </div>
+              <div class="m-tile-quote" id="tileVotdQuote">Loading today&rsquo;s verse...</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label" id="tileVotdRef">KJV Truth</span>
+                <span class="m-tile-hint">tap to read</span>
+              </div>
+            </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">STUDY TODAY&rsquo;S VERSE</span>
+              </div>
+              <div class="m-tile-back-ref" id="tileVotdBackRef">KJV Truth</div>
+              <div class="m-tile-back-sub">Open in Bible reader, compare similar verses, cross-references &amp; 3 &amp; 7 numbers</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">KJV Pure Cambridge</span>
+                <span class="m-tile-hint">open &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. KJV Bible (Wide 2x1 Photo Tile -> Full Study Interface) -->
+          <div class="m-tile m-tile-wide m-tile-photo m-tile-accent-tint" id="tileBible" role="button" tabindex="0" aria-label="Open King James Bible">
+            <div class="m-tile-bg" id="tileBibleBg"></div>
+            <div class="m-tile-scrim"></div>
+            <div class="m-tile-content">
+              <div class="m-tile-top">
+                <span class="m-tile-icon">&#128214;</span>
+                <span class="m-tile-badge" id="tileBibleRef">Genesis 1:1</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-big">King James Bible</div>
+                <div class="m-tile-sub">Read, browse 66 books, compare &amp; study</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">bible</span>
+                <span class="m-tile-hint">continue &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Saved Verses (Medium 1x1 Live Photo Tile) -->
+          <div class="m-tile m-tile-med m-tile-live m-tile-photo" id="tileSaved" role="button" tabindex="0" aria-label="Saved Verses">
+            <div class="m-tile-bg" id="tileSavedBg"></div>
+            <div class="m-tile-scrim"></div>
+            <div class="m-tile-face m-tile-front">
+              <div class="m-tile-top">
+                <span class="m-tile-icon">&#9733;</span>
+                <span class="m-tile-count" id="tileSavedCount">0</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub" id="tileSavedPreview">Bookmark verses as you study</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">saved verses</span>
+              </div>
+            </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">BOOKMARKS</span>
+              </div>
+              <div class="m-tile-sub" id="tileSavedBackPreview">Tap to view or jump to your saved verses</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">saved verses</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Reading Journey (Medium 1x1 Accent Tile) -->
+          <div class="m-tile m-tile-med m-tile-accent" id="tileJourney" role="button" tabindex="0" aria-label="Reading Journey">
+            <div class="m-tile-content">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">JOURNEY</span>
+                <span class="m-tile-count" id="tileJourneyPct">0%</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-stat" id="tileJourneyCount">1 / 1,189</div>
+                <div class="m-tile-sub">chapters visited</div>
+                <div class="m-progress"><div class="m-progress-fill" id="tileJourneyBar" style="width:0%"></div></div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">reading journey</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Instant Search (Medium 1x1 Tile) -->
+          <div class="m-tile m-tile-med m-tile-accent-alt" id="tileSearch" role="button" tabindex="0" aria-label="Search Bible">
+            <div class="m-tile-content">
+              <div class="m-tile-top">
+                <span class="m-tile-icon">&#128269;</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub">Instant word, exact phrase &amp; wildcard search</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">search</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. Compare & Cross-References (Medium 1x1 Tile) -->
+          <div class="m-tile m-tile-med m-tile-accent" id="tileCompare" role="button" tabindex="0" aria-label="Compare and Cross-References">
+            <div class="m-tile-content">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">CROSS-REFS</span>
+                <span class="m-tile-count" id="tileCompareCount">0</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub" id="tileCompareSub">Similar verses, phrases &amp; OT/NT links</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">compare</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. Numbers 3 & 7 (Medium 1x1 Tile) -->
+          <div class="m-tile m-tile-med m-tile-accent-alt" id="tileNumbers" role="button" tabindex="0" aria-label="Numbers 3 and 7">
+            <div class="m-tile-content">
+              <div class="m-tile-top">
+                <span class="m-tile-stat">3 &amp; 7</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub">Exact &times;3, &divide;3, &times;7, &divide;7 analysis</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">numbers</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. Metro Theme & Backdrop (Medium 1x1 Tile) -->
+          <div class="m-tile m-tile-med m-tile-accent" id="tileTheme" role="button" tabindex="0" aria-label="Metro Theme and Backdrop">
+            <div class="m-tile-content">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">THEME</span>
+                <span class="m-swatch-dot" id="tileThemeSwatch"></span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub" id="tileThemeLabel">Cobalt &bull; Photo Shell</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">personalize</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. Extensible Ecosystem Modules (rendered dynamically from tiles.js) -->
+          <div id="ecosystemTiles" class="ecosystem-tiles-slot"></div>
+        </div>
+      </div>
+    </section>
 
     <!-- Windows Phone Metro Header & Pivot Strip (visible <= 900px) -->
     <nav class="metro-header" id="metroHeader" aria-label="Mobile navigation">
       <div class="metro-app-title">
-        <span>KJV TRUTH</span>
+        <button id="btnMetroStart" class="metro-back-btn" type="button" title="Back to Metro Start Screen">&larr; start</button>
         <span id="metroVerseRef" class="metro-ref">Genesis 1:1</span>
       </div>
       <div class="metro-pivots" id="metroPivots" role="tablist">
@@ -197,7 +381,10 @@
         <!-- Center Panel: Reader + Result Tabs -->
         <section class="pane pane-center" id="paneCenter">
           <div class="reader-pane" id="paneReader">
-            <div class="reader-header" id="readerHeader">Loading King James Bible...</div>
+            <div class="reader-header-bar">
+              <div class="reader-header" id="readerHeader">Loading King James Bible...</div>
+              <button id="btnSaveVerse" class="btn-save-verse" type="button" title="Save or unsave current verse (Ctrl+B)">&#9734; Save</button>
+            </div>
             <div class="reader-body" id="readerBody"></div>
           </div>
 
@@ -467,6 +654,60 @@
           <button class="btn btn-accent" id="btnGotoOk" type="button">Go</button>
           <button class="btn" id="btnGotoCancel" type="button">Cancel</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved Verses & Reading Journey Modal -->
+  <div class="modal-backdrop hidden" id="savedModal">
+    <div class="modal" role="dialog" aria-labelledby="savedModalTitle">
+      <div class="modal-titlebar">
+        <span id="savedModalTitle">Saved Verses &amp; Reading Journey</span>
+        <button class="modal-close" id="btnCloseSaved" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="journey-banner" id="savedJourneyBanner">
+          <div class="journey-banner-top">
+            <strong>Reading Journey</strong>
+            <span id="savedJourneyText">0 / 1,189 chapters visited (0%)</span>
+          </div>
+          <div class="m-progress m-progress-dark"><div class="m-progress-fill" id="savedJourneyBar" style="width:0%"></div></div>
+        </div>
+        <div id="savedCardsList" class="saved-cards-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btnSaveCurrentFromModal" type="button">&#9733; Save Current Verse</button>
+        <button class="btn btn-accent" id="btnSavedOk" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metro Theme & Shell Backdrop Modal -->
+  <div class="modal-backdrop hidden" id="themeModal">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="themeModalTitle">
+      <div class="modal-titlebar">
+        <span id="themeModalTitle">Metro Theme &amp; Shell Backdrop</span>
+        <button class="modal-close" id="btnCloseTheme" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <span class="field-label">Windows Phone Accent Color:</span>
+        <div class="accent-grid" id="accentGrid"></div>
+
+        <span class="field-label" style="margin-top:14px;">Shell Background Style:</span>
+        <div class="backdrop-choices">
+          <button class="btn" id="btnBackdropPhoto" type="button">Serene Nature Photo Shell</button>
+          <button class="btn" id="btnBackdropSolid" type="button">Classic Solid Metro</button>
+        </div>
+
+        <span class="field-label" style="margin-top:14px;">Appearance:</span>
+        <div class="backdrop-choices">
+          <button class="btn" id="btnThemeLight" type="button">Light Mode</button>
+          <button class="btn" id="btnThemeDark" type="button">Dark Mode</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span></span>
+        <button class="btn btn-accent" id="btnThemeOk" type="button">Done</button>
       </div>
     </div>
   </div>
