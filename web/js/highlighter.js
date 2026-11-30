@@ -39,6 +39,7 @@ export class KJVHighlighter {
     this.foldMap = new Map();
     this.phrases = [];
     this.searchPatterns = [];
+    this.searchPhrases = [];
     this.searchWhole = true;
     this.searchCase = false;
   }
@@ -71,33 +72,44 @@ export class KJVHighlighter {
     }
   }
 
+  compilePattern(raw, wholeWords, caseSensitive) {
+    const text = caseSensitive ? raw : raw.toLowerCase();
+    const isGlob = text.includes('*') || text.includes('?');
+    return {
+      text,
+      isGlob,
+      re: isGlob ? globToRegex(wholeWords ? text : `*${text}*`) : null
+    };
+  }
+
+  matchPattern(p, baseWord) {
+    const w = this.searchCase ? baseWord : baseWord.toLowerCase();
+    if (p.isGlob) return p.re.test(w);
+    return this.searchWhole ? p.text === w : w.includes(p.text);
+  }
+
   setSearch(words, wholeWords = true, caseSensitive = false) {
     this.searchWhole = wholeWords;
     this.searchCase = caseSensitive;
-    this.searchPatterns = (words || [])
-      .filter(Boolean)
-      .map(w => {
-        const text = caseSensitive ? w : w.toLowerCase();
-        const isGlob = text.includes('*') || text.includes('?');
-        return {
-          text,
-          isGlob,
-          re: isGlob ? globToRegex(wholeWords ? text : `*${text}*`) : null
-        };
-      });
+    this.searchPatterns = [];
+    this.searchPhrases = [];
+    for (const raw of words || []) {
+      const item = (raw || '').trim();
+      if (!item) continue;
+      if (item.includes(' ')) {
+        const parts = item.split(/\s+/).filter(Boolean).map(p => this.compilePattern(p, wholeWords, caseSensitive));
+        if (parts.length > 1) this.searchPhrases.push(parts);
+        else if (parts.length === 1) this.searchPatterns.push(parts[0]);
+      } else {
+        this.searchPatterns.push(this.compilePattern(item, wholeWords, caseSensitive));
+      }
+    }
   }
 
   isHit(baseWord) {
     if (this.searchPatterns.length === 0) return false;
-    const w = this.searchCase ? baseWord : baseWord.toLowerCase();
     for (const p of this.searchPatterns) {
-      if (p.isGlob) {
-        if (p.re.test(w)) return true;
-      } else if (this.searchWhole) {
-        if (p.text === w) return true;
-      } else {
-        if (w.includes(p.text)) return true;
-      }
+      if (this.matchPattern(p, baseWord)) return true;
     }
     return false;
   }
@@ -157,6 +169,31 @@ export class KJVHighlighter {
 
     for (const w of words) {
       w.hit = this.isHit(w.base);
+    }
+
+    // Exact-phrase search hits: only highlight consecutive runs that match the full phrase
+    for (const ph of this.searchPhrases) {
+      const len = ph.length;
+      let i = 0;
+      while (i <= words.length - len) {
+        let ok = true;
+        for (let j = 0; j < len; j++) {
+          if (!this.matchPattern(ph[j], words[i + j].base)) { ok = false; break; }
+        }
+        if (ok) {
+          words[i].merged = false;
+          for (let j = 0; j < len; j++) {
+            words[i + j].hit = true;
+            if (j > 0) words[i + j].merged = true;
+          }
+          if (i + len < words.length && words[i + len].merged) {
+            words[i + len].merged = false;
+          }
+          i += len;
+        } else {
+          i++;
+        }
+      }
     }
 
     let out = '';

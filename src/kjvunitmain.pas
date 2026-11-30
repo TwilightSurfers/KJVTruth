@@ -1209,13 +1209,22 @@ procedure TForm1.UpdateSearchHighlight;
 var
   L: TStringList;
   T, P: Integer;
+  TermStr: string;
 begin
   L := TStringList.Create;
   try
     if FResult <> nil then
       for T := 0 to High(FResult.Terms) do
+      begin
+        TermStr := '';
         for P := 0 to High(FResult.Terms[T].Patterns) do
-          L.Add(FResult.Terms[T].Patterns[P].Text);
+        begin
+          if FResult.Terms[T].Patterns[P].Text = '' then Continue;
+          if TermStr <> '' then TermStr := TermStr + ' ';
+          TermStr := TermStr + FResult.Terms[T].Patterns[P].Text;
+        end;
+        if TermStr <> '' then L.Add(TermStr);
+      end;
     hlSearch.SetSearch(L, Settings.WholeWords, Settings.CaseSensitive);
     hlReader.SetSearch(L, Settings.WholeWords, Settings.CaseSensitive);
   finally

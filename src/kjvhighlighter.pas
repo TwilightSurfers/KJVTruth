@@ -57,10 +57,12 @@ type
     FRuleAttrs: TObjectList;     // one attribute per rule
     FRuleHitAttrs: TObjectList;  // same colors with a search-hit background
     FSearchWords: TStringList;
+    FSearchPhrases: array of TStringArray;
     FSearchWhole: Boolean;
     FSearchCase: Boolean;
     FHitColor: TColor;
     procedure BuildAttributes;
+    function MatchPattern(const Pat, Word: string): Boolean;
     function IsHit(const Word: string): Boolean;
     procedure AddToken(AStart, ALen, AKind, ARule: Integer);
     procedure Tokenize(const S: string);
@@ -211,17 +213,42 @@ end;
 
 procedure TKJVHighlighter.SetSearch(AWords: TStrings; AWholeWords, ACaseSensitive: Boolean);
 var
-  I: Integer;
+  I, J, N: Integer;
   W: string;
+  Parts: TStringArray;
+  Clean: TStringArray;
 begin
   FSearchWords.Clear;
+  FSearchPhrases := nil;
   FSearchWhole := AWholeWords;
   FSearchCase := ACaseSensitive;
   for I := 0 to AWords.Count - 1 do
   begin
-    W := AWords[I];
+    W := Trim(AWords[I]);
     if not ACaseSensitive then W := LowerCase(W);
-    if W <> '' then FSearchWords.Add(W);
+    if W = '' then Continue;
+    if Pos(' ', W) > 0 then
+    begin
+      Parts := W.Split([' ']);
+      Clean := nil;
+      N := 0;
+      for J := 0 to High(Parts) do
+        if Trim(Parts[J]) <> '' then
+        begin
+          SetLength(Clean, N + 1);
+          Clean[N] := Trim(Parts[J]);
+          Inc(N);
+        end;
+      if Length(Clean) > 1 then
+      begin
+        SetLength(FSearchPhrases, Length(FSearchPhrases) + 1);
+        FSearchPhrases[High(FSearchPhrases)] := Clean;
+      end
+      else if Length(Clean) = 1 then
+        FSearchWords.Add(Clean[0]);
+    end
+    else
+      FSearchWords.Add(W);
   end;
   DefHighlightChange(Self);
 end;
@@ -229,32 +256,41 @@ end;
 procedure TKJVHighlighter.ClearSearch;
 begin
   FSearchWords.Clear;
+  FSearchPhrases := nil;
   DefHighlightChange(Self);
+end;
+
+function TKJVHighlighter.MatchPattern(const Pat, Word: string): Boolean;
+var
+  W: string;
+begin
+  if FSearchCase then W := Word else W := LowerCase(Word);
+  if (Pos('*', Pat) > 0) or (Pos('?', Pat) > 0) then
+  begin
+    if FSearchWhole then
+      Result := GlobMatch(Pat, W)
+    else
+      Result := GlobMatch('*' + Pat + '*', W);
+  end
+  else if FSearchWhole then
+    Result := (Pat = W)
+  else
+    Result := Pos(Pat, W) > 0;
 end;
 
 function TKJVHighlighter.IsHit(const Word: string): Boolean;
 var
   I: Integer;
-  W, P: string;
 begin
   Result := False;
   if FSearchWords.Count = 0 then Exit;
-  if FSearchCase then W := Word else W := LowerCase(Word);
   for I := 0 to FSearchWords.Count - 1 do
   begin
-    P := FSearchWords[I];
-    if (Pos('*', P) > 0) or (Pos('?', P) > 0) then
+    if MatchPattern(FSearchWords[I], Word) then
     begin
-      if FSearchWhole then
-        Result := GlobMatch(P, W)
-      else
-        Result := GlobMatch('*' + P + '*', W);
-    end
-    else if FSearchWhole then
-      Result := (P = W)
-    else
-      Result := Pos(P, W) > 0;
-    if Result then Exit;
+      Result := True;
+      Exit;
+    end;
   end;
 end;
 
@@ -376,6 +412,37 @@ begin
   end;
   for I := 0 to NW - 1 do
     Words[I].Hit := IsHit(Words[I].Base);
+
+  // exact-phrase search hits: only highlight consecutive runs that match the full phrase
+  for P := 0 to High(FSearchPhrases) do
+  begin
+    if Length(FSearchPhrases[P]) = 0 then Continue;
+    I := 0;
+    while I <= NW - Length(FSearchPhrases[P]) do
+    begin
+      Ok := True;
+      for J := 0 to High(FSearchPhrases[P]) do
+        if not MatchPattern(FSearchPhrases[P][J], Words[I + J].Base) then
+        begin
+          Ok := False;
+          Break;
+        end;
+      if Ok then
+      begin
+        Words[I].Used := False;
+        for J := 0 to High(FSearchPhrases[P]) do
+        begin
+          Words[I + J].Hit := True;
+          if J > 0 then Words[I + J].Used := True;
+        end;
+        if (I + Length(FSearchPhrases[P]) < NW) and Words[I + Length(FSearchPhrases[P])].Used then
+          Words[I + Length(FSearchPhrases[P])].Used := False;
+        Inc(I, Length(FSearchPhrases[P]));
+      end
+      else
+        Inc(I);
+    end;
+  end;
 
   // emit tokens
   Last := 1;

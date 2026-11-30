@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.0.2] - 2026-11-30
+
+### Fixed
+- **Exact-Phrase Highlighting (Lazarus Desktop + Web Edition):** When searching an exact phrase (via **Exact match** or quoted `"phrase"`), both `TKJVHighlighter` (`src/kjvhighlighter.pas`) and `KJVHighlighter` (`web/js/highlighter.js`) now highlight **only** the consecutive matched phrase span instead of highlighting every standalone occurrence of its individual words elsewhere in the verse.
+
 ## [2.0.1] - 2026-11-30
 
 ### Fixed

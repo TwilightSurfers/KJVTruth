@@ -838,7 +838,8 @@ class KJVEngine {
     const highlightWords = [];
     for (let ti = 0; ti < NT; ti++) {
       const tm = termStats[ti];
-      for (const p of tm.patterns) if (p.text) highlightWords.push(p.text);
+      const termText = tm.patterns.map(p => p.text).filter(Boolean).join(' ');
+      if (termText) highlightWords.push(termText);
       lines.push('');
       lines.push(`TERM ${ti + 1}: "${tm.display}"`);
       lines.push(`  Total occurrences in scope : ${fmtNum(tm.occurrences)}`);
