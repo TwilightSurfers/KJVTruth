@@ -823,18 +823,8 @@ body.dark .btn-save-verse.saved { color: #FFD54F; }
     border-bottom-color: var(--metro-accent);
   }
 
-  /* Verse of the Day Metro Tile Accent */
-  .votd-bar {
-    margin: 4px 16px 8px;
-    padding: 10px 12px;
-    border: 0;
-    border-left: 4px solid var(--metro-accent);
-    background: var(--bg-header);
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .votd-text { white-space: normal; font-size: 13px; line-height: 1.4; }
-  .votd-actions .btn-sm { height: 30px; padding: 0 12px; border-radius: 0; font-weight: 600; }
+  /* Verse of the Day is shown as the hero Live Tile on the Metro Start Screen on mobile */
+  .votd-bar { display: none !important; }
 
   /* Top Search Panel: only shown on the 'search' pivot */
   .top-panel {
@@ -1084,23 +1074,25 @@ body.shell-photo .statusbar {
 .m-tile {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   cursor: pointer;
   user-select: none;
   color: #FFFFFF;
   background: var(--metro-accent);
   transition: transform 0.14s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.16s ease;
-  transform-style: preserve-3d;
-  perspective: 900px;
   outline: none;
 }
 .m-tile:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.26); }
-.m-tile:active { transform: perspective(700px) rotateX(4deg) scale(0.975); }
+.m-tile:active { transform: scale(0.975); }
 .m-tile:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
 
 .m-tile-wide { grid-column: span 2; }
 .m-tile-med { grid-column: span 1; }
 .m-tile-accent { background: var(--metro-accent); }
-.m-tile-accent-alt { background: color-mix(in srgb, var(--metro-accent) 78%, #000000 22%); }
+.m-tile-accent-alt {
+  background: #147EB3;
+  background: color-mix(in srgb, var(--metro-accent) 78%, #000000 22%);
+}
 
 .m-tile-bg {
   position: absolute;
@@ -1116,7 +1108,8 @@ body.shell-photo .statusbar {
   background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.52) 55%, rgba(0,0,0,0.78) 100%);
 }
 .m-tile-accent-tint .m-tile-scrim {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--metro-accent) 68%, transparent) 0%, rgba(0,0,0,0.72) 100%);
+  background: linear-gradient(135deg, rgba(27, 161, 226, 0.58) 0%, rgba(0,0,0,0.74) 100%);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--metro-accent) 68%, transparent) 0%, rgba(0,0,0,0.74) 100%);
 }
 
 .m-tile-content,
@@ -1127,14 +1120,14 @@ body.shell-photo .statusbar {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 6px;
   z-index: 2;
 }
 
-/* Authentic Windows Phone Vertical Peek / 3D Flip Live Tile Animation */
+/* Authentic Windows Phone Vertical Peek Live Tile Animation (safe on iOS/Android WebKit) */
 .m-tile-live .m-tile-front,
 .m-tile-live .m-tile-back {
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
-  backface-visibility: hidden;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
 }
 .m-tile-live .m-tile-front {
   transform: translateY(0%);
@@ -1143,15 +1136,19 @@ body.shell-photo .statusbar {
 .m-tile-live .m-tile-back {
   transform: translateY(100%);
   opacity: 0;
+  pointer-events: none;
+  background: var(--metro-accent);
   background: color-mix(in srgb, var(--metro-accent) 86%, #000000 14%);
 }
 .m-tile-live.flipped .m-tile-front {
   transform: translateY(-100%);
   opacity: 0;
+  pointer-events: none;
 }
 .m-tile-live.flipped .m-tile-back {
   transform: translateY(0%);
   opacity: 1;
+  pointer-events: auto;
 }
 
 .m-tile-top {
@@ -1343,8 +1340,10 @@ body.shell-photo .statusbar {
 @media (max-width: 900px) {
   .metro-tile-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 138px;
-    gap: 9px;
+    grid-auto-rows: minmax(146px, auto);
+    gap: 10px;
   }
+  .m-tile { min-height: 146px; }
+  #tileVotd { min-height: 176px; }
   .start-title { font-size: 34px; }
 }
