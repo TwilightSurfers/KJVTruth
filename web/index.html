@@ -131,6 +131,23 @@
       <button id="btnQuickTheme" class="menubar-pill" type="button" title="Toggle Dark / Light Mode (Ctrl+D)">Dark Mode</button>
     </header>
 
+    <!-- Windows Phone Metro Header & Pivot Strip (visible <= 900px) -->
+    <nav class="metro-header" id="metroHeader" aria-label="Mobile navigation">
+      <div class="metro-app-title">
+        <span>KJV TRUTH</span>
+        <span id="metroVerseRef" class="metro-ref">Genesis 1:1</span>
+      </div>
+      <div class="metro-pivots" id="metroPivots" role="tablist">
+        <button class="metro-pivot active" data-pivot="read" type="button">read</button>
+        <button class="metro-pivot" data-pivot="bible" type="button">bible</button>
+        <button class="metro-pivot" data-pivot="compare" type="button">compare</button>
+        <button class="metro-pivot" data-pivot="words" type="button">words</button>
+        <button class="metro-pivot" data-pivot="search" type="button">search</button>
+        <button class="metro-pivot" data-pivot="counts" type="button">counts</button>
+        <button class="metro-pivot" data-pivot="numbers" type="button">3 &amp; 7</button>
+      </div>
+    </nav>
+
     <!-- Top Search & Navigation Panel (Panel1) -->
     <section class="top-panel" id="panelTop">
       <div class="search-row">
@@ -305,6 +322,28 @@
       <div class="status-cell status-fixed" id="statusVerse">Genesis 1:1</div>
       <div class="status-cell status-fixed" id="statusSearch"></div>
       <div class="status-cell status-small" id="statusTheme">LIGHT</div>
+    </footer>
+
+    <!-- Windows Phone Metro Bottom App Bar (visible <= 900px) -->
+    <footer class="metro-appbar" id="metroAppBar">
+      <button class="metro-ab-btn" data-maction="prevVerse" type="button" title="Previous verse">
+        <span class="metro-circle">&#9664;</span><span class="metro-ab-lbl">prev</span>
+      </button>
+      <button class="metro-ab-btn" data-maction="nextVerse" type="button" title="Next verse">
+        <span class="metro-circle">&#9654;</span><span class="metro-ab-lbl">next</span>
+      </button>
+      <button class="metro-ab-btn" data-maction="goTo" type="button" title="Go to verse">
+        <span class="metro-circle">#</span><span class="metro-ab-lbl">go to</span>
+      </button>
+      <button class="metro-ab-btn" data-maction="exportPdf" type="button" title="PDF Report">
+        <span class="metro-circle">PDF</span><span class="metro-ab-lbl">report</span>
+      </button>
+      <button class="metro-ab-btn" data-maction="toggleTheme" type="button" title="Light / Dark">
+        <span class="metro-circle">&#9680;</span><span class="metro-ab-lbl">theme</span>
+      </button>
+      <button class="metro-ab-btn" data-maction="openSettings" type="button" title="Settings">
+        <span class="metro-circle">&#9881;</span><span class="metro-ab-lbl">settings</span>
+      </button>
     </footer>
   </div>
 

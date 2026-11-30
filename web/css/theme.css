@@ -691,14 +691,225 @@ html, body {
 .about-body a { color: var(--text-header); }
 .error-text { color: #D32F2F; font-size: 12px; margin-top: 6px; min-height: 16px; }
 
-/* ---- Mobile / Narrow Screen Responsive Fallback ---- */
+/* ---- Windows Phone Metro Mobile UI (<= 900px) ---- */
+.metro-header, .metro-appbar { display: none; }
+
 @media (max-width: 900px) {
-  html, body { overflow: auto; }
-  .app-shell { height: auto; min-height: 100vh; }
-  .main-row { flex-direction: column; overflow: visible; }
-  .pane-tree, .pane-words, .pane-bottom { width: 100% !important; height: 280px !important; }
-  .reader-pane { height: 240px !important; }
-  .splitter { display: none; }
-  .search-opts-row { padding-left: 0; }
+  :root {
+    --metro-accent: #1BA1E2;
+    --metro-bg: #FFFFFF;
+    --metro-bar: #EFEFEF;
+    --metro-fg: #111111;
+    --metro-dim: #767676;
+  }
+  body.dark {
+    --metro-accent: #1BA1E2;
+    --metro-bg: #000000;
+    --metro-bar: #1F1F1F;
+    --metro-fg: #FFFFFF;
+    --metro-dim: #666666;
+    --bg-surface: #000000;
+    --bg-surface-alt: #121212;
+    --bg-chrome: #111111;
+    --bg-header: #1A1A1A;
+    --bg-tab: #141414;
+    --bg-tab-active: #1BA1E2;
+    --border: #2B2B2B;
+    --border-strong: #3F3F3F;
+  }
+
+  html, body {
+    overflow: hidden;
+    background: var(--metro-bg);
+    color: var(--metro-fg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app-shell {
+    height: 100dvh;
+    width: 100vw;
+    background: var(--metro-bg);
+  }
+
+  /* Hide desktop-only chrome */
+  .menubar, .statusbar, .splitter, .btn-nav, .toolbar-sep, #btnExportPdf { display: none !important; }
+
+  /* Authentic Windows Phone Metro Header + Oversized Lowercase Pivot Strip */
+  .metro-header {
+    display: flex;
+    flex-direction: column;
+    background: var(--metro-bg);
+    padding: 8px 14px 4px;
+    flex-shrink: 0;
+  }
+  .metro-app-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--metro-accent);
+    margin-bottom: 2px;
+  }
+  .metro-ref {
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    text-transform: none;
+    color: var(--metro-dim);
+  }
+  .metro-pivots {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .metro-pivots::-webkit-scrollbar { display: none; }
+  .metro-pivot {
+    background: transparent;
+    border: 0;
+    padding: 0 0 4px;
+    font-family: "Segoe UI Light", "Segoe UI", -apple-system, sans-serif;
+    font-size: 28px;
+    font-weight: 300;
+    line-height: 1.1;
+    color: var(--metro-dim);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s ease;
+  }
+  .metro-pivot.active {
+    color: var(--metro-fg);
+    border-bottom-color: var(--metro-accent);
+  }
+
+  /* Verse of the Day Metro Tile Accent */
+  .votd-bar {
+    margin: 4px 12px 6px;
+    padding: 8px 10px;
+    border: 0;
+    border-left: 4px solid var(--metro-accent);
+    background: var(--bg-header);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .votd-text { white-space: normal; font-size: 12.5px; line-height: 1.35; }
+  .votd-actions .btn-sm { height: 28px; padding: 0 10px; border-radius: 0; }
+
+  /* Top Search Panel: only shown on the 'search' pivot */
+  .top-panel {
+    display: none;
+    background: var(--metro-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 12px;
+  }
+  body[data-pivot="search"] .top-panel { display: block; }
+  .search-input { height: 38px; font-size: 15px; border-radius: 0; border-width: 2px; }
+  .search-row .btn { height: 38px; border-radius: 0; padding: 0 14px; font-weight: 600; }
+  .search-opts-row { padding-left: 0; gap: 10px; margin-top: 8px; }
+  .search-info { width: 100%; margin-left: 0; }
+
+  /* Full-height Pivot Content Switching */
+  .workspace { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .main-row { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+  .pane-tree, .pane-center, .pane-words, .pane-bottom, .reader-pane, .results-pane {
+    display: none !important;
+    width: 100% !important;
+    height: auto !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+  }
+
+  /* Active pivot visibility */
+  body[data-pivot="read"] .pane-center,
+  body[data-pivot="read"] .reader-pane { display: flex !important; }
+
+  body[data-pivot="bible"] .pane-tree { display: flex !important; }
+
+  body[data-pivot="compare"] .pane-center,
+  body[data-pivot="compare"] .results-pane { display: flex !important; }
+
+  body[data-pivot="words"] .pane-words { display: flex !important; }
+
+  body[data-pivot="search"] .pane-center,
+  body[data-pivot="search"] .results-pane { display: flex !important; }
+
+  body[data-pivot="counts"] .main-row,
+  body[data-pivot="numbers"] .main-row { display: none !important; }
+  body[data-pivot="counts"] .pane-bottom,
+  body[data-pivot="numbers"] .pane-bottom { display: flex !important; }
+
+  /* Touch-friendly Metro typography & tiles */
+  .reader-body { font-family: "Segoe UI", Georgia, serif; font-size: 16px; line-height: 1.6; padding: 10px 14px; }
+  .reader-verse { padding: 7px 8px; border-radius: 0; }
+  .tree-node { padding: 8px 10px; font-size: 15px; }
+  .tabbar { padding: 6px 10px; gap: 6px; background: var(--metro-bg); border-bottom: 1px solid var(--border); }
+  .tab {
+    border-radius: 0;
+    border: 1px solid var(--border-strong);
+    padding: 6px 12px;
+    font-size: 13px;
+    top: 0 !important;
+  }
+  .tab.active {
+    background: var(--metro-accent);
+    color: #FFFFFF;
+    border-color: var(--metro-accent);
+  }
+  .tab.active .badge { background: rgba(0,0,0,0.25); color: #FFFFFF; }
+  .res-item { padding: 10px 12px; }
+  .data-table th, .data-table td { padding: 7px 8px; font-size: 13px; }
+  .summary-pre { font-size: 12px; padding: 10px 12px; }
+
+  /* Classic Windows Phone Bottom App Bar */
+  .metro-appbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    height: 58px;
+    background: var(--metro-bar);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+    padding: 4px 4px env(safe-area-inset-bottom, 0);
+  }
+  .metro-ab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    background: transparent;
+    border: 0;
+    color: var(--metro-fg);
+    cursor: pointer;
+    padding: 2px 6px;
+    min-width: 50px;
+  }
+  .metro-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 2px solid var(--metro-fg);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .metro-ab-btn:active .metro-circle {
+    background: var(--metro-accent);
+    border-color: var(--metro-accent);
+    color: #FFFFFF;
+  }
+  .metro-ab-lbl {
+    font-size: 10px;
+    text-transform: lowercase;
+    color: var(--metro-dim);
+  }
+
   .hl-layout, .opts-grid { grid-template-columns: 1fr; }
 }

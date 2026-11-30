@@ -66,6 +66,32 @@ const sortState = {
   numbers: { col: null, desc: false }
 };
 
+const METRO_PIVOTS = ['read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers'];
+
+function isMobileView() {
+  return window.matchMedia('(max-width: 900px)').matches;
+}
+
+function setMetroPivot(pivot) {
+  if (!METRO_PIVOTS.includes(pivot)) pivot = 'read';
+  document.body.dataset.pivot = pivot;
+  $('metroPivots')?.querySelectorAll('.metro-pivot').forEach(btn => {
+    const active = btn.dataset.pivot === pivot;
+    btn.classList.toggle('active', active);
+    if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  });
+  if (pivot === 'search') {
+    setResultTab('search', false);
+    if (isMobileView()) $('edtSearch').focus();
+  } else if (pivot === 'compare') {
+    if (settings.activeResultTab === 'search') setResultTab('similar', false);
+  } else if (pivot === 'counts') {
+    if (settings.activeStatsTab === 'numbers') setStatsTab('summary', false);
+  } else if (pivot === 'numbers') {
+    setStatsTab('numbers', false);
+  }
+}
+
 // ---- Theme & Layout ----
 function applyTheme() {
   document.body.classList.toggle('dark', !!settings.darkMode);
@@ -267,7 +293,10 @@ async function populateChapterVerses(ci, vWrap) {
     const shortTxt = v.text.length > 72 ? v.text.slice(0, 72) + '...' : v.text;
     row.innerHTML = `<span class="tree-twist"></span><img src="icons/tree_verse_16.png" alt=""><span class="tree-text">${v.num}  ${escapeHtml(shortTxt)}</span>`;
     row.title = `${data.ref}:${v.num}\n${v.text}`;
-    row.addEventListener('click', () => selectVerse(v.index, false));
+    row.addEventListener('click', () => {
+      selectVerse(v.index, false);
+      if (isMobileView()) setMetroPivot('read');
+    });
     frag.appendChild(row);
   }
   vWrap.appendChild(frag);
@@ -381,6 +410,7 @@ async function selectVerse(vIdx, revealInTree = true) {
 
   document.title = `KJV Truth - ${detail.ref}`;
   $('statusVerse').textContent = detail.ref;
+  if ($('metroVerseRef')) $('metroVerseRef').textContent = detail.ref;
   $('lblVerseWords').textContent = `Words in ${detail.ref}`;
   $('lblNumbersTab').textContent = `Numbers (3 & 7) - ${detail.ref}`;
   $('cntSimilar').textContent = String(detail.similar.length);
@@ -493,6 +523,12 @@ function renderResultTab() {
 
   host.querySelectorAll('.res-item').forEach(el => {
     el.addEventListener('dblclick', () => selectVerse(Number(el.dataset.v), true));
+    el.addEventListener('click', () => {
+      if (isMobileView()) {
+        selectVerse(Number(el.dataset.v), true);
+        setMetroPivot('read');
+      }
+    });
   });
 }
 
@@ -607,10 +643,13 @@ function renderVerseWords() {
       <td>${w.isStop ? 'stop word' : ''}</td>
     </tr>`).join('');
   tbody.querySelectorAll('tr').forEach(tr => {
-    tr.addEventListener('dblclick', () => {
+    const goSearch = () => {
       $('edtSearch').value = tr.dataset.word;
       runSearch();
-    });
+      if (isMobileView()) setMetroPivot('search');
+    };
+    tr.addEventListener('dblclick', goSearch);
+    tr.addEventListener('click', () => { if (isMobileView()) goSearch(); });
   });
 }
 
@@ -887,14 +926,54 @@ function wireUI() {
   $('btnNext').addEventListener('click', actions.nextVerse);
   $('btnGoTo').addEventListener('click', actions.goTo);
   $('btnExportPdf').addEventListener('click', actions.exportPdf);
-  $('btnVotdRead').addEventListener('click', () => { if (votdVerse >= 0) selectVerse(votdVerse, true); });
-  $('votdText').addEventListener('click', () => { if (votdVerse >= 0) selectVerse(votdVerse, true); });
+  $('btnVotdRead').addEventListener('click', () => {
+    if (votdVerse >= 0) { selectVerse(votdVerse, true); if (isMobileView()) setMetroPivot('read'); }
+  });
+  $('votdText').addEventListener('click', () => {
+    if (votdVerse >= 0) { selectVerse(votdVerse, true); if (isMobileView()) setMetroPivot('read'); }
+  });
   $('btnVotdDismiss').addEventListener('click', () => {
     settings.showVerseOfDay = false;
     saveSettings(settings);
     syncMenusAndChecks();
     updateVerseOfDay();
   });
+
+  // Windows Phone Metro mobile pivot & bottom app bar
+  document.body.dataset.pivot = 'read';
+  $('metroPivots')?.querySelectorAll('.metro-pivot').forEach(btn => {
+    btn.addEventListener('click', () => setMetroPivot(btn.dataset.pivot));
+  });
+  $('metroAppBar')?.querySelectorAll('[data-maction]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const act = btn.dataset.maction;
+      if (act === 'toggleTheme') {
+        settings.darkMode = !settings.darkMode;
+        saveSettings(settings);
+        applyTheme();
+      } else {
+        actions[act]?.();
+      }
+    });
+  });
+  // Horizontal swipe gesture between Metro pivots on touch devices
+  let touchStartX = 0, touchStartY = 0;
+  $('workspace').addEventListener('touchstart', e => {
+    if (!isMobileView() || e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  $('workspace').addEventListener('touchend', e => {
+    if (!isMobileView() || !touchStartX) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartX = 0;
+    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      const idx = METRO_PIVOTS.indexOf(document.body.dataset.pivot || 'read');
+      const next = dx < 0 ? Math.min(METRO_PIVOTS.length - 1, idx + 1) : Math.max(0, idx - 1);
+      if (next !== idx) setMetroPivot(METRO_PIVOTS[next]);
+    }
+  }, { passive: true });
   $('btnQuickTheme').addEventListener('click', () => {
     settings.darkMode = !settings.darkMode;
     saveSettings(settings);

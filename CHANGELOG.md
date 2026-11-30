@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.4.1] - 2026-11-29
+
+### Added
+- **Windows Phone Metro Mobile UI (`web/`):** On screens `<= 900px`, KJV Truth automatically transforms into an authentic retro Windows Phone Metro interface featuring oversized lowercase **Pivot** headers (`read`, `bible`, `compare`, `words`, `search`, `counts`, `3 & 7`), horizontal touch swipe gestures between pivots, pure OLED black (`#000000`) Dark Mode & crisp white Light Mode with Cobalt Blue (`#1BA1E2`) Metro accents, and a classic bottom **Metro App Bar** with circular outlined icon buttons (`prev`, `next`, `go to`, `report`, `theme`, `settings`).
+
 ## [1.4.0] - 2026-11-29
 
 ### Added
