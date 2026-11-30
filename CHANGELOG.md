@@ -2,6 +2,14 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [1.4.2] - 2026-11-29
+
+### Fixed
+- **Mobile Metro Compare & Verse of the Day Navigation (`web/`):**
+  - Automatically selects the first populated Compare sub-tab (`Similar verses` → `Shared phrases` → `Cross references`) when a short verse such as today's Verse of the Day (`1 Peter 5:7`) has 0 similar/phrase matches but active cross-references, instead of landing on an empty tab.
+  - Fits all three Compare sub-tabs side-by-side on mobile (`<= 900px`) by hiding the redundant `Search results` tab inside the `compare` pivot (and hiding compare/count tab bars on the dedicated `search` and `3 & 7` pivots).
+  - Awaits `selectVerse` on Verse of the Day taps with an async sequence guard (`selectSeq`), and scrolls active verse/tree rows into view whenever switching to the `read` or `bible` Metro pivots.
+
 ## [1.4.1] - 2026-11-29
 
 ### Added

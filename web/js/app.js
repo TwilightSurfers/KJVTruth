@@ -48,6 +48,7 @@ let bibleMeta = null;           // { books, chapters, verseCount, totalTokens, x
 let curVerse = 0;
 let votdVerse = -1;
 let curDetail = null;           // latest getVerseDetail response
+let selectSeq = 0;              // guards against out-of-order async selectVerse calls
 let activeSearch = null;        // latest search response (when search box non-empty)
 let searchTimer = null;
 let firstMatchVerse = -1;
@@ -72,6 +73,17 @@ function isMobileView() {
   return window.matchMedia('(max-width: 900px)').matches;
 }
 
+function bestCompareTab(detail, preferred = 'similar') {
+  const order = ['similar', 'phrases', 'xrefs'];
+  const pref = order.includes(preferred) ? preferred : 'similar';
+  if (!detail) return pref;
+  if ((detail[pref] || []).length > 0) return pref;
+  for (const t of order) {
+    if ((detail[t] || []).length > 0) return t;
+  }
+  return pref;
+}
+
 function setMetroPivot(pivot) {
   if (!METRO_PIVOTS.includes(pivot)) pivot = 'read';
   document.body.dataset.pivot = pivot;
@@ -80,11 +92,24 @@ function setMetroPivot(pivot) {
     btn.classList.toggle('active', active);
     if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   });
-  if (pivot === 'search') {
+  if (pivot === 'read') {
+    requestAnimationFrame(() => {
+      $('readerBody')?.querySelector('.reader-verse.active')?.scrollIntoView({ block: 'center' });
+    });
+  } else if (pivot === 'bible') {
+    requestAnimationFrame(() => {
+      $('bibleTree')?.querySelector('.tree-node.selected')?.scrollIntoView({ block: 'center' });
+    });
+  } else if (pivot === 'search') {
     setResultTab('search', false);
     if (isMobileView()) $('edtSearch').focus();
   } else if (pivot === 'compare') {
-    if (settings.activeResultTab === 'search') setResultTab('similar', false);
+    const target = settings.activeResultTab === 'search'
+      ? bestCompareTab(curDetail, 'similar')
+      : bestCompareTab(curDetail, settings.activeResultTab);
+    setResultTab(target, false);
+  } else if (pivot === 'words') {
+    renderVerseWords();
   } else if (pivot === 'counts') {
     if (settings.activeStatsTab === 'numbers') setStatsTab('summary', false);
   } else if (pivot === 'numbers') {
@@ -383,6 +408,7 @@ function updateTreeNodeIcons() {
 // ---- Selecting a Verse ----
 async function selectVerse(vIdx, revealInTree = true) {
   if (!bibleMeta || vIdx < 0 || vIdx >= bibleMeta.verseCount) return;
+  const seq = ++selectSeq;
   curVerse = vIdx;
   const hasSearch = Boolean(activeSearch && !activeSearch.message && $('edtSearch').value.trim());
 
@@ -401,6 +427,7 @@ async function selectVerse(vIdx, revealInTree = true) {
     computeVerseCounts: !hasSearch,
     includePossessives: settings.includePossessives
   });
+  if (seq !== selectSeq) return;
 
   curDetail = detail;
   settings.lastBook = detail.book;
@@ -420,12 +447,22 @@ async function selectVerse(vIdx, revealInTree = true) {
 
   hlCompare.setSearch(detail.compareHighlightWords, true, false);
   renderReader();
-  renderResultTab();
+  if (settings.activeResultTab !== 'search') {
+    const targetTab = bestCompareTab(detail, settings.activeResultTab);
+    if (targetTab !== settings.activeResultTab) {
+      setResultTab(targetTab, false);
+    } else {
+      renderResultTab();
+    }
+  } else {
+    renderResultTab();
+  }
   renderVerseWords();
   renderNumbersTable(detail.numberRows);
   if (!hasSearch && detail.verseStats) renderStats(detail.verseStats);
 
   if (revealInTree) await revealVerseInTree(vIdx, true);
+  if (seq !== selectSeq) return;
   updateTreeNodeIcons();
 }
 
@@ -926,12 +963,13 @@ function wireUI() {
   $('btnNext').addEventListener('click', actions.nextVerse);
   $('btnGoTo').addEventListener('click', actions.goTo);
   $('btnExportPdf').addEventListener('click', actions.exportPdf);
-  $('btnVotdRead').addEventListener('click', () => {
-    if (votdVerse >= 0) { selectVerse(votdVerse, true); if (isMobileView()) setMetroPivot('read'); }
-  });
-  $('votdText').addEventListener('click', () => {
-    if (votdVerse >= 0) { selectVerse(votdVerse, true); if (isMobileView()) setMetroPivot('read'); }
-  });
+  const openVotd = async () => {
+    if (votdVerse < 0) return;
+    await selectVerse(votdVerse, true);
+    if (isMobileView()) setMetroPivot('read');
+  };
+  $('btnVotdRead').addEventListener('click', openVotd);
+  $('votdText').addEventListener('click', openVotd);
   $('btnVotdDismiss').addEventListener('click', () => {
     settings.showVerseOfDay = false;
     saveSettings(settings);
