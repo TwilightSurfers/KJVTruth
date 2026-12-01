@@ -1449,36 +1449,6 @@ function wireUI() {
       }
     });
   });
-  // Horizontal swipe gesture between Metro pivots on touch devices (works on Start Screen & Workspace)
-  let touchStartX = 0, touchStartY = 0;
-  const attachSwipe = el => {
-    if (!el) return;
-    el.addEventListener('touchstart', e => {
-      if (!isMobileView() || e.touches.length !== 1) return;
-      // Do not hijack sideways scrolling inside wide tables or tab bars
-      const scroller = e.target?.closest?.('.table-wrap, .tabbar');
-      if (scroller && scroller.scrollWidth > scroller.clientWidth + 2) {
-        touchStartX = 0;
-        return;
-      }
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-    el.addEventListener('touchend', e => {
-      if (!isMobileView() || !touchStartX) return;
-      const dx = e.changedTouches[0].clientX - touchStartX;
-      const dy = e.changedTouches[0].clientY - touchStartY;
-      touchStartX = 0;
-      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-        const idx = METRO_PIVOTS.indexOf(document.body.dataset.pivot || 'start');
-        const next = dx < 0 ? Math.min(METRO_PIVOTS.length - 1, idx + 1) : Math.max(0, idx - 1);
-        if (next !== idx) setMetroPivot(METRO_PIVOTS[next]);
-      }
-    }, { passive: true });
-  };
-  attachSwipe($('startScreen'));
-  attachSwipe($('workspace'));
-
   $('btnQuickTheme').addEventListener('click', () => {
     settings.darkMode = !settings.darkMode;
     saveSettings(settings);
