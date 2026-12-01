@@ -188,7 +188,7 @@ const sortState = {
   numbers: { col: null, desc: false }
 };
 
-const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers'];
+const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers', 'about'];
 const MODAL_IDS = [
   'settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal',
   'shareVerseModal', 'verseImageModal', 'infoModal', 'aboutModal'
@@ -234,7 +234,7 @@ function bestCompareTab(detail, preferred = 'similar') {
 
 function setMetroPivot(pivot, opts = {}) {
   if (!METRO_PIVOTS.includes(pivot)) pivot = isMobileView() ? 'start' : 'read';
-  if (!isMobileView() && pivot === 'start') pivot = 'read';
+  if (!isMobileView() && (pivot === 'start' || pivot === 'about')) pivot = 'read';
   if (!opts.keepModals) closeAllModals();
   document.body.dataset.pivot = pivot;
   const pivotsEl = $('metroPivots');
@@ -572,6 +572,30 @@ function syncThemeModalState() {
   $('btnBackdropSolid')?.classList.toggle('active', settings.shellBackdrop === 'solid');
   $('btnThemeLight')?.classList.toggle('active', !settings.darkMode);
   $('btnThemeDark')?.classList.toggle('active', !!settings.darkMode);
+}
+
+function setAboutPivotTab(tabName) {
+  const t = tabName === 'integrity' ? 'integrity' : 'overview';
+  $('aboutPivotTabs')?.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.atab === t));
+  $('aboutPivotOverview')?.classList.toggle('hidden', t !== 'overview');
+  $('aboutPivotIntegrity')?.classList.toggle('hidden', t !== 'integrity');
+}
+
+function setAboutModalTab(tabName) {
+  const t = tabName === 'integrity' ? 'integrity' : 'overview';
+  $('aboutModalTabs')?.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.amtab === t));
+  $('aboutModalOverview')?.classList.toggle('hidden', t !== 'overview');
+  $('aboutModalIntegrity')?.classList.toggle('hidden', t !== 'integrity');
+}
+
+function openAboutView(tabName = 'overview', preferModal = false) {
+  if (!preferModal && isMobileView()) {
+    setAboutPivotTab(tabName);
+    setMetroPivot('about');
+  } else {
+    setAboutModalTab(tabName);
+    showModal('aboutModal');
+  }
 }
 
 function openThemeModal() {
@@ -1851,7 +1875,7 @@ const actions = {
   },
   refreshCompare: () => selectVerse(curVerse, false),
   openSettings,
-  openAbout: () => showModal('aboutModal'),
+  openAbout: () => openAboutView('overview', true),
   resetLayout: () => {
     const def = defaultSettings();
     settings.treeWidth = def.treeWidth;
@@ -2022,7 +2046,10 @@ function wireUI() {
   // Strictly keep desktop (> 900px) on the classic Windows/Lazarus shell even after resizing
   window.matchMedia('(max-width: 900px)').addEventListener('change', e => {
     syncMetroHeaderHeight();
-    if (!e.matches) closeStartScreen();
+    if (!e.matches) {
+      closeStartScreen();
+      if (document.body.dataset.pivot === 'about') setMetroPivot('read', { keepModals: true });
+    }
   });
   window.addEventListener('resize', syncMetroHeaderHeight);
 
@@ -2078,6 +2105,26 @@ function wireUI() {
   });
   wireTile('tileTheme', () => openThemeModal());
   wireTile('tileAbout', () => actions.openAbout());
+  $('btnFooterAbout')?.addEventListener('click', () => openAboutView('overview', false));
+  $('btnFooterIntegrity')?.addEventListener('click', () => openAboutView('integrity', false));
+  $('aboutPivotTabs')?.querySelectorAll('.tab').forEach(b => {
+    b.addEventListener('click', () => setAboutPivotTab(b.dataset.atab));
+  });
+  $('aboutModalTabs')?.querySelectorAll('.tab').forEach(b => {
+    b.addEventListener('click', () => setAboutModalTab(b.dataset.amtab));
+  });
+  $('btnPivotCopySha')?.addEventListener('click', async () => {
+    const sha = $('lblPivotKjvSha')?.textContent?.trim() || '';
+    if (!sha) return;
+    await copyTextSafe(sha);
+    if ($('pivotShaFeedback')) $('pivotShaFeedback').textContent = 'SHA-256 checksum copied!';
+  });
+  $('btnModalCopySha')?.addEventListener('click', async () => {
+    const sha = $('lblModalKjvSha')?.textContent?.trim() || '';
+    if (!sha) return;
+    await copyTextSafe(sha);
+    if ($('modalShaFeedback')) $('modalShaFeedback').textContent = 'SHA-256 checksum copied!';
+  });
   renderEcosystemTiles();
 
   // Saved Verses & Theme Modals

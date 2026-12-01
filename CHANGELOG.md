@@ -2,6 +2,14 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.4] - 2026-12-01
+
+### Added
+- **About Pivot Tab, Text Integrity & Source Transparency, and Metro Start Footer (`web/index.html`, `web/css/theme.css`, `web/js/app.js`):**
+  - Added an **`about`** pivot at the end of `#metroPivots` (`#paneAbout`, mobile-only `<= 900px`) and upgraded `#aboutModal` (desktop `Help → About KJV Truth` & Settings) with **Overview** and **Text Integrity** tabs.
+  - Published the verbatim **Pure Cambridge Edition** source integrity statement (`data/KJV.txt`, `4,606,957` bytes, `SHA-256: fe59fc0c2e6452cfeec033fe9a177d8fa1633841e12d2417a203201c34775f75`) with one-click **Copy SHA-256**, direct link to inspect raw `data/KJV.txt`, and transparent notes on `Psalm`/`Psalms` and `[bracketed]` supplied words.
+  - Added a clean themed **Metro Start Screen footer** (`about · text integrity & source`) linking directly to each tab.
+
 ## [2.3.3] - 2026-12-01
 
 ### Fixed
