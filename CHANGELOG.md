@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.9] - 2026-12-01
+
+### Improved
+- **Unified Windows 8 / 8.1 Modern UI (Metro / Segoe MDL2) Desktop Icon Set (`web/index.html`, `web/js/app.js`, `web/css/theme.css`):** Replaced all legacy desktop raster PNG icons (`menu-brand`, `#bibleTree` root/book/chapter/verse/selected/hit icons and twisties, `#resultTabs`, `#statsTabs`, and reader chapter-navigation triangles) with the unified flat geometric monochrome SVG icon language from the Windows 8.1 / Windows Phone 8.1 era. Every desktop icon now adapts dynamically to Light/Dark mode and all 8 Metro accents while eliminating legacy PNG icon requests on desktop boot.
+
 ## [2.3.8] - 2026-12-01
 
 ### Improved & Fixed

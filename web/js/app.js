@@ -3,15 +3,15 @@
 import {
   loadSettings, saveSettings, defaultSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=238';
-import { KJVHighlighter, escapeHtml } from './highlighter.js?v=238';
-import { verseOfDayEntry } from './verseofday.js?v=238';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=238';
+} from './settings.js?v=239';
+import { KJVHighlighter, escapeHtml } from './highlighter.js?v=239';
+import { verseOfDayEntry } from './verseofday.js?v=239';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=239';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=238');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=239');
   return _pdfModPromise;
 }
 
@@ -19,7 +19,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=238');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=239');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -37,7 +37,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=238', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=239', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -752,7 +752,7 @@ function initSplitters() {
   });
 }
 
-// ---- Lazy Bible Tree with Multi-DPI Desktop Icons + Mobile-Only Metro SVG Icons ----
+// ---- Lazy Bible Tree with Unified Windows 8.1 / Windows Phone 8.1 Metro SVG Icons ----
 const expandedBooks = new Set();
 const expandedChapters = new Set();
 const chapterCache = new Map();
@@ -767,22 +767,16 @@ const METRO_TREE_ICONS = {
 };
 const METRO_TWIST_SVG = '<svg class="tree-twist-metro" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5L10.5 8l-5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>';
 
-function treeTwistHtml(winGlyph = '') {
-  if (!winGlyph) return '<span class="tree-twist"></span>';
-  return `<span class="tree-twist"><span class="tree-twist-win">${winGlyph}</span>${METRO_TWIST_SVG}</span>`;
+function treeTwistHtml(hasChildren = '') {
+  if (!hasChildren) return '<span class="tree-twist"></span>';
+  return `<span class="tree-twist">${METRO_TWIST_SVG}</span>`;
 }
 
-function treeIconHtml(winFile, metroKind) {
-  return `<img class="tree-ico-win" src="icons/${winFile}" alt=""><span class="tree-ico-metro tree-ico-${metroKind}" aria-hidden="true">${METRO_TREE_ICONS[metroKind]}</span>`;
+function treeIconHtml(_legacyFile, metroKind) {
+  return `<span class="tree-ico-metro tree-ico-${metroKind}" aria-hidden="true">${METRO_TREE_ICONS[metroKind]}</span>`;
 }
 
 function setVerseNodeIcon(el, kind) {
-  const img = el.querySelector('.tree-ico-win') || el.querySelector('img');
-  if (img) {
-    if (kind === 'hit') img.src = 'icons/tree_hit_16.png';
-    else if (kind === 'selected') img.src = 'icons/tree_selected_16.png';
-    else img.src = 'icons/tree_verse_16.png';
-  }
   const metro = el.querySelector('.tree-ico-metro');
   if (metro) {
     metro.className = `tree-ico-metro tree-ico-${kind}`;
@@ -866,18 +860,15 @@ function populateBookChapters(bi, cWrap) {
 
 function toggleBook(bi, bRow, cWrap, forceExpand = false) {
   const open = forceExpand ? true : !expandedBooks.has(bi);
-  const winTwist = bRow.querySelector('.tree-twist-win') || bRow.querySelector('.tree-twist');
   if (open) {
     expandedBooks.add(bi);
     populateBookChapters(bi, cWrap);
     cWrap.classList.remove('hidden');
     bRow.classList.add('expanded');
-    if (winTwist) winTwist.textContent = '▼';
   } else {
     expandedBooks.delete(bi);
     cWrap.classList.add('hidden');
     bRow.classList.remove('expanded');
-    if (winTwist) winTwist.textContent = '▸';
   }
 }
 
@@ -908,18 +899,15 @@ async function populateChapterVerses(ci, vWrap) {
 
 async function toggleChapter(ci, cRow, vWrap, forceExpand = false) {
   const open = forceExpand ? true : !expandedChapters.has(ci);
-  const winTwist = cRow.querySelector('.tree-twist-win') || cRow.querySelector('.tree-twist');
   if (open) {
     expandedChapters.add(ci);
     await populateChapterVerses(ci, vWrap);
     vWrap.classList.remove('hidden');
     cRow.classList.add('expanded');
-    if (winTwist) winTwist.textContent = '▼';
   } else {
     expandedChapters.delete(ci);
     vWrap.classList.add('hidden');
     cRow.classList.remove('expanded');
-    if (winTwist) winTwist.textContent = '▸';
   }
 }
 

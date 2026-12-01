@@ -27,13 +27,13 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"KJV Truth","url":"https://kjvtruth.org/","applicationCategory":"ReferenceApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting & 3 & 7 analysis.","author":{"@type":"Person","name":"Elmer Twilley Jr."}}</script>
   <link rel="icon" href="favicon.ico">
   <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin>
-  <link rel="modulepreload" href="js/app.js?v=238">
-  <link rel="modulepreload" href="js/settings.js?v=238">
-  <link rel="modulepreload" href="js/highlighter.js?v=238">
-  <link rel="modulepreload" href="js/verseofday.js?v=238">
-  <link rel="modulepreload" href="js/tiles.js?v=238">
-  <script src="js/boot-theme.js?v=238"></script>
-  <link rel="stylesheet" href="css/theme.css?v=238">
+  <link rel="modulepreload" href="js/app.js?v=239">
+  <link rel="modulepreload" href="js/settings.js?v=239">
+  <link rel="modulepreload" href="js/highlighter.js?v=239">
+  <link rel="modulepreload" href="js/verseofday.js?v=239">
+  <link rel="modulepreload" href="js/tiles.js?v=239">
+  <script src="js/boot-theme.js?v=239"></script>
+  <link rel="stylesheet" href="css/theme.css?v=239">
 </head>
 <body>
   <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
@@ -50,7 +50,7 @@
     <!-- Classic Desktop Menu Bar -->
     <header class="menubar" id="menubar" role="menubar">
       <div class="menu-brand">
-        <img src="icons/tree_bible_16.png" alt="" width="16" height="16">
+        <span class="menu-brand-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M3 5.5h6.5a2.5 2.5 0 0 1 2.5 2.5v11a2 2 0 0 0-2-2H3V5.5zm18 0h-6.5A2.5 2.5 0 0 0 12 8v11a2 2 0 0 1 2-2h7V5.5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="miter"/></svg></span>
         <span>KJV Truth</span>
       </div>
       <div class="menu-group" data-menu="file">
@@ -457,8 +457,8 @@
             <div class="reader-header-bar">
               <button class="reader-header reader-header-btn" id="readerHeader" type="button" title="Click to choose Book &amp; Chapter">Loading King James Bible...</button>
               <div class="reader-header-actions">
-                <button id="btnPrevChapTop" class="btn-hdr-nav" type="button" title="Previous Chapter (Ctrl+Left)" aria-label="Previous Chapter">&#9664;</button>
-                <button id="btnNextChapTop" class="btn-hdr-nav" type="button" title="Next Chapter (Ctrl+Right)" aria-label="Next Chapter">&#9654;</button>
+                <button id="btnPrevChapTop" class="btn-hdr-nav" type="button" title="Previous Chapter (Ctrl+Left)" aria-label="Previous Chapter"><svg class="hdr-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
+                <button id="btnNextChapTop" class="btn-hdr-nav" type="button" title="Next Chapter (Ctrl+Right)" aria-label="Next Chapter"><svg class="hdr-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
                 <button id="btnSaveVerse" class="btn-save-verse" type="button" title="Save or unsave current verse (Ctrl+B)">&#9734; Save</button>
               </div>
             </div>
@@ -479,19 +479,19 @@
           <div class="results-pane" id="paneResults">
             <div class="tabbar" id="resultTabs" role="tablist">
               <button class="tab active" data-tab="similar" type="button">
-                <img src="icons/tab_similar_16.png" alt="" width="16" height="16">
+                <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h12M12 4l4 4-4 4M20 16H8M12 12l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
                 <span>Similar verses</span> <span class="badge" id="cntSimilar">0</span>
               </button>
               <button class="tab" data-tab="phrases" type="button">
-                <img src="icons/tab_phrases_16.png" alt="" width="16" height="16">
+                <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h14M17 10l3 2-3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
                 <span>Shared phrases</span> <span class="badge" id="cntPhrases">0</span>
               </button>
               <button class="tab" data-tab="xrefs" type="button">
-                <img src="icons/tab_xrefs_16.png" alt="" width="16" height="16">
+                <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10.5 6.5l2-2a3.5 3.5 0 0 1 5 5l-2 2M13.5 17.5l-2 2a3.5 3.5 0 0 1-5-5l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
                 <span>Cross references</span> <span class="badge" id="cntXRefs">0</span>
               </button>
               <button class="tab" data-tab="search" type="button">
-                <img src="icons/tab_search_16.png" alt="" width="16" height="16">
+                <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
                 <span>Search results</span> <span class="badge" id="cntSearch">0</span>
               </button>
             </div>
@@ -527,19 +527,19 @@
       <section class="pane pane-bottom" id="paneBottom">
         <div class="tabbar" id="statsTabs" role="tablist">
           <button class="tab active" data-tab="summary" type="button">
-            <img src="icons/tab_summary_16.png" alt="" width="16" height="16">
+            <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 17v-5h3v5M10.5 17V5h3v12M16 17v-8h3v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
             <span>Counts summary</span>
           </button>
           <button class="tab" data-tab="books" type="button">
-            <img src="icons/tab_books_16.png" alt="" width="16" height="16">
+            <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H5V4zm3 0v16M11 8h4M11 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
             <span>Counts by book</span>
           </button>
           <button class="tab" data-tab="chapters" type="button">
-            <img src="icons/tab_chapters_16.png" alt="" width="16" height="16">
+            <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3zm8 1v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
             <span>Counts by chapter</span>
           </button>
           <button class="tab" data-tab="numbers" type="button">
-            <img src="icons/tab_numbers_16.png" alt="" width="16" height="16">
+            <svg class="tab-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 4L8 20M16 4l-2 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
             <span id="lblNumbersTab">Numbers (3 &amp; 7)</span>
           </button>
         </div>
@@ -1026,6 +1026,6 @@
   </div>
 
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js?v=238"></script>
+  <script type="module" src="js/app.js?v=239"></script>
 </body>
 </html>

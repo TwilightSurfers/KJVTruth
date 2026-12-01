@@ -269,6 +269,17 @@ html, body {
   border-right: 1px solid var(--border);
   font-size: 14px;
 }
+.menu-brand-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  background: var(--metro-accent);
+  color: var(--text-on-accent);
+  flex-shrink: 0;
+}
+.menu-brand-ico svg { display: block; }
 .menu-group { position: relative; }
 .menu-trigger {
   background: transparent;
@@ -531,17 +542,67 @@ html, body {
   font-weight: 700;
 }
 .tree-twist {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 14px;
-  text-align: center;
-  font-size: 10px;
+  height: 14px;
   color: var(--text-muted);
   flex-shrink: 0;
 }
+.tree-twist-metro {
+  display: block;
+  width: 12px;
+  height: 12px;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+.tree-node.expanded > .tree-twist { color: var(--metro-accent); }
+.tree-node.expanded > .tree-twist .tree-twist-metro { transform: rotate(90deg); }
 .tree-node.selected .tree-twist { color: var(--text-select); }
 .tree-node img { width: 16px; height: 16px; flex-shrink: 0; }
-.tree-ico-metro,
-.tree-twist-metro { display: none; }
+.tree-ico-metro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.tree-metro-svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+.tree-ico-bible {
+  width: 18px;
+  height: 18px;
+  background: var(--metro-accent);
+  color: var(--text-on-accent);
+}
+.tree-ico-bible .tree-metro-svg { width: 13px; height: 13px; }
+.tree-ico-book {
+  border: 1px solid var(--metro-accent);
+  color: var(--metro-accent);
+  background: transparent;
+}
+.tree-ico-book .tree-metro-svg { width: 12px; height: 12px; }
+.tree-node.expanded > .tree-ico-book {
+  background: var(--metro-accent);
+  border-color: var(--metro-accent);
+  color: var(--text-on-accent);
+}
+.tree-ico-chapter { color: var(--text-muted); }
+.tree-node.expanded > .tree-ico-chapter { color: var(--metro-accent); }
+.tree-ico-verse { color: var(--text-muted); }
+.tree-ico-hit { color: var(--text-first-hit); }
+.tree-ico-selected { color: var(--text-select); }
+.tree-node.selected .tree-ico-metro { color: var(--text-select); }
+.tree-node.selected > .tree-ico-book {
+  background: transparent;
+  border-color: var(--text-select);
+}
 .tree-children { padding-left: 16px; }
 .tree-text { overflow: hidden; text-overflow: ellipsis; }
 
@@ -586,15 +647,23 @@ html, body {
   padding-right: 6px;
 }
 .btn-hdr-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   color: var(--text-header);
   border: 1px solid transparent;
-  padding: 2px 7px;
+  padding: 3px 6px;
   font: inherit;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
   border-radius: 2px;
+}
+.hdr-nav-svg {
+  width: 14px;
+  height: 14px;
+  display: block;
 }
 .btn-hdr-nav:hover:not(:disabled) { background: var(--bg-btn-hover); border-color: var(--border-strong); }
 .btn-hdr-nav:disabled { opacity: 0.35; cursor: default; }
@@ -754,7 +823,7 @@ html, body {
 .tab {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 4px 10px;
   font: inherit;
   font-size: 12.5px;
@@ -765,6 +834,18 @@ html, body {
   border-radius: 3px 3px 0 0;
   cursor: pointer;
   white-space: nowrap;
+}
+.tab-ico {
+  width: 15px;
+  height: 15px;
+  display: block;
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: color 0.12s ease;
+}
+.tab:hover .tab-ico,
+.tab.active .tab-ico {
+  color: var(--metro-accent);
 }
 .tab:hover { background: var(--bg-btn-hover); }
 .tab.active {
@@ -1537,23 +1618,21 @@ html, body {
   .tree-node.expanded > .tree-twist { color: var(--metro-accent); }
   .tree-node.expanded > .tree-twist .tree-twist-metro { transform: rotate(90deg); }
 
-  /* Mobile-Only Flat Windows Phone Metro Tree Icons (100% Theme-Tokenized) */
+  /* Mobile Touch-Sized Windows Phone Metro Tree Icons (100% Theme-Tokenized) */
   .tree-ico-metro {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 24px;
     height: 24px;
-    flex-shrink: 0;
     color: var(--metro-dim);
-    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   }
-  .tree-metro-svg {
+  .tree-metro-svg,
+  .tree-ico-bible .tree-metro-svg,
+  .tree-ico-book .tree-metro-svg {
     width: 16px;
     height: 16px;
-    display: block;
   }
   .tree-ico-bible {
+    width: 24px;
+    height: 24px;
     background: var(--metro-accent);
     color: var(--text-on-accent);
   }
@@ -1618,7 +1697,8 @@ html, body {
     gap: 4px;
     top: 0 !important;
   }
-  .tab img { display: none; }
+  .tab img,
+  .tab .tab-ico { display: none; }
   .tab.active {
     background: var(--metro-accent);
     color: var(--text-on-accent);
