@@ -2385,7 +2385,7 @@ body.shell-photo .start-bg { opacity: 1; }
   transform: translateY(-10px);
   background: var(--bg-header);
   color: var(--text-primary);
-  border-top: 2px solid var(--accent);
+  border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border-strong);
   box-shadow: var(--shadow);
   font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -2407,8 +2407,8 @@ body.shell-photo .start-bg { opacity: 1; }
 }
 .verse-share-drawer.verse-share-drawer-above {
   transform: translateY(10px);
-  border-top: 1px solid var(--border-strong);
-  border-bottom: 2px solid var(--accent);
+  border-top: 1px solid var(--border);
+  border-bottom: 2px solid var(--metro-accent);
 }
 .verse-share-drawer.verse-share-drawer-above.open {
   transform: translateY(0);
@@ -2425,13 +2425,46 @@ body.shell-photo .start-bg { opacity: 1; }
   position: absolute;
   top: 0;
   left: 0;
-  height: 3px;
+  right: 0;
+  height: 8px;
+  background: var(--metro-accent-soft);
+  overflow: hidden;
+}
+.verse-drawer-metro-dots {
+  position: relative;
   width: 100%;
-  background: var(--accent);
+  height: 6px;
+  overflow: hidden;
+}
+.verse-drawer-metro-dots span {
+  position: absolute;
+  top: 1px;
+  left: -8px;
+  width: 5px;
+  height: 5px;
+  background: var(--metro-accent);
+  opacity: 0;
+}
+.verse-share-drawer.open .verse-drawer-metro-dots span {
+  animation: metroDotGlide 1.8s cubic-bezier(0.25, 0.85, 0.75, 0.15) infinite;
+}
+.verse-drawer-metro-dots span:nth-child(1) { animation-delay: -0.52s; }
+.verse-drawer-metro-dots span:nth-child(2) { animation-delay: -0.40s; }
+.verse-drawer-metro-dots span:nth-child(3) { animation-delay: -0.28s; }
+.verse-drawer-metro-dots span:nth-child(4) { animation-delay: -0.16s; }
+.verse-drawer-metro-dots span:nth-child(5) { animation-delay: -0.04s; }
+.verse-drawer-timer-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--metro-accent);
+  opacity: 0.55;
   transform-origin: left center;
   transform: scaleX(1);
 }
-.verse-share-drawer.open .verse-share-drawer-timer {
+.verse-share-drawer.open .verse-drawer-timer-fill {
   animation: verseDrawerCountdown 5s linear forwards;
 }
 @keyframes verseDrawerCountdown {
@@ -2440,7 +2473,7 @@ body.shell-photo .start-bg { opacity: 1; }
 }
 .verse-share-drawer-inner {
   height: 128px;
-  padding: 8px 14px 12px;
+  padding: 12px 14px 10px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -2472,6 +2505,19 @@ body.shell-photo .start-bg { opacity: 1; }
   font-size: 11px;
   color: var(--text-muted);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.verse-drawer-sec {
+  font-family: "Segoe UI Light", "Segoe UI Semilight", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--metro-accent);
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  min-width: 18px;
+  text-align: left;
 }
 .verse-drawer-close {
   display: inline-flex;
@@ -2719,11 +2765,11 @@ body.shell-photo .start-bg { opacity: 1; }
     width: calc(100% + 32px);
     margin: 0 -16px;
     background: var(--metro-bar);
-    border-top: 2px solid var(--metro-accent);
+    border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
   }
   .verse-share-drawer-inner {
-    padding: 10px 16px 12px;
+    padding: 12px 16px 10px;
   }
   .verse-drawer-btn {
     border-radius: 0;
@@ -2755,7 +2801,18 @@ body.shell-photo .start-bg { opacity: 1; }
   .verse-share-drawer {
     transition: none !important;
   }
-  .verse-share-drawer.open .verse-share-drawer-timer {
+  .verse-share-drawer.open .verse-drawer-metro-dots span,
+  .verse-share-drawer.open .verse-drawer-timer-fill {
     animation: none !important;
+  }
+  .verse-drawer-metro-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+  }
+  .verse-drawer-metro-dots span {
+    position: static;
+    opacity: 0.85;
   }
 }

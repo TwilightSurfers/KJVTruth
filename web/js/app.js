@@ -3,15 +3,15 @@
 import {
   loadSettings, saveSettings, defaultSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=237';
-import { KJVHighlighter, escapeHtml } from './highlighter.js?v=237';
-import { verseOfDayEntry } from './verseofday.js?v=237';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=237';
+} from './settings.js?v=238';
+import { KJVHighlighter, escapeHtml } from './highlighter.js?v=238';
+import { verseOfDayEntry } from './verseofday.js?v=238';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=238';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=237');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=238');
   return _pdfModPromise;
 }
 
@@ -19,7 +19,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=237');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=238');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -37,7 +37,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=237', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=238', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -1064,6 +1064,7 @@ const LONG_PRESS_MS = 450;
 
 let verseDrawerEl = null;
 let verseDrawerTimer = null;
+let verseDrawerCountdownInterval = null;
 let verseDrawerRemoveTimer = null;
 let verseDrawerReadyTimer = null;
 let verseDrawerScrollRaf = 0;
@@ -1097,6 +1098,10 @@ function closeVerseShareDrawer(immediate = false) {
   if (verseDrawerTimer) {
     clearTimeout(verseDrawerTimer);
     verseDrawerTimer = null;
+  }
+  if (verseDrawerCountdownInterval) {
+    clearInterval(verseDrawerCountdownInterval);
+    verseDrawerCountdownInterval = null;
   }
   if (verseDrawerRemoveTimer) {
     clearTimeout(verseDrawerRemoveTimer);
@@ -1177,12 +1182,15 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
   drawer.setAttribute('role', 'toolbar');
   drawer.setAttribute('aria-label', `Actions for ${curDetail.ref}`);
   drawer.innerHTML = `
-    <div class="verse-share-drawer-timer" aria-hidden="true"></div>
+    <div class="verse-share-drawer-timer" aria-hidden="true">
+      <div class="verse-drawer-metro-dots"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="verse-drawer-timer-fill"></div>
+    </div>
     <div class="verse-share-drawer-inner">
       <div class="verse-share-drawer-head">
         <span class="verse-share-drawer-ref">${escapeHtml(curDetail.ref)}</span>
         <div class="verse-share-drawer-head-right">
-          <span class="verse-share-drawer-hint">auto-closes in 5s</span>
+          <span class="verse-share-drawer-hint">auto-closes in <span class="verse-drawer-sec" id="lblVerseDrawerSec">5s</span></span>
           <button class="verse-drawer-close" id="btnVerseDrawerClose" type="button" aria-label="Close share bar" title="Close">&times;</button>
         </div>
       </div>
@@ -1279,7 +1287,22 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
     if (verseDrawerEl === drawer) drawer.classList.add('ready');
   }, DRAWER_READY_GUARD_MS);
 
-  // Auto-dismiss after 5 seconds if no toolbar action is chosen; verse remains .active
+  // Live 5 -> 4 -> 3 -> 2 -> 1s countdown and auto-dismiss after 5 seconds (verse remains .active)
+  const totalSecs = Math.max(1, Math.round(DRAWER_AUTO_CLOSE_MS / 1000));
+  const startedAt = Date.now();
+  const secEl = drawer.querySelector('#lblVerseDrawerSec');
+  if (secEl) secEl.textContent = `${totalSecs}s`;
+  verseDrawerCountdownInterval = setInterval(() => {
+    if (verseDrawerEl !== drawer) {
+      clearInterval(verseDrawerCountdownInterval);
+      verseDrawerCountdownInterval = null;
+      return;
+    }
+    const elapsedMs = Date.now() - startedAt;
+    const remaining = Math.max(1, Math.ceil((DRAWER_AUTO_CLOSE_MS - elapsedMs) / 1000));
+    if (secEl) secEl.textContent = `${remaining}s`;
+  }, 200);
+
   verseDrawerTimer = setTimeout(() => {
     if (verseDrawerEl === drawer) closeVerseShareDrawer(false);
   }, DRAWER_AUTO_CLOSE_MS);
@@ -2126,10 +2149,8 @@ function wireUI() {
     }
     btn.addEventListener('click', () => {
       if (didHold) { didHold = false; return; }
-      if (act === 'toggleTheme') {
-        settings.darkMode = !settings.darkMode;
-        saveSettings(settings);
-        applyTheme();
+      if (act === 'openTheme' || act === 'toggleTheme') {
+        openThemeModal();
       } else {
         actions[act]?.();
       }

@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.8] - 2026-12-01
+
+### Improved & Fixed
+- **Live 5-Second Countdown & Metro Chasing-Dot Progress Bar on Verse Share Drawer (`web/js/app.js`, `web/css/theme.css`):** Updated `#verseShareDrawer` to tick down live (`5s → 4s → 3s → 2s → 1s`) with thin Metro tabular numerals (`.verse-drawer-sec`), and replaced the plain flat timer bar with a Windows Phone 5-dot chasing Metro progress bar paired with a subtle 5-second countdown underlay (with reduced-motion fallback).
+- **Bottom Mobile Toolbar `theme` Button (`web/index.html`, `web/js/app.js`):** Wired `#metroAppBar`'s `theme` button (`data-maction="openTheme"`) to open the full **Metro Theme & Backdrop** settings modal (`#themeModal`) instead of only toggling Dark/Light mode, and updated its icon to a flat 2×2 Metro tile glyph so it is distinct from `settings`.
+
 ## [2.3.7] - 2026-12-01
 
 ### Improved & Fixed
