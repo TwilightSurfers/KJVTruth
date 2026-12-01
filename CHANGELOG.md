@@ -2,6 +2,13 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.6] - 2026-12-01
+
+### Added & Fixed
+- **Zero-Flash Pre-Paint Theme Boot & Windows Phone Metro Splash (`web/js/boot-theme.js`, `web/index.html`, `web/css/theme.css`, `web/js/app.js`):** Added a synchronous CSP-safe pre-paint script (`js/boot-theme.js`) that applies saved Dark/Light mode and Metro accent tokens to `<html>` before first paint, paired with a themed Windows Phone 5-dot chasing progress splash (`#bootSplash`) and subtle reader skeleton placeholders that fade cleanly once the KJV engine finishes loading.
+- **Modal-Only About & Equalized Tabs (`web/index.html`, `web/css/theme.css`, `web/js/app.js`):** Removed the in-workspace `#paneAbout` section and extra `about` pivot so About + Text Integrity lives strictly in `#aboutModal` behind links (Desktop `Help → About KJV Truth`, Mobile Start footer, `about` tile, and Settings), and styled `Overview` / `Text Integrity` in an exact 50/50 equal-size grid (`166×44px` on mobile, `273×36px` on desktop).
+- **Asset Cache-Busting (`web/index.html`, `web/_headers`):** Added `?v=236` query versions to `theme.css`, `boot-theme.js`, and `app.js` and aligned `/css/*` and `/js/*` cache headers (`max-age=300, must-revalidate`) so fresh HTML never collides with stale CSS/JS in browser caches.
+
 ## [2.3.5] - 2026-12-01
 
 ### Fixed

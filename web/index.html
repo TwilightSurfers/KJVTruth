@@ -26,9 +26,20 @@
   <meta name="twitter:image" content="https://kjvtruth.org/og-share.jpg?v=2">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"KJV Truth","url":"https://kjvtruth.org/","applicationCategory":"ReferenceApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting & 3 & 7 analysis.","author":{"@type":"Person","name":"Elmer Twilley Jr."}}</script>
   <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="css/theme.css">
+  <script src="js/boot-theme.js?v=236"></script>
+  <link rel="stylesheet" href="css/theme.css?v=236">
 </head>
 <body>
+  <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
+  <div class="boot-splash" id="bootSplash" aria-hidden="true">
+    <div class="boot-splash-inner">
+      <div class="boot-splash-brand">KJV TRUTH</div>
+      <div class="boot-splash-sub">Pure Cambridge Edition</div>
+      <div class="metro-dots" role="presentation">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
   <div id="app" class="app-shell">
     <!-- Classic Desktop Menu Bar -->
     <header class="menubar" id="menubar" role="menubar">
@@ -152,7 +163,6 @@
         <button class="metro-pivot" data-pivot="search" type="button" role="tab" aria-selected="false">search</button>
         <button class="metro-pivot" data-pivot="counts" type="button" role="tab" aria-selected="false">counts</button>
         <button class="metro-pivot" data-pivot="numbers" type="button" role="tab" aria-selected="false">3 &amp; 7</button>
-        <button class="metro-pivot" data-pivot="about" type="button" role="tab" aria-selected="false">about</button>
       </div>
     </nav>
 
@@ -446,7 +456,16 @@
                 <button id="btnSaveVerse" class="btn-save-verse" type="button" title="Save or unsave current verse (Ctrl+B)">&#9734; Save</button>
               </div>
             </div>
-            <div class="reader-body" id="readerBody"></div>
+            <div class="reader-body" id="readerBody">
+              <div class="reader-skeleton" aria-hidden="true">
+                <div class="skel-line skel-w92"></div>
+                <div class="skel-line skel-w84"></div>
+                <div class="skel-line skel-w96"></div>
+                <div class="skel-line skel-w76"></div>
+                <div class="skel-line skel-w90"></div>
+                <div class="skel-line skel-w68"></div>
+              </div>
+            </div>
           </div>
 
           <div class="splitter splitter-h" id="splitCenter" title="Drag to resize reader"></div>
@@ -565,52 +584,6 @@
               </thead>
               <tbody></tbody>
             </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- Mobile-Only About & Text Integrity Pivot View (hidden on Desktop > 900px) -->
-      <section class="pane pane-about" id="paneAbout" aria-label="About KJV Truth and Text Integrity">
-        <div class="tabbar" id="aboutPivotTabs" role="tablist">
-          <button class="tab active" data-atab="overview" type="button">Overview</button>
-          <button class="tab" data-atab="integrity" type="button">Text Integrity</button>
-        </div>
-        <div class="about-pivot-body">
-          <div id="aboutPivotOverview" class="about-tab-pane">
-            <div class="about-head">
-              <img src="favicon.ico" alt="KJV Truth" width="44" height="44">
-              <div>
-                <strong>KJV Only Electronic Bible &mdash; KJV Truth Revealed</strong>
-                <div class="muted">Free, static, zero-tracking Scripture study</div>
-              </div>
-            </div>
-            <p>Compare the verse you are reading with verses that are similar, share its words or phrases, or are referenced by it, with 100% accurate word counts and Number 3 &amp; 7 analysis.</p>
-            <p><strong>Bible text:</strong> King James Bible, Pure Cambridge Edition (<a href="https://www.bibleprotector.com/" target="_blank" rel="noopener">BibleProtector.com</a>).<br>
-               <strong>Cross references:</strong> OpenBible.info (CC-BY, 344,794 links).<br>
-               <strong>Fonts:</strong> Self-hosted SIL OFL 1.1 fonts (zero external font CDNs).</p>
-            <p><strong>Elmer Twilley Jr.</strong> &mdash; Twilight Surfers Development<br>
-               <a href="https://github.com/TwilightSurfers/KJVTruth" target="_blank" rel="noopener">https://github.com/TwilightSurfers/KJVTruth</a></p>
-          </div>
-          <div id="aboutPivotIntegrity" class="about-tab-pane hidden">
-            <div class="integrity-callout">
-              <strong>Pure Cambridge Edition &mdash; Bundled Verbatim &amp; Unaltered</strong>
-              <p>The source dataset (<code>data/KJV.txt</code>, courtesy of BibleProtector.com) is shipped byte-for-byte intact with zero edits to the text: 66 books, 1,189 chapters, 31,102 verses, and 790,686 words (4,606,957 bytes).</p>
-            </div>
-            <div class="integrity-hash-box">
-              <span class="field-label">Raw <code>data/KJV.txt</code> SHA-256 Checksum:</span>
-              <code class="integrity-sha" id="lblPivotKjvSha">fe59fc0c2e6452cfeec033fe9a177d8fa1633841e12d2417a203201c34775f75</code>
-              <div class="integrity-actions">
-                <button class="btn btn-sm" id="btnPivotCopySha" type="button">Copy SHA-256</button>
-                <a class="btn btn-sm integrity-link-btn" href="data/KJV.txt" target="_blank" rel="noopener">Inspect Raw KJV.txt</a>
-              </div>
-              <div class="share-feedback" id="pivotShaFeedback" aria-live="polite"></div>
-            </div>
-            <h4 class="integrity-heading">Source Format &amp; Display Notes</h4>
-            <ul class="integrity-list">
-              <li><strong>Book of Psalms (<code>Psalm</code> vs <code>Psalms</code>):</strong> Because <code>KJV.txt</code> is a verse-per-line reference table, every verse line in Book 19 uses singular citation style (<code>Psalm 1:1</code>, <code>Psalm 23:1</code>). Individual verse and chapter citations keep the source&rsquo;s singular form, while book-level indexes (Bible Tree, Book Picker, and Counts by Book) display the standard book title <strong>Psalms</strong> without altering <code>KJV.txt</code>.</li>
-              <li><strong>Supplied words (<code>[brackets]</code>):</strong> Translator-supplied italicized words are preserved in square brackets exactly as encoded in the Pure Cambridge source file (e.g., <code>The LORD [is] my shepherd</code>).</li>
-              <li><strong>Exact counting:</strong> Search and word-count totals operate directly over the unaltered source tokens; supplied bracketed words can be included or excluded via Search &amp; Compare options.</li>
-            </ul>
           </div>
         </div>
       </section>
@@ -1047,6 +1020,6 @@
   </div>
 
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=236"></script>
 </body>
 </html>

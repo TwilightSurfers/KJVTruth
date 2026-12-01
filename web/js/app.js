@@ -188,7 +188,7 @@ const sortState = {
   numbers: { col: null, desc: false }
 };
 
-const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers', 'about'];
+const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers'];
 const MODAL_IDS = [
   'settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal',
   'shareVerseModal', 'verseImageModal', 'infoModal', 'aboutModal'
@@ -242,7 +242,7 @@ function bestCompareTab(detail, preferred = 'similar') {
 
 function setMetroPivot(pivot, opts = {}) {
   if (!METRO_PIVOTS.includes(pivot)) pivot = isMobileView() ? 'start' : 'read';
-  if (!isMobileView() && (pivot === 'start' || pivot === 'about')) pivot = 'read';
+  if (!isMobileView() && pivot === 'start') pivot = 'read';
   if (!opts.keepModals) closeAllModals();
   document.body.dataset.pivot = pivot;
   const pivotsEl = $('metroPivots');
@@ -582,13 +582,6 @@ function syncThemeModalState() {
   $('btnThemeDark')?.classList.toggle('active', !!settings.darkMode);
 }
 
-function setAboutPivotTab(tabName) {
-  const t = tabName === 'integrity' ? 'integrity' : 'overview';
-  $('aboutPivotTabs')?.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.atab === t));
-  $('aboutPivotOverview')?.classList.toggle('hidden', t !== 'overview');
-  $('aboutPivotIntegrity')?.classList.toggle('hidden', t !== 'integrity');
-}
-
 function setAboutModalTab(tabName) {
   const t = tabName === 'integrity' ? 'integrity' : 'overview';
   $('aboutModalTabs')?.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.amtab === t));
@@ -596,14 +589,9 @@ function setAboutModalTab(tabName) {
   $('aboutModalIntegrity')?.classList.toggle('hidden', t !== 'integrity');
 }
 
-function openAboutView(tabName = 'overview', preferModal = false) {
-  if (!preferModal && isMobileView()) {
-    setAboutPivotTab(tabName);
-    setMetroPivot('about');
-  } else {
-    setAboutModalTab(tabName);
-    showModal('aboutModal');
-  }
+function openAboutView(tabName = 'overview') {
+  setAboutModalTab(tabName);
+  showModal('aboutModal');
 }
 
 function openThemeModal() {
@@ -1883,7 +1871,7 @@ const actions = {
   },
   refreshCompare: () => selectVerse(curVerse, false),
   openSettings,
-  openAbout: () => openAboutView('overview', true),
+  openAbout: () => openAboutView('overview'),
   resetLayout: () => {
     const def = defaultSettings();
     settings.treeWidth = def.treeWidth;
@@ -2054,10 +2042,7 @@ function wireUI() {
   // Strictly keep desktop (> 900px) on the classic Windows/Lazarus shell even after resizing
   window.matchMedia('(max-width: 900px)').addEventListener('change', e => {
     syncMetroHeaderHeight();
-    if (!e.matches) {
-      closeStartScreen();
-      if (document.body.dataset.pivot === 'about') setMetroPivot('read', { keepModals: true });
-    }
+    if (!e.matches) closeStartScreen();
   });
   window.addEventListener('resize', syncMetroHeaderHeight);
 
@@ -2113,19 +2098,10 @@ function wireUI() {
   });
   wireTile('tileTheme', () => openThemeModal());
   wireTile('tileAbout', () => actions.openAbout());
-  $('btnFooterAbout')?.addEventListener('click', () => openAboutView('overview', false));
-  $('btnFooterIntegrity')?.addEventListener('click', () => openAboutView('integrity', false));
-  $('aboutPivotTabs')?.querySelectorAll('.tab').forEach(b => {
-    b.addEventListener('click', () => setAboutPivotTab(b.dataset.atab));
-  });
+  $('btnFooterAbout')?.addEventListener('click', () => openAboutView('overview'));
+  $('btnFooterIntegrity')?.addEventListener('click', () => openAboutView('integrity'));
   $('aboutModalTabs')?.querySelectorAll('.tab').forEach(b => {
     b.addEventListener('click', () => setAboutModalTab(b.dataset.amtab));
-  });
-  $('btnPivotCopySha')?.addEventListener('click', async () => {
-    const sha = $('lblPivotKjvSha')?.textContent?.trim() || '';
-    if (!sha) return;
-    await copyTextSafe(sha);
-    if ($('pivotShaFeedback')) $('pivotShaFeedback').textContent = 'SHA-256 checksum copied!';
   });
   $('btnModalCopySha')?.addEventListener('click', async () => {
     const sha = $('lblModalKjvSha')?.textContent?.trim() || '';
@@ -2481,6 +2457,14 @@ async function updateVerseOfDay() {
   }
 }
 
+function dismissBootSplash() {
+  document.documentElement.dataset.booting = '0';
+  const el = $('bootSplash');
+  if (!el || el.classList.contains('done') || el.classList.contains('fade-out')) return;
+  el.classList.add('fade-out');
+  setTimeout(() => el.classList.add('done'), 240);
+}
+
 // ---- Boot ----
 async function boot() {
   wireUI();
@@ -2508,7 +2492,7 @@ async function boot() {
     } else if (isMobileView()) {
       // Direct shared link (e.g. /#/john/3/16?img=...) opens straight to the verse on mobile
       closeStartScreen();
-      setMetroPivot('read');
+      setMetroPivot('read', { instant: true });
     }
     if (settings.lastQuery) $('edtSearch').value = settings.lastQuery;
     suppressHashSync = hashV >= 0;
@@ -2519,10 +2503,12 @@ async function boot() {
     }
     if ($('edtSearch').value.trim()) await runSearch();
     updateStartScreenTiles();
+    dismissBootSplash();
     if (hashV >= 0 && initialRoute.img && getSharePhotoById(initialRoute.img)) {
       openShareVerseModal(initialRoute);
     }
   } catch (err) {
+    dismissBootSplash();
     $('readerHeader').textContent = 'Error loading KJV Truth';
     $('readerBody').textContent = err.message;
     $('statusMain').textContent = 'Load failed: ' + err.message;
