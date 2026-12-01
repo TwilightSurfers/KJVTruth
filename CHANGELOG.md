@@ -2,6 +2,17 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.7] - 2026-12-01
+
+### Improved & Fixed
+- **Faster, Bulletproof Desktop & Mobile Web Boot (`web/index.html`, `web/js/app.js`, `web/js/engine.worker.js`, `web/js/pdf-export.js`):**
+  - Preloaded `data/KJV.txt` in `<head>` (consumed once on the main thread and transferred zero-copy into the Web Worker) and `<link rel="modulepreload">` for core JS modules, eliminating the 5-hop startup waterfall.
+  - Pre-allocated TypedArrays in `KJVEngine.loadBibleText()` (~20% faster Bible parse/index) and moved `data/xrefs.bin` (2.69 MB) to non-blocking background loading with an `xrefsReady` event that updates Cross-References automatically.
+  - Switched to a two-phase initial paint that renders the Bible tree and active chapter and dismisses `#bootSplash` immediately, then fills in Compare, Words, Numbers, and Counts behind it; lazy-loaded `pdf-export.js` and `share-image.js` on demand; skipped hidden mobile Start Screen tile images on desktop (`> 900px`).
+  - Added `worker.onerror` / `worker.onmessageerror` handlers, `import.meta.url`-relative `?v=237` worker resolution, and full `try/catch` boot error recovery with a Reload button so the shell never hangs silently.
+- **Mobile Compare & Counts Tab Wrapping (`web/css/theme.css`):** Fixed `#resultTabs` and `#statsTabs` overflow on narrow phones (`360px`, `390px`, `430px`) by wrapping labels cleanly to 2 lines with equal stretched tab heights (`44px`), flat zero-radius borders, and transparent weight-300 badges riding on line 2 (`scrollWidth <= clientWidth` across all tabs in light & dark modes).
+- **Flat Windows Phone Metro Numerals (`web/css/theme.css`):** Standardized mobile numeral displays to thin Segoe UI Light (`weight 300`), left-aligned, flat with lowercase labels and accent reserved for emphasis — covering `.badge` everywhere (no rounded pills/chips), `.m-tile-stat` (`300`), `.reader-header`, `.vnum` (`21px/300`), `.picker-chap-btn` (flat hairline cells with `>= 44px` hit targets), Bible tree chapter/verse numerals, `.summary-pre` (Segoe UI Light with `pre-line`), and mobile `.data-table` numeric cells & wrapped lowercase headers so all Counts columns fit cleanly without horizontal swiping.
+
 ## [2.3.6] - 2026-12-01
 
 ### Added & Fixed

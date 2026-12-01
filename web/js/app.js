@@ -3,17 +3,26 @@
 import {
   loadSettings, saveSettings, defaultSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js';
-import { KJVHighlighter, escapeHtml } from './highlighter.js';
-import { exportResearchPdf, exportTextFile } from './pdf-export.js';
-import { verseOfDayEntry } from './verseofday.js';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js';
-import {
-  SHARE_PHOTOS, SHARE_FONTS,
-  getSharePhotoById, getSharePhotoIndex, getShareFontById, getShareSizeById,
-  nextRotatedSharePhoto, stepSharePhoto,
-  renderVerseImageToCanvas, canvasToPngFile, downloadCanvasPng
-} from './share-image.js';
+} from './settings.js?v=237';
+import { KJVHighlighter, escapeHtml } from './highlighter.js?v=237';
+import { verseOfDayEntry } from './verseofday.js?v=237';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=237';
+
+// Lazy-loaded feature modules (kept off the critical initial boot path)
+let _pdfModPromise = null;
+function loadPdfModule() {
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=237');
+  return _pdfModPromise;
+}
+
+let _shareModPromise = null;
+let _shareMod = null;
+async function loadShareModule() {
+  if (_shareMod) return _shareMod;
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=237');
+  _shareMod = await _shareModPromise;
+  return _shareMod;
+}
 
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString('en-US');
@@ -27,13 +36,35 @@ const SAMPLE_PREVIEW = [
   'And the Holy Ghost descended upon him; Peter, Paul and John beheld.'
 ].join('\n');
 
-// ---- Worker RPC wrapper ----
-const worker = new Worker('js/engine.worker.js');
+// ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
+const workerUrl = new URL('./engine.worker.js?v=237', import.meta.url);
+const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
+let workerFatalError = null;
+
+function rejectAllPending(err) {
+  workerFatalError = err;
+  for (const [, p] of rpcPending) p.reject(err);
+  rpcPending.clear();
+}
+
+worker.onerror = ev => {
+  const msg = ev?.message || 'Could not start KJV Truth Bible engine worker.';
+  rejectAllPending(new Error(msg));
+};
+
+worker.onmessageerror = () => {
+  rejectAllPending(new Error('Bible engine worker message deserialization failed.'));
+};
 
 worker.onmessage = ev => {
-  const { id, ok, data, error } = ev.data || {};
+  const msg = ev.data || {};
+  if (msg.event === 'xrefsReady') {
+    onXRefsReady(msg.data || {});
+    return;
+  }
+  const { id, ok, data, error } = msg;
   const p = rpcPending.get(id);
   if (!p) return;
   rpcPending.delete(id);
@@ -41,12 +72,50 @@ worker.onmessage = ev => {
   else p.reject(new Error(error || 'Worker error'));
 };
 
-function callWorker(type, payload = {}) {
+function callWorker(type, payload = {}, transfer = []) {
+  if (workerFatalError) return Promise.reject(workerFatalError);
   return new Promise((resolve, reject) => {
     const id = rpcSeq++;
     rpcPending.set(id, { resolve, reject });
-    worker.postMessage({ id, type, payload });
+    try {
+      if (transfer && transfer.length > 0) worker.postMessage({ id, type, payload }, transfer);
+      else worker.postMessage({ id, type, payload });
+    } catch (err) {
+      rpcPending.delete(id);
+      reject(err);
+    }
   });
+}
+
+async function onXRefsReady(info) {
+  if (!bibleMeta) return;
+  bibleMeta.xrefLoaded = !!info.xrefLoaded;
+  bibleMeta.xrefCount = info.xrefCount || 0;
+  bibleMeta.xrefLoading = false;
+  if (!info.xrefLoaded || !curDetail) return;
+  try {
+    const res = await callWorker('getXRefs', {
+      verseIndex: curVerse,
+      minVotes: settings.cmpMinVotes,
+      otherTestamentOnly: settings.cmpOtherTestament,
+      maxResults: settings.cmpMaxResults
+    });
+    if (!curDetail || res.verseIndex !== curVerse) return;
+    curDetail.xrefs = res.xrefs || [];
+    $('cntXRefs').textContent = String(curDetail.xrefs.length);
+    if (settings.activeResultTab === 'xrefs') {
+      renderResultTab();
+    } else if (settings.activeResultTab !== 'search') {
+      const targetTab = bestCompareTab(curDetail, settings.activeResultTab);
+      if (targetTab !== settings.activeResultTab) setResultTab(targetTab, false);
+    }
+    if (curDetail.similar && curDetail.phrases) {
+      $('statusMain').textContent = `${curDetail.ref}: ${curDetail.similar.length} similar, ${curDetail.phrases.length} shared phrases, ${curDetail.xrefs.length} cross references (${curDetail.elapsedMs || 0} ms)`;
+    }
+    if (isMobileView()) updateStartScreenTiles();
+  } catch {
+    // Non-fatal: cross-references will still load on next verse selection
+  }
 }
 
 // ---- Application State ----
@@ -107,24 +176,29 @@ function buildShareUrl(detail, opts = {}) {
   const base = `${window.location.origin}${window.location.pathname}`;
   if (!hash) return base;
   const params = new URLSearchParams();
-  const photo = getSharePhotoById(opts.photoId) || SHARE_PHOTOS[0];
-  params.set('img', photo.id);
-  if (opts.fontId && opts.fontId !== SHARE_FONTS[0].id) params.set('font', opts.fontId);
+  const photoId = (_shareMod ? (_shareMod.getSharePhotoById(opts.photoId) || _shareMod.SHARE_PHOTOS[0]).id : (opts.photoId || 'autumn-river'));
+  params.set('img', photoId);
+  if (opts.fontId && opts.fontId !== 'cormorant') params.set('font', opts.fontId);
   if (opts.scrim === 'light') params.set('scrim', 'light');
   if (opts.sizeId && opts.sizeId !== 'square') params.set('size', opts.sizeId);
   return `${base}${hash}?${params.toString()}`;
 }
 
-async function resolveHashVerse(hashStr) {
+function hashToRefString(hashStr) {
   const { pathPart } = parseHashRoute(hashStr);
-  if (!pathPart) return -1;
+  if (!pathPart) return '';
   const parts = pathPart.split('/').filter(Boolean);
-  if (parts.length < 2) return -1;
+  if (parts.length < 2) return '';
   const bookPart = decodeURIComponent(parts[0]).replace(/-/g, ' ');
   const chapNum = parseInt(parts[1], 10);
   const verseNum = parts[2] ? parseInt(parts[2], 10) : 1;
-  if (!chapNum || chapNum < 1) return -1;
-  const ref = `${bookPart} ${chapNum}:${verseNum > 0 ? verseNum : 1}`;
+  if (!chapNum || chapNum < 1) return '';
+  return `${bookPart} ${chapNum}:${verseNum > 0 ? verseNum : 1}`;
+}
+
+async function resolveHashVerse(hashStr) {
+  const ref = hashToRefString(hashStr);
+  if (!ref) return -1;
   const res = await callWorker('parseRef', { ref });
   return res.verseIndex;
 }
@@ -416,8 +490,9 @@ function dayOfYearIndex() {
 }
 
 function renderEcosystemTiles() {
+  if (!isMobileView()) return;
   const host = $('ecosystemTiles');
-  if (!host) return;
+  if (!host || host.childElementCount > 0) return;
   const dayRot = dayOfYearIndex();
   host.innerHTML = ECOSYSTEM_MODULES.map((m, idx) => {
     const uiPhoto = getRotatedTilePhoto(dayRot + 5 + idx * 3);
@@ -451,6 +526,7 @@ function renderEcosystemTiles() {
 }
 
 function updateStartScreenTiles() {
+  if (!isMobileView()) return;
   ensureUserCollections();
   const dayRot = dayOfYearIndex();
   // 1. Verse of the Day photo & shell backdrop (rotates across all 12 UI-only TILE_PHOTOS)
@@ -904,7 +980,7 @@ function updateTreeNodeIcons() {
 }
 
 // ---- Selecting a Verse ----
-async function selectVerse(vIdx, revealInTree = true) {
+async function selectVerse(vIdx, revealInTree = true, opts = {}) {
   if (!bibleMeta || vIdx < 0 || vIdx >= bibleMeta.verseCount) return;
   const seq = ++selectSeq;
   curVerse = vIdx;
@@ -926,6 +1002,12 @@ async function selectVerse(vIdx, revealInTree = true) {
     includePossessives: settings.includePossessives
   });
   if (seq !== selectSeq) return;
+
+  const sameRenderedChapter = opts.preserveReaderIfSame &&
+    curDetail &&
+    curDetail.chapterIndex === detail.chapterIndex &&
+    curDetail.verseIndex === detail.verseIndex &&
+    $('readerBody')?.querySelectorAll('.reader-verse').length > 0;
 
   curDetail = detail;
   settings.lastBook = detail.book;
@@ -949,11 +1031,13 @@ async function selectVerse(vIdx, revealInTree = true) {
   $('lblNumbersTab').textContent = `Numbers (3 & 7) - ${detail.ref}`;
   $('cntSimilar').textContent = String(detail.similar.length);
   $('cntPhrases').textContent = String(detail.phrases.length);
-  $('cntXRefs').textContent = String(detail.xrefs.length);
-  $('statusMain').textContent = `${detail.ref}: ${detail.similar.length} similar, ${detail.phrases.length} shared phrases, ${detail.xrefs.length} cross references (${detail.elapsedMs} ms)`;
+  $('cntXRefs').textContent = bibleMeta.xrefLoading ? '…' : String(detail.xrefs.length);
+  $('statusMain').textContent = `${detail.ref}: ${detail.similar.length} similar, ${detail.phrases.length} shared phrases, ` +
+    (bibleMeta.xrefLoading ? 'loading cross references…' : `${detail.xrefs.length} cross references`) +
+    ` (${detail.elapsedMs} ms)`;
 
   hlCompare.setSearch(detail.compareHighlightWords, true, false);
-  renderReader();
+  if (!sameRenderedChapter) renderReader();
   if (settings.activeResultTab !== 'search') {
     const targetTab = bestCompareTab(detail, settings.activeResultTab);
     if (targetTab !== settings.activeResultTab) {
@@ -989,8 +1073,8 @@ let shareRenderSeq = 0;
 
 const shareState = {
   verseIndex: -1,
-  photoId: SHARE_PHOTOS[0].id,
-  fontId: SHARE_FONTS[0].id,
+  photoId: 'autumn-river',
+  fontId: 'cormorant',
   sizeId: 'square',
   scrim: 'dark',
   fontScale: 100
@@ -1267,18 +1351,18 @@ function attachVerseLongPress(el, idx) {
   });
 }
 
-function ensureShareStateForVerse(overrideOpts = null) {
+function ensureShareStateForVerse(sm, overrideOpts = null) {
   if (!curDetail) return;
-  if (overrideOpts && overrideOpts.img && getSharePhotoById(overrideOpts.img)) {
+  if (overrideOpts && overrideOpts.img && sm.getSharePhotoById(overrideOpts.img)) {
     shareState.photoId = overrideOpts.img;
-    if (overrideOpts.font) shareState.fontId = getShareFontById(overrideOpts.font).id;
+    if (overrideOpts.font) shareState.fontId = sm.getShareFontById(overrideOpts.font).id;
     if (overrideOpts.scrim === 'light' || overrideOpts.scrim === 'dark') shareState.scrim = overrideOpts.scrim;
-    if (overrideOpts.size) shareState.sizeId = getShareSizeById(overrideOpts.size).id;
+    if (overrideOpts.size) shareState.sizeId = sm.getShareSizeById(overrideOpts.size).id;
     shareState.verseIndex = curVerse;
     return;
   }
   if (shareState.verseIndex !== curVerse) {
-    const nextPhoto = nextRotatedSharePhoto(true);
+    const nextPhoto = sm.nextRotatedSharePhoto(true);
     shareState.photoId = nextPhoto.id;
     shareState.verseIndex = curVerse;
   }
@@ -1306,13 +1390,14 @@ async function copyTextSafe(text) {
 
 async function performNativeShare(canvasEl, feedbackEl) {
   if (!curDetail) return;
+  const sm = await loadShareModule();
   const shareUrl = currentShareUrl();
   const shareText = `“${curDetail.text}” — ${curDetail.ref} (KJV)`;
   const shareTitle = `${curDetail.ref} — KJV Truth`;
 
   if (navigator.share) {
     try {
-      const { file } = await canvasToPngFile(canvasEl, curDetail.ref);
+      const { file } = await sm.canvasToPngFile(canvasEl, curDetail.ref);
       const payloadWithFile = { title: shareTitle, text: `${shareText}\n${shareUrl}`, url: shareUrl, files: [file] };
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share(payloadWithFile);
@@ -1338,16 +1423,17 @@ async function performNativeShare(canvasEl, feedbackEl) {
 
 async function refreshShareVersePreview() {
   if (!curDetail) return;
+  const sm = await loadShareModule();
   const seq = ++shareRenderSeq;
-  const photo = getSharePhotoById(shareState.photoId) || SHARE_PHOTOS[0];
-  const idx = getSharePhotoIndex(photo.id) + 1;
+  const photo = sm.getSharePhotoById(shareState.photoId) || sm.SHARE_PHOTOS[0];
+  const idx = sm.getSharePhotoIndex(photo.id) + 1;
   if ($('shareVerseTitle')) $('shareVerseTitle').textContent = `Share Verse — ${curDetail.ref}`;
   if ($('shareVerseQuoteText')) $('shareVerseQuoteText').textContent = `“${curDetail.text}”`;
   if ($('shareVerseRefText')) $('shareVerseRefText').textContent = `${curDetail.ref} (King James Version)`;
-  if ($('shareVersePhotoLabel')) $('shareVersePhotoLabel').textContent = `${photo.label} (${idx} / ${SHARE_PHOTOS.length})`;
+  if ($('shareVersePhotoLabel')) $('shareVersePhotoLabel').textContent = `${photo.label} (${idx} / ${sm.SHARE_PHOTOS.length})`;
   if ($('edtShareVerseUrl')) $('edtShareVerseUrl').value = currentShareUrl();
 
-  await renderVerseImageToCanvas($('shareVerseCanvas'), {
+  await sm.renderVerseImageToCanvas($('shareVerseCanvas'), {
     ref: curDetail.ref,
     text: curDetail.text,
     photoId: shareState.photoId,
@@ -1361,16 +1447,17 @@ async function refreshShareVersePreview() {
 
 async function openShareVerseModal(overrideOpts = null) {
   if (!curDetail) return;
-  ensureShareStateForVerse(overrideOpts);
+  const sm = await loadShareModule();
+  ensureShareStateForVerse(sm, overrideOpts);
   if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = '';
   showModal('shareVerseModal');
   await refreshShareVersePreview();
 }
 
-function initVerseImageModalControls() {
+function initVerseImageModalControls(sm) {
   const thumbGrid = $('shareThumbGrid');
   if (thumbGrid && thumbGrid.childElementCount === 0) {
-    thumbGrid.innerHTML = SHARE_PHOTOS.map((p, i) => `
+    thumbGrid.innerHTML = sm.SHARE_PHOTOS.map((p, i) => `
       <button class="share-thumb" data-shphoto="${escapeHtml(p.id)}" type="button" title="${escapeHtml(p.label)} (${i + 1}/12)">
         <img src="${escapeHtml(p.file)}" alt="${escapeHtml(p.label)}" loading="lazy">
         <span class="share-thumb-lbl">${escapeHtml(p.label)}</span>
@@ -1386,7 +1473,7 @@ function initVerseImageModalControls() {
 
   const fontSel = $('selShareFont');
   if (fontSel && fontSel.childElementCount === 0) {
-    fontSel.innerHTML = SHARE_FONTS.map(f =>
+    fontSel.innerHTML = sm.SHARE_FONTS.map(f =>
       `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`
     ).join('');
   }
@@ -1409,14 +1496,15 @@ function syncVerseImageControls() {
 
 async function refreshVerseImagePreview() {
   if (!curDetail) return;
+  const sm = await loadShareModule();
   const seq = ++shareRenderSeq;
-  const photo = getSharePhotoById(shareState.photoId) || SHARE_PHOTOS[0];
-  const idx = getSharePhotoIndex(photo.id) + 1;
+  const photo = sm.getSharePhotoById(shareState.photoId) || sm.SHARE_PHOTOS[0];
+  const idx = sm.getSharePhotoIndex(photo.id) + 1;
   if ($('verseImageTitle')) $('verseImageTitle').textContent = `Create & Share Verse Image — ${curDetail.ref}`;
-  if ($('verseImagePhotoLabel')) $('verseImagePhotoLabel').textContent = `${photo.label} (${idx} / ${SHARE_PHOTOS.length})`;
+  if ($('verseImagePhotoLabel')) $('verseImagePhotoLabel').textContent = `${photo.label} (${idx} / ${sm.SHARE_PHOTOS.length})`;
   if ($('edtVerseImageUrl')) $('edtVerseImageUrl').value = currentShareUrl();
 
-  await renderVerseImageToCanvas($('verseImageCanvas'), {
+  await sm.renderVerseImageToCanvas($('verseImageCanvas'), {
     ref: curDetail.ref,
     text: curDetail.text,
     photoId: shareState.photoId,
@@ -1430,8 +1518,9 @@ async function refreshVerseImagePreview() {
 
 async function openVerseImageModal(overrideOpts = null) {
   if (!curDetail) return;
-  ensureShareStateForVerse(overrideOpts);
-  initVerseImageModalControls();
+  const sm = await loadShareModule();
+  ensureShareStateForVerse(sm, overrideOpts);
+  initVerseImageModalControls(sm);
   syncVerseImageControls();
   if ($('verseImageFeedback')) $('verseImageFeedback').textContent = '';
   showModal('verseImageModal');
@@ -1881,7 +1970,7 @@ const actions = {
     saveSettings(settings);
     applyLayout();
   },
-  exportTxt: () => {
+  exportTxt: async () => {
     if (!currentStatsData) return;
     let out = currentStatsData.summaryText + '\n';
     if (activeSearch && activeSearch.displayVerses?.length) {
@@ -1889,11 +1978,19 @@ const actions = {
       for (const v of activeSearch.displayVerses) out += `${v.ref} (${v.occ})\t${v.text}\n`;
     }
     const safe = (activeSearch?.query || curDetail?.ref || 'report').replace(/[^A-Za-z0-9_-]+/g, '_');
+    const { exportTextFile } = await loadPdfModule();
     exportTextFile(`KJVTruth-${safe}.txt`, out);
   },
-  exportPdf: () => {
+  exportPdf: async () => {
     if (!curDetail) return;
+    // Open popup synchronously inside the user gesture before awaiting dynamic import
+    const win = window.open('', '_blank', 'width=960,height=800');
+    if (!win) {
+      showInfoModal('Pop-up Blocked', 'Your browser blocked the Research Report window. Please allow pop-ups for kjvtruth.org to open and print the PDF report.');
+      return;
+    }
     const isSearch = Boolean(activeSearch && !activeSearch.message && $('edtSearch').value.trim());
+    const { exportResearchPdf } = await loadPdfModule();
     exportResearchPdf({
       ref: curDetail.ref,
       verseText: curDetail.text,
@@ -1905,10 +2002,14 @@ const actions = {
       isUserSearch: isSearch,
       searchVerses: isSearch ? activeSearch.displayVerses : [],
       maxSearchVerses: settings.maxDisplay,
-      onBlocked: (title, msg) => showInfoModal(title, msg)
+      onBlocked: (title, msg) => showInfoModal(title, msg),
+      targetWindow: win
     });
   },
-  exportSettings: () => exportTextFile('kjvtruth-settings.json', JSON.stringify(settings, null, 2)),
+  exportSettings: async () => {
+    const { exportTextFile } = await loadPdfModule();
+    exportTextFile('kjvtruth-settings.json', JSON.stringify(settings, null, 2));
+  },
   importSettings: () => $('fileImportSettings').click()
 };
 
@@ -2042,7 +2143,12 @@ function wireUI() {
   // Strictly keep desktop (> 900px) on the classic Windows/Lazarus shell even after resizing
   window.matchMedia('(max-width: 900px)').addEventListener('change', e => {
     syncMetroHeaderHeight();
-    if (!e.matches) closeStartScreen();
+    if (!e.matches) {
+      closeStartScreen();
+    } else {
+      renderEcosystemTiles();
+      updateStartScreenTiles();
+    }
   });
   window.addEventListener('resize', syncMetroHeaderHeight);
 
@@ -2292,7 +2398,8 @@ function wireUI() {
   $('btnCloseShareVerse')?.addEventListener('click', () => $('shareVerseModal').classList.add('hidden'));
   $('btnShareVerseDone')?.addEventListener('click', () => $('shareVerseModal').classList.add('hidden'));
   $('btnShareVerseNextImg')?.addEventListener('click', async () => {
-    shareState.photoId = stepSharePhoto(shareState.photoId, 1).id;
+    const sm = await loadShareModule();
+    shareState.photoId = sm.stepSharePhoto(shareState.photoId, 1).id;
     await refreshShareVersePreview();
   });
   $('btnShareVerseCopyUrl')?.addEventListener('click', async () => {
@@ -2312,7 +2419,8 @@ function wireUI() {
   $('btnShareVerseDownload')?.addEventListener('click', async () => {
     if (!curDetail) return;
     try {
-      const fn = await downloadCanvasPng($('shareVerseCanvas'), curDetail.ref);
+      const sm = await loadShareModule();
+      const fn = await sm.downloadCanvasPng($('shareVerseCanvas'), curDetail.ref);
       if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = `Saved ${fn}`;
     } catch (err) {
       if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = err.message;
@@ -2328,7 +2436,8 @@ function wireUI() {
   $('btnCloseVerseImage')?.addEventListener('click', () => $('verseImageModal').classList.add('hidden'));
   $('btnVerseImageClose')?.addEventListener('click', () => $('verseImageModal').classList.add('hidden'));
   $('btnVerseImageNext')?.addEventListener('click', async () => {
-    shareState.photoId = stepSharePhoto(shareState.photoId, 1).id;
+    const sm = await loadShareModule();
+    shareState.photoId = sm.stepSharePhoto(shareState.photoId, 1).id;
     syncVerseImageControls();
     await refreshVerseImagePreview();
   });
@@ -2367,7 +2476,8 @@ function wireUI() {
   $('btnVerseImageDownload')?.addEventListener('click', async () => {
     if (!curDetail) return;
     try {
-      const fn = await downloadCanvasPng($('verseImageCanvas'), curDetail.ref);
+      const sm = await loadShareModule();
+      const fn = await sm.downloadCanvasPng($('verseImageCanvas'), curDetail.ref);
       if ($('verseImageFeedback')) $('verseImageFeedback').textContent = `Saved ${fn}`;
     } catch (err) {
       if ($('verseImageFeedback')) $('verseImageFeedback').textContent = err.message;
@@ -2428,8 +2538,9 @@ function wireUI() {
           suppressHashSync = false;
         }
       }
-      if (route.img && getSharePhotoById(route.img)) {
-        openShareVerseModal(route);
+      if (route.img) {
+        const sm = await loadShareModule();
+        if (sm.getSharePhotoById(route.img)) openShareVerseModal(route);
       }
     }
   });
@@ -2465,53 +2576,108 @@ function dismissBootSplash() {
   setTimeout(() => el.classList.add('done'), 240);
 }
 
-// ---- Boot ----
+// ---- Boot (Two-Phase Fast Paint + Bulletproof Error Handling) ----
 async function boot() {
-  wireUI();
-  applyTheme();
-  applyLayout();
-  renderInstantVerseOfDay();
-  if (isMobileView()) setMetroPivot('start', { instant: true });
-  else setMetroPivot('read', { instant: true });
   try {
-    bibleMeta = await callWorker('init', { stopWords: settings.stopWords });
-    $('statusMain').textContent = `Loaded ${fmtNum(bibleMeta.verseCount)} verses, ${fmtNum(bibleMeta.totalTokens)} words (${bibleMeta.loadMs} ms)` +
-      (bibleMeta.xrefLoaded ? `, ${fmtNum(bibleMeta.xrefCount)} cross references` : '');
-    buildTreeRoot();
-    await updateVerseOfDay();
-    const initialRoute = parseHashRoute(window.location.hash);
-    const hashV = await resolveHashVerse(window.location.hash);
-    let startV = hashV;
-    if (startV < 0) {
-      const startRes = await callWorker('findVerse', {
-        book: settings.lastBook,
-        chapter: settings.lastChapter,
-        verse: settings.lastVerse
+    // Consume the <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin> from <head>
+    // immediately on the main thread (1 network fetch total) and transfer zero-copy to the worker.
+    const kjvUrl = new URL('../data/KJV.txt', import.meta.url).href;
+    const kjvBufPromise = fetch(kjvUrl, { mode: 'cors', credentials: 'same-origin' })
+      .then(res => {
+        if (!res.ok) throw new Error(`Could not load KJV.txt (${res.status})`);
+        return res.arrayBuffer();
       });
-      startV = startRes.verseIndex >= 0 ? startRes.verseIndex : 0;
-    } else if (isMobileView()) {
+
+    wireUI();
+    applyTheme();
+    applyLayout();
+    renderInstantVerseOfDay();
+    if (isMobileView()) setMetroPivot('start', { instant: true });
+    else setMetroPivot('read', { instant: true });
+
+    const initialRoute = parseHashRoute(window.location.hash);
+    const hashRef = hashToRefString(window.location.hash);
+    const kjvBuffer = await kjvBufPromise;
+
+    // Phase 1: Single worker round-trip parses KJV.txt (zero-copy ArrayBuffer), resolves VOTD & start verse,
+    // and returns initial chapter (xrefs.bin streams in the background and updates via 'xrefsReady')
+    bibleMeta = await callWorker('init', {
+      kjvBuffer,
+      stopWords: settings.stopWords,
+      votdRef: votdInfo ? votdInfo.ref : '',
+      hashRef,
+      lastBook: settings.lastBook,
+      lastChapter: settings.lastChapter,
+      lastVerse: settings.lastVerse
+    }, [kjvBuffer]);
+
+    if (bibleMeta.votdVerseIndex >= 0) votdVerse = bibleMeta.votdVerseIndex;
+    const startV = bibleMeta.startVerseIndex >= 0 ? bibleMeta.startVerseIndex : 0;
+    const fromHash = !!bibleMeta.resolvedFromHash;
+
+    $('statusMain').textContent = `Loaded ${fmtNum(bibleMeta.verseCount)} verses, ${fmtNum(bibleMeta.totalTokens)} words (${bibleMeta.loadMs} ms) — loading cross references…`;
+    buildTreeRoot();
+
+    if (fromHash && isMobileView()) {
       // Direct shared link (e.g. /#/john/3/16?img=...) opens straight to the verse on mobile
       closeStartScreen();
       setMetroPivot('read', { instant: true });
     }
     if (settings.lastQuery) $('edtSearch').value = settings.lastQuery;
-    suppressHashSync = hashV >= 0;
+
+    // Immediately paint the readable chapter and dismiss #bootSplash before heavier compare/counts run
+    const iv = bibleMeta.initialVerse;
+    if (iv && iv.chapter) {
+      chapterCache.set(iv.chapterIndex, iv.chapter);
+      curVerse = startV;
+      curDetail = {
+        ...iv,
+        similar: [],
+        phrases: [],
+        xrefs: [],
+        verseWords: [],
+        numberRows: [],
+        compareHighlightWords: [],
+        verseStats: null,
+        elapsedMs: 0
+      };
+      document.title = `KJV Truth - ${iv.ref}`;
+      $('statusVerse').textContent = iv.ref;
+      if ($('metroVerseRef')) $('metroVerseRef').textContent = iv.ref;
+      updateSaveVerseButton();
+      renderReader();
+      await revealVerseInTree(startV, true);
+      updateTreeNodeIcons();
+    }
+
+    updateStartScreenTiles();
+    dismissBootSplash();
+
+    // Phase 2: Populate Compare, Words in Verse, Numbers (3 & 7), Counts, and optional saved Search in background
+    suppressHashSync = fromHash;
     try {
-      await selectVerse(startV, true);
+      await selectVerse(startV, false, { preserveReaderIfSame: true });
     } finally {
       suppressHashSync = false;
     }
     if ($('edtSearch').value.trim()) await runSearch();
     updateStartScreenTiles();
-    dismissBootSplash();
-    if (hashV >= 0 && initialRoute.img && getSharePhotoById(initialRoute.img)) {
-      openShareVerseModal(initialRoute);
+
+    if (fromHash && initialRoute.img) {
+      const sm = await loadShareModule();
+      if (sm.getSharePhotoById(initialRoute.img)) openShareVerseModal(initialRoute);
     }
   } catch (err) {
     dismissBootSplash();
     $('readerHeader').textContent = 'Error loading KJV Truth';
-    $('readerBody').textContent = err.message;
-    $('statusMain').textContent = 'Load failed: ' + err.message;
+    $('readerBody').innerHTML = `
+      <div class="empty-msg">
+        <p><strong>Could not load the King James Bible engine.</strong></p>
+        <p>${escapeHtml(err?.message || String(err))}</p>
+        <p><button class="btn btn-accent" id="btnRetryBoot" type="button">Reload KJV Truth</button></p>
+      </div>`;
+    $('btnRetryBoot')?.addEventListener('click', () => window.location.reload());
+    $('statusMain').textContent = 'Load failed: ' + (err?.message || String(err));
   }
 }
 

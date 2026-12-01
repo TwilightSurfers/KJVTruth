@@ -1,7 +1,7 @@
 // pdf-export.js - Opens a clean, printable multi-page Research Report (Save as PDF via browser print).
 // Follows the active on-screen theme & dark mode via CSS variables; switches to clean light layout ONLY in @media print.
 
-import { escapeHtml } from './highlighter.js';
+import { escapeHtml } from './highlighter.js?v=237';
 
 function num(n) {
   return Number(n || 0).toLocaleString('en-US');
@@ -45,11 +45,12 @@ export function exportResearchPdf(report) {
     isUserSearch = false,
     searchVerses = [],
     maxSearchVerses = 200,
-    onBlocked = null
+    onBlocked = null,
+    targetWindow = null
   } = report;
 
   const nowStr = new Date().toLocaleString();
-  const win = window.open('', '_blank', 'width=960,height=800');
+  const win = targetWindow || window.open('', '_blank', 'width=960,height=800');
   if (!win) {
     if (typeof onBlocked === 'function') {
       onBlocked('Pop-up Blocked', 'Your browser blocked the Research Report window. Please allow pop-ups for kjvtruth.org to open and print the PDF report.');

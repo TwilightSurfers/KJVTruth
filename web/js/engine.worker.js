@@ -150,19 +150,30 @@ class KJVEngine {
 
     const books = [];
     const chapters = [];
-    const vBook = [];
-    const vChap = [];
-    const vNum = [];
-    const vChapIdx = [];
+    const vBook = new Uint8Array(32000);
+    const vChap = new Uint16Array(32000);
+    const vNum = new Uint16Array(32000);
+    const vChapIdx = new Uint16Array(32000);
     const vTexts = [];
-    const vTokStart = [];
-    const vTokCount = [];
+    const vTokStart = new Int32Array(32000);
+    const vTokCount = new Uint16Array(32000);
 
-    const tokW = [];
-    const tokE = [];
-    const tokS = [];
-    const tokL = [];
-    const tokF = [];
+    let tokCap = 820000;
+    let tokW = new Uint16Array(tokCap);
+    let tokE = new Uint16Array(tokCap);
+    let tokS = new Uint16Array(tokCap);
+    let tokL = new Uint8Array(tokCap);
+    let tokF = new Uint8Array(tokCap);
+    let tokLenTotal = 0;
+
+    const growTokens = () => {
+      tokCap *= 2;
+      const nw = new Uint16Array(tokCap); nw.set(tokW); tokW = nw;
+      const ne = new Uint16Array(tokCap); ne.set(tokE); tokE = ne;
+      const ns = new Uint16Array(tokCap); ns.set(tokS); tokS = ns;
+      const nl = new Uint8Array(tokCap);  nl.set(tokL); tokL = nl;
+      const nf = new Uint8Array(tokCap);  nf.set(tokF); tokF = nf;
+    };
 
     let curBook = -1;
     let curChapter = -1;
@@ -208,14 +219,14 @@ class KJVEngine {
       }
 
       const text = line.slice(tab + 1);
-      vBook.push(curBook);
-      vChap.push(cNum);
-      vNum.push(vn);
-      vChapIdx.push(curChapter);
+      vBook[vCount] = curBook;
+      vChap[vCount] = cNum;
+      vNum[vCount] = vn;
+      vChapIdx[vCount] = curChapter;
       vTexts.push(text);
 
       // Tokenize verse identically to BibleData.pas
-      const startIdx = tokW.length;
+      const startIdx = tokLenTotal;
       let i = 0;
       const len = text.length;
       let inBracket = false;
@@ -249,21 +260,23 @@ class KJVEngine {
             }
           }
 
+          if (tokLenTotal >= tokCap) growTokens();
           const wid = this.addWord(base.toLowerCase());
           const eid = this.addExact(base);
-          tokW.push(wid);
-          tokE.push(eid);
-          tokS.push(start);
-          tokL.push(i - start);
-          tokF.push(flags);
+          tokW[tokLenTotal] = wid;
+          tokE[tokLenTotal] = eid;
+          tokS[tokLenTotal] = start;
+          tokL[tokLenTotal] = i - start;
+          tokF[tokLenTotal] = flags;
+          tokLenTotal++;
         } else {
           i++;
         }
       }
 
-      const count = tokW.length - startIdx;
-      vTokStart.push(startIdx);
-      vTokCount.push(count);
+      const count = tokLenTotal - startIdx;
+      vTokStart[vCount] = startIdx;
+      vTokCount[vCount] = count;
       books[curBook].lastVerse = vCount;
       books[curBook].tokenCount += count;
       chapters[curChapter].lastVerse = vCount;
@@ -273,20 +286,20 @@ class KJVEngine {
 
     this.books = books;
     this.chapters = chapters;
-    this.verseBook = new Uint8Array(vBook);
-    this.verseChapter = new Uint16Array(vChap);
-    this.verseNum = new Uint16Array(vNum);
-    this.verseChapIdx = new Uint16Array(vChapIdx);
+    this.verseBook = vBook.subarray(0, vCount);
+    this.verseChapter = vChap.subarray(0, vCount);
+    this.verseNum = vNum.subarray(0, vCount);
+    this.verseChapIdx = vChapIdx.subarray(0, vCount);
     this.verseTexts = vTexts;
-    this.verseTokStart = new Int32Array(vTokStart);
-    this.verseTokCount = new Uint16Array(vTokCount);
+    this.verseTokStart = vTokStart.subarray(0, vCount);
+    this.verseTokCount = vTokCount.subarray(0, vCount);
 
-    this.tokWordId = new Uint16Array(tokW);
-    this.tokExactId = new Uint16Array(tokE);
-    this.tokStart = new Uint16Array(tokS);
-    this.tokLen = new Uint8Array(tokL);
-    this.tokFlags = new Uint8Array(tokF);
-    this.totalTokens = tokW.length;
+    this.tokWordId = tokW.subarray(0, tokLenTotal);
+    this.tokExactId = tokE.subarray(0, tokLenTotal);
+    this.tokStart = tokS.subarray(0, tokLenTotal);
+    this.tokLen = tokL.subarray(0, tokLenTotal);
+    this.tokFlags = tokF.subarray(0, tokLenTotal);
+    this.totalTokens = tokLenTotal;
 
     // Build word counts, inverted postings, and IDF weights
     const W = this.words.length;
@@ -1221,31 +1234,87 @@ if (typeof self !== 'undefined' && typeof self.postMessage === 'function') {
     const { id, type, payload } = ev.data || {};
     try {
       if (type === 'init') {
-        const [kjvRes, xrefRes] = await Promise.all([
-          fetch('../data/KJV.txt'),
-          fetch('../data/xrefs.bin').catch(() => null)
-        ]);
-        if (!kjvRes.ok) throw new Error(`Could not load KJV.txt (${kjvRes.status})`);
-        const kjvText = await kjvRes.text();
+        const kjvUrl = new URL('../data/KJV.txt', self.location.href).href;
+        const xrefUrl = new URL('../data/xrefs.bin', self.location.href).href;
+
+        // Start fetching xrefs.bin in the background (never blocks initial Bible render)
+        const xrefPromise = fetch(xrefUrl, { cache: 'force-cache' }).catch(() => null);
+
+        let kjvText;
+        if (payload?.kjvBuffer instanceof ArrayBuffer) {
+          kjvText = new TextDecoder('utf-8').decode(payload.kjvBuffer);
+        } else {
+          const kjvRes = await fetch(kjvUrl, { cache: 'force-cache' });
+          if (!kjvRes.ok) throw new Error(`Could not load KJV.txt (${kjvRes.status})`);
+          kjvText = await kjvRes.text();
+        }
         const stats = engine.loadBibleText(kjvText);
         engine.setStopWords(payload?.stopWords || []);
-        let xrefInfo = { loaded: false, count: 0 };
-        if (xrefRes && xrefRes.ok) {
-          const buf = await xrefRes.arrayBuffer();
-          xrefInfo = engine.loadXRefsBinary(buf);
+
+        // Resolve VOTD + starting verse + initial chapter in the same init RPC (0 extra round-trips)
+        const votdVerseIndex = payload?.votdRef ? engine.parseReference(payload.votdRef) : -1;
+        let startVerseIndex = -1;
+        let resolvedFromHash = false;
+        if (payload?.hashRef) {
+          startVerseIndex = engine.parseReference(payload.hashRef);
+          if (startVerseIndex >= 0) resolvedFromHash = true;
         }
-        // Send compact tree structure (books + chapters) so UI renders instantly
+        if (startVerseIndex < 0 && payload?.lastBook !== undefined) {
+          startVerseIndex = engine.findVerse(payload.lastBook, payload.lastChapter || 1, payload.lastVerse || 1);
+        }
+        if (startVerseIndex < 0) startVerseIndex = 0;
+
+        const startCi = engine.verseChapIdx[startVerseIndex];
+        const initialVerse = {
+          verseIndex: startVerseIndex,
+          ref: engine.verseRef(startVerseIndex),
+          text: engine.verseTexts[startVerseIndex],
+          book: engine.verseBook[startVerseIndex],
+          chapterNum: engine.verseChapter[startVerseIndex],
+          verseNum: engine.verseNum[startVerseIndex],
+          chapterIndex: startCi,
+          chapter: engine.getChapterData(startCi)
+        };
+
+        // Respond immediately so the UI paints the Bible tree and chapter text without waiting on xrefs.bin
         self.postMessage({
           id,
           ok: true,
           data: {
             ...stats,
-            xrefLoaded: xrefInfo.loaded,
-            xrefCount: xrefInfo.count,
+            xrefLoaded: false,
+            xrefCount: 0,
+            xrefLoading: true,
             books: engine.books,
-            chapters: engine.chapters
+            chapters: engine.chapters,
+            votdVerseIndex,
+            startVerseIndex,
+            resolvedFromHash,
+            initialVerse
           }
         });
+
+        // Finish loading & indexing xrefs.bin asynchronously in the background
+        xrefPromise.then(async xrefRes => {
+          let xrefInfo = { loaded: false, count: 0 };
+          if (xrefRes && xrefRes.ok) {
+            const buf = await xrefRes.arrayBuffer();
+            xrefInfo = engine.loadXRefsBinary(buf);
+          }
+          self.postMessage({
+            event: 'xrefsReady',
+            data: { xrefLoaded: xrefInfo.loaded, xrefCount: xrefInfo.count }
+          });
+        }).catch(() => {
+          self.postMessage({
+            event: 'xrefsReady',
+            data: { xrefLoaded: false, xrefCount: 0 }
+          });
+        });
+      } else if (type === 'getXRefs') {
+        const v = payload.verseIndex;
+        const xrefs = engine.lookupXRefs(v, payload.minVotes || 0, !!payload.otherTestamentOnly, payload.maxResults || 50);
+        self.postMessage({ id, ok: true, data: { verseIndex: v, xrefs } });
       } else if (type === 'setStopWords') {
         engine.setStopWords(payload.stopWords || []);
         self.postMessage({ id, ok: true });

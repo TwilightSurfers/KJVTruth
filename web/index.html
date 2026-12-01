@@ -26,8 +26,14 @@
   <meta name="twitter:image" content="https://kjvtruth.org/og-share.jpg?v=2">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"KJV Truth","url":"https://kjvtruth.org/","applicationCategory":"ReferenceApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting & 3 & 7 analysis.","author":{"@type":"Person","name":"Elmer Twilley Jr."}}</script>
   <link rel="icon" href="favicon.ico">
-  <script src="js/boot-theme.js?v=236"></script>
-  <link rel="stylesheet" href="css/theme.css?v=236">
+  <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin>
+  <link rel="modulepreload" href="js/app.js?v=237">
+  <link rel="modulepreload" href="js/settings.js?v=237">
+  <link rel="modulepreload" href="js/highlighter.js?v=237">
+  <link rel="modulepreload" href="js/verseofday.js?v=237">
+  <link rel="modulepreload" href="js/tiles.js?v=237">
+  <script src="js/boot-theme.js?v=237"></script>
+  <link rel="stylesheet" href="css/theme.css?v=237">
 </head>
 <body>
   <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
@@ -1020,6 +1026,6 @@
   </div>
 
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js?v=236"></script>
+  <script type="module" src="js/app.js?v=237"></script>
 </body>
 </html>
