@@ -129,22 +129,34 @@
       <button id="btnQuickTheme" class="menubar-pill" type="button" title="Toggle Dark / Light Mode (Ctrl+D)">Dark Mode</button>
     </header>
 
-    <!-- Windows Phone 8.1 / Metro Start Screen (Phone / Mobile Only <= 900px) -->
+    <!-- Single Shared Windows Phone Metro Header & Pivot Menu (Phone / Mobile Only <= 900px) -->
+    <nav class="metro-header" id="metroHeader" aria-label="Mobile navigation">
+      <div class="metro-top-row">
+        <div class="metro-brand-line">
+          <span class="metro-brand-name">KJV TRUTH</span>
+          <span id="metroVerseRef" class="metro-ref">Genesis 1:1</span>
+        </div>
+        <div class="metro-header-links">
+          <button id="btnMetroTheme" class="metro-text-link" type="button" title="Metro Theme &amp; Shell Backdrop">theme</button>
+          <button id="btnMetroDark" class="metro-text-link" type="button" title="Toggle Dark / Light Mode">dark</button>
+        </div>
+      </div>
+      <div class="metro-pivots" id="metroPivots" role="tablist">
+        <button class="metro-pivot active" data-pivot="start" type="button" role="tab" aria-selected="true">start</button>
+        <button class="metro-pivot" data-pivot="read" type="button" role="tab" aria-selected="false">read</button>
+        <button class="metro-pivot" data-pivot="bible" type="button" role="tab" aria-selected="false">bible</button>
+        <button class="metro-pivot" data-pivot="compare" type="button" role="tab" aria-selected="false">compare</button>
+        <button class="metro-pivot" data-pivot="words" type="button" role="tab" aria-selected="false">words</button>
+        <button class="metro-pivot" data-pivot="search" type="button" role="tab" aria-selected="false">search</button>
+        <button class="metro-pivot" data-pivot="counts" type="button" role="tab" aria-selected="false">counts</button>
+        <button class="metro-pivot" data-pivot="numbers" type="button" role="tab" aria-selected="false">3 &amp; 7</button>
+      </div>
+    </nav>
+
+    <!-- Windows Phone 8.1 / Metro Start Screen View (active when data-pivot="start" on <= 900px) -->
     <section class="start-screen" id="startScreen" aria-label="KJV Truth Start Screen">
       <div class="start-bg" id="startBg"></div>
       <div class="start-inner">
-        <header class="start-header">
-          <div class="start-brand">
-            <span class="start-kicker">KJV TRUTH</span>
-            <h1 class="start-title">start</h1>
-          </div>
-          <div class="start-header-actions">
-            <button id="btnStartTheme" class="start-pill" type="button" title="Metro Theme &amp; Shell Backdrop">theme</button>
-            <button id="btnStartDark" class="start-pill" type="button" title="Toggle Dark / Light Mode">dark</button>
-            <button id="btnStartEnterBible" class="start-pill start-pill-accent" type="button" title="Open Bible Study Interface">bible &rarr;</button>
-          </div>
-        </header>
-
         <div class="metro-tile-grid" id="metroTileGrid">
           <!-- 1. Visual Verse of the Day (Wide 2x1 Live Tile — slide up) -->
           <div class="m-tile m-tile-wide m-tile-live m-tile-anim-up m-tile-photo" id="tileVotd" role="button" tabindex="0" aria-label="Verse of the Day">
@@ -353,23 +365,6 @@
         </div>
       </div>
     </section>
-
-    <!-- Windows Phone Metro Header & Pivot Strip (visible <= 900px) -->
-    <nav class="metro-header" id="metroHeader" aria-label="Mobile navigation">
-      <div class="metro-app-title">
-        <button id="btnMetroStart" class="metro-back-btn" type="button" title="Back to Metro Start Screen">&larr; start</button>
-        <span id="metroVerseRef" class="metro-ref">Genesis 1:1</span>
-      </div>
-      <div class="metro-pivots" id="metroPivots" role="tablist">
-        <button class="metro-pivot active" data-pivot="read" type="button">read</button>
-        <button class="metro-pivot" data-pivot="bible" type="button">bible</button>
-        <button class="metro-pivot" data-pivot="compare" type="button">compare</button>
-        <button class="metro-pivot" data-pivot="words" type="button">words</button>
-        <button class="metro-pivot" data-pivot="search" type="button">search</button>
-        <button class="metro-pivot" data-pivot="counts" type="button">counts</button>
-        <button class="metro-pivot" data-pivot="numbers" type="button">3 &amp; 7</button>
-      </div>
-    </nav>
 
     <!-- Top Search & Navigation Panel (Panel1) -->
     <section class="top-panel" id="panelTop">

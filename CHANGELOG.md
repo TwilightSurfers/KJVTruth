@@ -2,6 +2,17 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.2.1] - 2026-11-30
+
+### Improved
+- **One Shared Windows Phone Pivot Menu Across Every Mobile View & Dialog (`web/index.html`, `web/css/theme.css`, `web/js/app.js`):**
+  - Unified `#metroHeader` into a single shared component mounted across the Start Screen, Bible Reader, all study pivots, and every dialog/modal (`themeModal`, `savedModal`, `pickerModal`, `gotoModal`, `settingsModal`, `aboutModal`) at identical geometry (`31px`, `91px` header height) with zero reflow.
+  - Added **`start`** as the first item in `#metroPivots` (`start`, `read`, `bible`, `compare`, `words`, `search`, `counts`, `3 & 7`), with authentic Windows Phone single-row horizontal momentum scroll, right-edge fade mask, left-edge active scroll, and zero page-level horizontal scroll.
+  - Removed the duplicate `.start-header` and `bible →` button; converted **`theme`** and **`dark`/`light`** into right-aligned plain text links above the pivot menu.
+- **Complete Theme Tokenization Everywhere (`web/css/theme.css`, `web/js/tiles.js`, `web/404.html`):**
+  - Audited and replaced every non-token hardcoded color across CSS with semantic CSS custom properties (`--dialog-bg`, `--dialog-header`, `--dialog-body`, `--modal-backdrop`, `--focus-ring`, `--text-saved`, `--text-danger`, `--text-placeholder`, `--scrollbar-*`, `--metro-accent-*`, `--tile-*`), themed native form controls, `dialog`, `::backdrop`, `::placeholder`, `::selection`, and scrollbars, and synced `color-scheme` on `<html>` + `<body>`.
+  - Fixed `web/404.html` to use dedicated `.page-404` styling so 404 pages render cleanly on both desktop and mobile.
+
 ## [2.2.0] - 2026-11-30
 
 ### Added

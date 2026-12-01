@@ -7,7 +7,7 @@ import {
 import { KJVHighlighter, escapeHtml } from './highlighter.js';
 import { exportResearchPdf, exportTextFile } from './pdf-export.js';
 import { verseOfDayEntry } from './verseofday.js';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getAccentHex } from './tiles.js';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getAccentTheme } from './tiles.js';
 
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString('en-US');
@@ -132,7 +132,7 @@ function openBookPicker() {
   renderBooks('pickerNTGrid', 39, bibleMeta.books.length);
   $('pickerBooksView').classList.remove('hidden');
   $('pickerChapsView').classList.add('hidden');
-  $('pickerModal').classList.remove('hidden');
+  showModal('pickerModal');
 }
 
 // Highlighters
@@ -149,10 +149,28 @@ const sortState = {
   numbers: { col: null, desc: false }
 };
 
-const METRO_PIVOTS = ['read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers'];
+const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers'];
+const MODAL_IDS = ['settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal', 'aboutModal'];
 
 function isMobileView() {
   return window.matchMedia('(max-width: 900px)').matches;
+}
+
+function closeAllModals() {
+  for (const id of MODAL_IDS) $(id)?.classList.add('hidden');
+}
+
+function showModal(id) {
+  closeAllModals();
+  syncMetroHeaderHeight();
+  $(id)?.classList.remove('hidden');
+}
+
+function syncMetroHeaderHeight() {
+  const hdr = $('metroHeader');
+  if (!hdr) return;
+  const h = hdr.offsetHeight;
+  if (h > 0) document.documentElement.style.setProperty('--metro-header-h', `${h}px`);
 }
 
 function bestCompareTab(detail, preferred = 'similar') {
@@ -166,15 +184,27 @@ function bestCompareTab(detail, preferred = 'similar') {
   return pref;
 }
 
-function setMetroPivot(pivot) {
-  if (!METRO_PIVOTS.includes(pivot)) pivot = 'read';
+function setMetroPivot(pivot, opts = {}) {
+  if (!METRO_PIVOTS.includes(pivot)) pivot = isMobileView() ? 'start' : 'read';
+  if (!isMobileView() && pivot === 'start') pivot = 'read';
+  if (!opts.keepModals) closeAllModals();
   document.body.dataset.pivot = pivot;
-  $('metroPivots')?.querySelectorAll('.metro-pivot').forEach(btn => {
+  const pivotsEl = $('metroPivots');
+  pivotsEl?.querySelectorAll('.metro-pivot').forEach(btn => {
     const active = btn.dataset.pivot === pivot;
     btn.classList.toggle('active', active);
-    if (active) btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    if (active) {
+      // Scroll ONLY the pivot bar sideways so the active item sits cleanly at the left edge
+      const targetLeft = Math.max(0, btn.offsetLeft - pivotsEl.offsetLeft);
+      pivotsEl.scrollTo({ left: targetLeft, behavior: opts.instant ? 'auto' : 'smooth' });
+    }
   });
-  if (pivot === 'read') {
+  syncMetroHeaderHeight();
+  if (pivot === 'start') {
+    updateStartScreenTiles();
+    startLiveTileLoop();
+  } else if (pivot === 'read') {
     requestAnimationFrame(() => {
       $('readerBody')?.querySelector('.reader-verse.active')?.scrollIntoView({ block: 'center' });
     });
@@ -201,16 +231,21 @@ function setMetroPivot(pivot) {
 
 // ---- Theme & Layout ----
 function applyTheme() {
-  const accentHex = getAccentHex(settings.metroAccent);
-  const accentObj = METRO_ACCENTS.find(a => a.id === settings.metroAccent) || METRO_ACCENTS[0];
-  document.documentElement.style.setProperty('--metro-accent', accentHex);
-  document.documentElement.style.setProperty('--reader-font', `${settings.fontSize || 15}px`);
+  const accentObj = getAccentTheme(settings.metroAccent);
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--metro-accent', accentObj.hex);
+  rootStyle.setProperty('--metro-accent-alt', accentObj.alt);
+  rootStyle.setProperty('--metro-accent-soft', accentObj.soft);
+  rootStyle.setProperty('--metro-accent-tint', accentObj.tint);
+  rootStyle.setProperty('--reader-font', `${settings.fontSize || 15}px`);
+
+  document.documentElement.classList.toggle('dark', !!settings.darkMode);
   document.body.classList.toggle('dark', !!settings.darkMode);
   document.body.classList.toggle('shell-photo', settings.shellBackdrop !== 'solid');
 
   $('btnQuickTheme').textContent = settings.darkMode ? 'Light Mode' : 'Dark Mode';
   $('statusTheme').textContent = settings.darkMode ? 'DARK' : 'LIGHT';
-  if ($('btnStartDark')) $('btnStartDark').textContent = settings.darkMode ? 'light' : 'dark';
+  if ($('btnMetroDark')) $('btnMetroDark').textContent = settings.darkMode ? 'light' : 'dark';
   if ($('tileThemeLabel')) {
     $('tileThemeLabel').textContent = `${accentObj.name} • ${settings.shellBackdrop === 'solid' ? 'Classic Solid' : 'Photo Shell'}`;
   }
@@ -223,6 +258,7 @@ function applyTheme() {
   renderReader();
   renderResultTab();
   syncThemeModalState();
+  syncMetroHeaderHeight();
 }
 
 // ---- Windows Phone Metro Start Screen, Saved Verses & Reading Journey ----
@@ -254,17 +290,14 @@ function markChapterRead(chapterIndex) {
 }
 
 function openStartScreen() {
-  if (!isMobileView()) {
-    closeStartScreen();
-    return;
-  }
-  document.body.classList.add('start-open');
-  updateStartScreenTiles();
-  startLiveTileLoop();
+  if (!isMobileView()) return;
+  setMetroPivot('start');
 }
 
 function closeStartScreen() {
-  document.body.classList.remove('start-open');
+  if (document.body.dataset.pivot === 'start') {
+    setMetroPivot('read', { keepModals: true });
+  }
 }
 
 function startLiveTileLoop() {
@@ -283,7 +316,7 @@ function startLiveTileLoop() {
   ];
 
   const triggerTile = item => {
-    if (!document.body.classList.contains('start-open')) return;
+    if (document.body.dataset.pivot !== 'start') return;
     const el = $(item.id);
     if (!el) return;
     if (item.mode === 'saved') {
@@ -300,7 +333,7 @@ function startLiveTileLoop() {
       } else {
         el.classList.add('peeking');
         setTimeout(() => {
-          if (!document.body.classList.contains('start-open')) return;
+          if (document.body.dataset.pivot !== 'start') return;
           el.classList.remove('peeking');
           el.classList.add('flipped');
         }, 1200);
@@ -452,7 +485,7 @@ async function openSavedVersesModal() {
       });
     });
   }
-  $('savedModal').classList.remove('hidden');
+  showModal('savedModal');
 }
 
 function syncThemeModalState() {
@@ -478,7 +511,7 @@ function syncThemeModalState() {
 
 function openThemeModal() {
   syncThemeModalState();
-  $('themeModal').classList.remove('hidden');
+  showModal('themeModal');
 }
 
 function applyLayout() {
@@ -1145,7 +1178,7 @@ function openSettings() {
   $('numMinPhrase').value = settings.cmpMinPhrase;
   $('numMaxResults').value = settings.cmpMaxResults;
   $('numMinVotes').value = settings.cmpMinVotes;
-  $('settingsModal').classList.remove('hidden');
+  showModal('settingsModal');
 }
 
 function closeSettings() {
@@ -1237,13 +1270,13 @@ const actions = {
   goTo: () => {
     $('edtGoto').value = curDetail ? curDetail.ref : 'Genesis 1:1';
     $('gotoError').textContent = '';
-    $('gotoModal').classList.remove('hidden');
+    showModal('gotoModal');
     $('edtGoto').focus();
     $('edtGoto').select();
   },
   refreshCompare: () => selectVerse(curVerse, false),
   openSettings,
-  openAbout: () => $('aboutModal').classList.remove('hidden'),
+  openAbout: () => showModal('aboutModal'),
   resetLayout: () => {
     const def = defaultSettings();
     settings.treeWidth = def.treeWidth;
@@ -1372,7 +1405,7 @@ function wireUI() {
   });
 
   // Windows Phone Metro mobile pivot & bottom app bar
-  document.body.dataset.pivot = 'read';
+  document.body.dataset.pivot = isMobileView() ? 'start' : 'read';
   $('metroPivots')?.querySelectorAll('.metro-pivot').forEach(btn => {
     btn.addEventListener('click', () => setMetroPivot(btn.dataset.pivot));
   });
@@ -1405,24 +1438,30 @@ function wireUI() {
       }
     });
   });
-  // Horizontal swipe gesture between Metro pivots on touch devices
+  // Horizontal swipe gesture between Metro pivots on touch devices (works on Start Screen & Workspace)
   let touchStartX = 0, touchStartY = 0;
-  $('workspace').addEventListener('touchstart', e => {
-    if (!isMobileView() || e.touches.length !== 1) return;
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  }, { passive: true });
-  $('workspace').addEventListener('touchend', e => {
-    if (!isMobileView() || !touchStartX) return;
-    const dx = e.changedTouches[0].clientX - touchStartX;
-    const dy = e.changedTouches[0].clientY - touchStartY;
-    touchStartX = 0;
-    if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
-      const idx = METRO_PIVOTS.indexOf(document.body.dataset.pivot || 'read');
-      const next = dx < 0 ? Math.min(METRO_PIVOTS.length - 1, idx + 1) : Math.max(0, idx - 1);
-      if (next !== idx) setMetroPivot(METRO_PIVOTS[next]);
-    }
-  }, { passive: true });
+  const attachSwipe = el => {
+    if (!el) return;
+    el.addEventListener('touchstart', e => {
+      if (!isMobileView() || e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchend', e => {
+      if (!isMobileView() || !touchStartX) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartX = 0;
+      if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+        const idx = METRO_PIVOTS.indexOf(document.body.dataset.pivot || 'start');
+        const next = dx < 0 ? Math.min(METRO_PIVOTS.length - 1, idx + 1) : Math.max(0, idx - 1);
+        if (next !== idx) setMetroPivot(METRO_PIVOTS[next]);
+      }
+    }, { passive: true });
+  };
+  attachSwipe($('startScreen'));
+  attachSwipe($('workspace'));
+
   $('btnQuickTheme').addEventListener('click', () => {
     settings.darkMode = !settings.darkMode;
     saveSettings(settings);
@@ -1430,8 +1469,19 @@ function wireUI() {
   });
   // Strictly keep desktop (> 900px) on the classic Windows/Lazarus shell even after resizing
   window.matchMedia('(max-width: 900px)').addEventListener('change', e => {
+    syncMetroHeaderHeight();
     if (!e.matches) closeStartScreen();
   });
+  window.addEventListener('resize', syncMetroHeaderHeight);
+
+  // Shared Mobile Metro Header text links ("theme" and "dark")
+  $('btnMetroTheme')?.addEventListener('click', openThemeModal);
+  $('btnMetroDark')?.addEventListener('click', () => {
+    settings.darkMode = !settings.darkMode;
+    saveSettings(settings);
+    applyTheme();
+  });
+
   $('btnSaveVerse')?.addEventListener('click', actions.toggleSaveVerse);
   $('readerHeader')?.addEventListener('click', openBookPicker);
   $('btnPrevChapTop')?.addEventListener('click', actions.prevChapter);
@@ -1442,19 +1492,7 @@ function wireUI() {
     $('pickerChapsView').classList.add('hidden');
     $('pickerBooksView').classList.remove('hidden');
   });
-  $('btnMetroStart')?.addEventListener('click', openStartScreen);
 
-  // Start Screen header & Live Tile actions
-  $('btnStartTheme')?.addEventListener('click', openThemeModal);
-  $('btnStartDark')?.addEventListener('click', () => {
-    settings.darkMode = !settings.darkMode;
-    saveSettings(settings);
-    applyTheme();
-  });
-  $('btnStartEnterBible')?.addEventListener('click', () => {
-    closeStartScreen();
-    if (isMobileView()) setMetroPivot('read');
-  });
   const wireTile = (id, fn) => {
     const el = $(id);
     if (!el) return;
@@ -1464,31 +1502,25 @@ function wireUI() {
     });
   };
   wireTile('tileVotd', async () => {
-    closeStartScreen();
     if (votdVerse >= 0) await selectVerse(votdVerse, true);
     if (isMobileView()) setMetroPivot('read');
   });
   wireTile('tileBible', () => {
-    closeStartScreen();
     if (isMobileView()) setMetroPivot('read');
   });
   wireTile('tileSaved', () => openSavedVersesModal());
   wireTile('tileJourney', () => {
-    closeStartScreen();
     if (isMobileView()) setMetroPivot('read');
   });
   wireTile('tileSearch', () => {
-    closeStartScreen();
     if (isMobileView()) setMetroPivot('search');
     else actions.focusSearch();
   });
   wireTile('tileCompare', () => {
-    closeStartScreen();
     if (isMobileView()) setMetroPivot('compare');
     else setResultTab(bestCompareTab(curDetail, 'xrefs'));
   });
   wireTile('tileNumbers', () => {
-    closeStartScreen();
     if (isMobileView()) setMetroPivot('numbers');
     else setStatsTab('numbers');
   });
@@ -1744,7 +1776,8 @@ async function boot() {
   applyTheme();
   applyLayout();
   renderInstantVerseOfDay();
-  if (isMobileView()) openStartScreen();
+  if (isMobileView()) setMetroPivot('start', { instant: true });
+  else setMetroPivot('read', { instant: true });
   try {
     bibleMeta = await callWorker('init', { stopWords: settings.stopWords });
     $('statusMain').textContent = `Loaded ${fmtNum(bibleMeta.verseCount)} verses, ${fmtNum(bibleMeta.totalTokens)} words (${bibleMeta.loadMs} ms)` +

@@ -2,14 +2,14 @@
 // and extensible ecosystem tile registry for KJV Truth v2.0.
 
 export const METRO_ACCENTS = [
-  { id: 'cobalt',  name: 'Cobalt',  hex: '#1BA1E2' },
-  { id: 'emerald', name: 'Emerald', hex: '#008A00' },
-  { id: 'crimson', name: 'Crimson', hex: '#A20025' },
-  { id: 'amber',   name: 'Amber',   hex: '#F0A30A' },
-  { id: 'teal',    name: 'Teal',    hex: '#00ABA9' },
-  { id: 'indigo',  name: 'Indigo',  hex: '#6A00FF' },
-  { id: 'sienna',  name: 'Sienna',  hex: '#A0522D' },
-  { id: 'steel',   name: 'Steel',   hex: '#647687' }
+  { id: 'cobalt',  name: 'Cobalt',  hex: '#1BA1E2', alt: '#147DB0', soft: 'rgba(27, 161, 226, 0.16)',  tint: 'rgba(27, 161, 226, 0.62)' },
+  { id: 'emerald', name: 'Emerald', hex: '#008A00', alt: '#006800', soft: 'rgba(0, 138, 0, 0.16)',     tint: 'rgba(0, 138, 0, 0.62)' },
+  { id: 'crimson', name: 'Crimson', hex: '#A20025', alt: '#7D001C', soft: 'rgba(162, 0, 37, 0.16)',    tint: 'rgba(162, 0, 37, 0.62)' },
+  { id: 'amber',   name: 'Amber',   hex: '#F0A30A', alt: '#BD7E06', soft: 'rgba(240, 163, 10, 0.18)',  tint: 'rgba(210, 138, 0, 0.64)' },
+  { id: 'teal',    name: 'Teal',    hex: '#00ABA9', alt: '#008280', soft: 'rgba(0, 171, 169, 0.16)',   tint: 'rgba(0, 171, 169, 0.62)' },
+  { id: 'indigo',  name: 'Indigo',  hex: '#6A00FF', alt: '#5100C4', soft: 'rgba(106, 0, 255, 0.16)',   tint: 'rgba(106, 0, 255, 0.60)' },
+  { id: 'sienna',  name: 'Sienna',  hex: '#A0522D', alt: '#7C3E21', soft: 'rgba(160, 82, 45, 0.16)',   tint: 'rgba(160, 82, 45, 0.64)' },
+  { id: 'steel',   name: 'Steel',   hex: '#647687', alt: '#4C5B69', soft: 'rgba(100, 118, 135, 0.18)', tint: 'rgba(100, 118, 135, 0.64)' }
 ];
 
 // 100% non-religious serene nature, landscape, sky, water, and wildlife backdrops
@@ -125,9 +125,12 @@ export function matchPhotoForVerse(ref = '', text = '') {
   return TILE_PHOTOS[hashString(ref || text || 'kjvtruth') % TILE_PHOTOS.length];
 }
 
+export function getAccentTheme(accentId) {
+  return METRO_ACCENTS.find(a => a.id === accentId) || METRO_ACCENTS[0];
+}
+
 export function getAccentHex(accentId) {
-  const found = METRO_ACCENTS.find(a => a.id === accentId);
-  return found ? found.hex : METRO_ACCENTS[0].hex;
+  return getAccentTheme(accentId).hex;
 }
 
 /**
