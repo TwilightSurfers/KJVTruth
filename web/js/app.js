@@ -7,7 +7,13 @@ import {
 import { KJVHighlighter, escapeHtml } from './highlighter.js';
 import { exportResearchPdf, exportTextFile } from './pdf-export.js';
 import { verseOfDayEntry } from './verseofday.js';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getAccentTheme } from './tiles.js';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js';
+import {
+  SHARE_PHOTOS, SHARE_FONTS,
+  getSharePhotoById, getSharePhotoIndex, getShareFontById, getShareSizeById,
+  nextRotatedSharePhoto, stepSharePhoto,
+  renderVerseImageToCanvas, canvasToPngFile, downloadCanvasPng
+} from './share-image.js';
 
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString('en-US');
@@ -76,10 +82,39 @@ function buildVerseHash(detail) {
   return `#/${bookSlug(bk.name)}/${detail.chapterNum}/${detail.verseNum}`;
 }
 
+function parseHashRoute(hashStr) {
+  const raw = String(hashStr || '').replace(/^#\/?/, '').trim();
+  if (!raw) return { pathPart: '', img: '', font: '', scrim: '', size: '' };
+  const qIdx = raw.indexOf('?');
+  const pathPart = (qIdx >= 0 ? raw.slice(0, qIdx) : raw).trim();
+  const queryPart = qIdx >= 0 ? raw.slice(qIdx + 1) : '';
+  const params = new URLSearchParams(queryPart);
+  return {
+    pathPart,
+    img: params.get('img') || '',
+    font: params.get('font') || '',
+    scrim: params.get('scrim') || '',
+    size: params.get('size') || ''
+  };
+}
+
+function buildShareUrl(detail, opts = {}) {
+  const hash = buildVerseHash(detail);
+  const base = `${window.location.origin}${window.location.pathname}`;
+  if (!hash) return base;
+  const params = new URLSearchParams();
+  const photo = getSharePhotoById(opts.photoId) || SHARE_PHOTOS[0];
+  params.set('img', photo.id);
+  if (opts.fontId && opts.fontId !== SHARE_FONTS[0].id) params.set('font', opts.fontId);
+  if (opts.scrim === 'light') params.set('scrim', 'light');
+  if (opts.sizeId && opts.sizeId !== 'square') params.set('size', opts.sizeId);
+  return `${base}${hash}?${params.toString()}`;
+}
+
 async function resolveHashVerse(hashStr) {
-  const clean = String(hashStr || '').replace(/^#\/?/, '').trim();
-  if (!clean) return -1;
-  const parts = clean.split('/').filter(Boolean);
+  const { pathPart } = parseHashRoute(hashStr);
+  if (!pathPart) return -1;
+  const parts = pathPart.split('/').filter(Boolean);
   if (parts.length < 2) return -1;
   const bookPart = decodeURIComponent(parts[0]).replace(/-/g, ' ');
   const chapNum = parseInt(parts[1], 10);
@@ -150,7 +185,10 @@ const sortState = {
 };
 
 const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers'];
-const MODAL_IDS = ['settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal', 'infoModal', 'aboutModal'];
+const MODAL_IDS = [
+  'settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal',
+  'shareVerseModal', 'verseImageModal', 'infoModal', 'aboutModal'
+];
 
 function isMobileView() {
   return window.matchMedia('(max-width: 900px)').matches;
@@ -359,12 +397,21 @@ function startLiveTileLoop() {
   }
 }
 
+function dayOfYearIndex() {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now - start) / 86400000);
+}
+
 function renderEcosystemTiles() {
   const host = $('ecosystemTiles');
   if (!host) return;
-  host.innerHTML = ECOSYSTEM_MODULES.map(m => `
+  const dayRot = dayOfYearIndex();
+  host.innerHTML = ECOSYSTEM_MODULES.map((m, idx) => {
+    const uiPhoto = getRotatedTilePhoto(dayRot + 5 + idx * 3);
+    return `
     <div class="m-tile m-tile-med m-tile-photo m-tile-eco" data-eco="${escapeHtml(m.id)}" role="button" tabindex="0">
-      <div class="m-tile-bg" style="background-image:url('${escapeHtml(m.photo)}')"></div>
+      <div class="m-tile-bg" style="background-image:url('${escapeHtml(uiPhoto.file)}')"></div>
       <div class="m-tile-scrim"></div>
       <div class="m-tile-content">
         <div class="m-tile-top">
@@ -377,7 +424,8 @@ function renderEcosystemTiles() {
           <span class="m-tile-label">${escapeHtml(m.title.toLowerCase())}</span>
         </div>
       </div>
-    </div>`).join('');
+    </div>`;
+  }).join('');
   host.querySelectorAll('[data-eco]').forEach(el => {
     const openEco = () => {
       const mod = ECOSYSTEM_MODULES.find(x => x.id === el.dataset.eco);
@@ -392,9 +440,10 @@ function renderEcosystemTiles() {
 
 function updateStartScreenTiles() {
   ensureUserCollections();
-  // 1. Verse of the Day photo & shell backdrop
+  const dayRot = dayOfYearIndex();
+  // 1. Verse of the Day photo & shell backdrop (rotates across all 12 UI-only TILE_PHOTOS)
   if (votdInfo) {
-    const photo = matchPhotoForVerse(votdInfo.ref, votdInfo.text);
+    const photo = getRotatedTilePhoto(dayRot);
     if ($('tileVotdBg')) $('tileVotdBg').style.backgroundImage = `url('${photo.file}')`;
     if ($('startBg')) $('startBg').style.backgroundImage = `url('${photo.file}')`;
     if ($('tileVotdMood')) $('tileVotdMood').textContent = photo.label;
@@ -405,7 +454,7 @@ function updateStartScreenTiles() {
 
   // 2. Bible Tile
   if (curDetail) {
-    const biblePhoto = matchPhotoForVerse(curDetail.ref, curDetail.text);
+    const biblePhoto = matchPhotoForVerse(curDetail.ref, curDetail.text, 4);
     if ($('tileBibleBg')) $('tileBibleBg').style.backgroundImage = `url('${biblePhoto.file}')`;
     if ($('tileBibleRef')) $('tileBibleRef').textContent = curDetail.ref;
     if ($('tileBibleBackRef')) $('tileBibleBackRef').textContent = curDetail.ref;
@@ -420,7 +469,9 @@ function updateStartScreenTiles() {
   const savedCount = settings.savedVerses.length;
   if ($('tileSavedCount')) $('tileSavedCount').textContent = String(savedCount);
   const firstSaved = settings.savedVerses[0] || '';
-  const savedPhoto = matchPhotoForVerse(firstSaved || 'Psalm 23:1', firstSaved || 'still waters');
+  const savedPhoto = firstSaved
+    ? matchPhotoForVerse(firstSaved, firstSaved, 8)
+    : getRotatedTilePhoto(dayRot + 8);
   if ($('tileSavedBg')) $('tileSavedBg').style.backgroundImage = `url('${savedPhoto.file}')`;
   if ($('tileSavedPreview')) {
     $('tileSavedPreview').textContent = savedCount > 0
@@ -867,8 +918,369 @@ async function selectVerse(vIdx, revealInTree = true) {
   updateTreeNodeIcons();
 }
 
+// ---- Long-Press Verse Share Drawer (~128px, 5s auto-dismiss) & Share Modals ----
+const DRAWER_AUTO_CLOSE_MS = 5000;
+const LONG_PRESS_MS = 450;
+
+let verseDrawerEl = null;
+let verseDrawerTimer = null;
+let verseDrawerRemoveTimer = null;
+let longPressSuppressClick = false;
+let shareRenderSeq = 0;
+
+const shareState = {
+  verseIndex: -1,
+  photoId: SHARE_PHOTOS[0].id,
+  fontId: SHARE_FONTS[0].id,
+  sizeId: 'square',
+  scrim: 'dark',
+  fontScale: 100
+};
+
+function closeVerseShareDrawer(immediate = false) {
+  if (verseDrawerTimer) {
+    clearTimeout(verseDrawerTimer);
+    verseDrawerTimer = null;
+  }
+  if (verseDrawerRemoveTimer) {
+    clearTimeout(verseDrawerRemoveTimer);
+    verseDrawerRemoveTimer = null;
+  }
+  const el = verseDrawerEl;
+  verseDrawerEl = null;
+  if (!el) return;
+  if (immediate) {
+    el.remove();
+    return;
+  }
+  el.classList.remove('open');
+  verseDrawerRemoveTimer = setTimeout(() => {
+    el.remove();
+    verseDrawerRemoveTimer = null;
+  }, 260);
+}
+
+function openCompareForCurrentVerse() {
+  if (!curDetail) return;
+  const target = bestCompareTab(curDetail, settings.activeResultTab === 'search' ? 'similar' : settings.activeResultTab);
+  if (isMobileView()) {
+    setMetroPivot('compare');
+  } else {
+    setResultTab(target);
+    $('paneResults')?.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+async function openVerseShareDrawerForVerse(vIdx) {
+  closeVerseShareDrawer(true);
+  if (vIdx !== curVerse) {
+    await selectVerse(vIdx, true);
+  }
+  if (!curDetail) return;
+  const body = $('readerBody');
+  const activeEl = body?.querySelector(`.reader-verse[data-v="${curVerse}"]`) || body?.querySelector('.reader-verse.active');
+  if (!activeEl) return;
+
+  const drawer = document.createElement('div');
+  drawer.className = 'verse-share-drawer';
+  drawer.id = 'verseShareDrawer';
+  drawer.setAttribute('role', 'toolbar');
+  drawer.setAttribute('aria-label', `Actions for ${curDetail.ref}`);
+  drawer.innerHTML = `
+    <div class="verse-share-drawer-timer" aria-hidden="true"></div>
+    <div class="verse-share-drawer-inner">
+      <div class="verse-share-drawer-head">
+        <span class="verse-share-drawer-ref">${escapeHtml(curDetail.ref)}</span>
+        <span class="verse-share-drawer-hint">auto-closes in 5s</span>
+      </div>
+      <div class="verse-share-drawer-actions">
+        <button class="verse-drawer-btn" data-dact="shareVerse" type="button">
+          <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.9l7.4-4.6M8.3 13.1l7.4 4.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="verse-drawer-lbl">Share Verse</span>
+        </button>
+        <button class="verse-drawer-btn verse-drawer-btn-primary" data-dact="shareImage" type="button">
+          <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="verse-drawer-lbl">Share Image</span>
+        </button>
+        <button class="verse-drawer-btn" data-dact="compare" type="button">
+          <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+          <span class="verse-drawer-lbl">Compare</span>
+        </button>
+      </div>
+    </div>`;
+
+  activeEl.insertAdjacentElement('afterend', drawer);
+  verseDrawerEl = drawer;
+
+  drawer.querySelectorAll('[data-dact]').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const act = btn.dataset.dact;
+      closeVerseShareDrawer(true);
+      if (act === 'shareVerse') openShareVerseModal();
+      else if (act === 'shareImage') openVerseImageModal();
+      else if (act === 'compare') openCompareForCurrentVerse();
+    });
+  });
+
+  requestAnimationFrame(() => {
+    if (verseDrawerEl === drawer) {
+      drawer.classList.add('open');
+      const bodyRect = body.getBoundingClientRect();
+      const elRect = activeEl.getBoundingClientRect();
+      const neededBottom = elRect.bottom + 144;
+      if (neededBottom > bodyRect.bottom) {
+        body.scrollBy({ top: neededBottom - bodyRect.bottom, behavior: 'smooth' });
+      }
+    }
+  });
+
+  // Auto-dismiss after 5 seconds if no toolbar action is chosen; verse remains .active
+  verseDrawerTimer = setTimeout(() => {
+    if (verseDrawerEl === drawer) closeVerseShareDrawer(false);
+  }, DRAWER_AUTO_CLOSE_MS);
+}
+
+function attachVerseLongPress(el, idx) {
+  let pressTimer = null;
+  let startX = 0;
+  let startY = 0;
+  let moved = false;
+  let fired = false;
+
+  const cancel = () => {
+    if (pressTimer) {
+      clearTimeout(pressTimer);
+      pressTimer = null;
+    }
+    if (fired) {
+      fired = false;
+      setTimeout(() => { longPressSuppressClick = false; }, 120);
+    }
+  };
+
+  const begin = (x, y) => {
+    cancel();
+    moved = false;
+    fired = false;
+    startX = x;
+    startY = y;
+    pressTimer = setTimeout(() => {
+      pressTimer = null;
+      if (moved) return;
+      fired = true;
+      longPressSuppressClick = true;
+      openVerseShareDrawerForVerse(idx);
+    }, LONG_PRESS_MS);
+  };
+
+  const trackMove = (x, y) => {
+    if (!pressTimer) return;
+    if (Math.hypot(x - startX, y - startY) > 10) {
+      moved = true;
+      cancel();
+    }
+  };
+
+  el.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) { cancel(); return; }
+    begin(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (e.touches.length === 1) trackMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  el.addEventListener('touchend', cancel, { passive: true });
+  el.addEventListener('touchcancel', cancel, { passive: true });
+
+  el.addEventListener('mousedown', e => {
+    if (e.button !== 0) return;
+    begin(e.clientX, e.clientY);
+  });
+  el.addEventListener('mousemove', e => trackMove(e.clientX, e.clientY));
+  el.addEventListener('mouseup', cancel);
+  el.addEventListener('mouseleave', cancel);
+
+  el.addEventListener('contextmenu', e => {
+    if (isMobileView() || longPressSuppressClick) {
+      e.preventDefault();
+    }
+  });
+}
+
+function ensureShareStateForVerse(overrideOpts = null) {
+  if (!curDetail) return;
+  if (overrideOpts && overrideOpts.img && getSharePhotoById(overrideOpts.img)) {
+    shareState.photoId = overrideOpts.img;
+    if (overrideOpts.font) shareState.fontId = getShareFontById(overrideOpts.font).id;
+    if (overrideOpts.scrim === 'light' || overrideOpts.scrim === 'dark') shareState.scrim = overrideOpts.scrim;
+    if (overrideOpts.size) shareState.sizeId = getShareSizeById(overrideOpts.size).id;
+    shareState.verseIndex = curVerse;
+    return;
+  }
+  if (shareState.verseIndex !== curVerse) {
+    const nextPhoto = nextRotatedSharePhoto(true);
+    shareState.photoId = nextPhoto.id;
+    shareState.verseIndex = curVerse;
+  }
+}
+
+function currentShareUrl() {
+  return buildShareUrl(curDetail, shareState);
+}
+
+async function copyTextSafe(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    await navigator.clipboard.writeText(text);
+    return true;
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  const ok = document.execCommand('copy');
+  ta.remove();
+  return ok;
+}
+
+async function performNativeShare(canvasEl, feedbackEl) {
+  if (!curDetail) return;
+  const shareUrl = currentShareUrl();
+  const shareText = `“${curDetail.text}” — ${curDetail.ref} (KJV)`;
+  const shareTitle = `${curDetail.ref} — KJV Truth`;
+
+  if (navigator.share) {
+    try {
+      const { file } = await canvasToPngFile(canvasEl, curDetail.ref);
+      const payloadWithFile = { title: shareTitle, text: `${shareText}\n${shareUrl}`, url: shareUrl, files: [file] };
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share(payloadWithFile);
+        if (feedbackEl) feedbackEl.textContent = 'Shared verse image & link.';
+        return;
+      }
+      await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+      if (feedbackEl) feedbackEl.textContent = 'Shared verse link.';
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await copyTextSafe(`${shareText}\n${shareUrl}`);
+    if (feedbackEl) feedbackEl.textContent = 'Copied verse & image link to clipboard (use Download PNG to save image).';
+    $('statusMain').textContent = `Copied share link for ${curDetail.ref}`;
+  } catch {
+    if (feedbackEl) feedbackEl.textContent = 'Use Copy Link or Download PNG below to share.';
+  }
+}
+
+async function refreshShareVersePreview() {
+  if (!curDetail) return;
+  const seq = ++shareRenderSeq;
+  const photo = getSharePhotoById(shareState.photoId) || SHARE_PHOTOS[0];
+  const idx = getSharePhotoIndex(photo.id) + 1;
+  if ($('shareVerseTitle')) $('shareVerseTitle').textContent = `Share Verse — ${curDetail.ref}`;
+  if ($('shareVerseQuoteText')) $('shareVerseQuoteText').textContent = `“${curDetail.text}”`;
+  if ($('shareVerseRefText')) $('shareVerseRefText').textContent = `${curDetail.ref} (King James Version)`;
+  if ($('shareVersePhotoLabel')) $('shareVersePhotoLabel').textContent = `${photo.label} (${idx} / ${SHARE_PHOTOS.length})`;
+  if ($('edtShareVerseUrl')) $('edtShareVerseUrl').value = currentShareUrl();
+
+  await renderVerseImageToCanvas($('shareVerseCanvas'), {
+    ref: curDetail.ref,
+    text: curDetail.text,
+    photoId: shareState.photoId,
+    fontId: shareState.fontId,
+    sizeId: shareState.sizeId,
+    scrim: shareState.scrim,
+    fontScale: shareState.fontScale
+  });
+  if (seq !== shareRenderSeq) return;
+}
+
+async function openShareVerseModal(overrideOpts = null) {
+  if (!curDetail) return;
+  ensureShareStateForVerse(overrideOpts);
+  if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = '';
+  showModal('shareVerseModal');
+  await refreshShareVersePreview();
+}
+
+function initVerseImageModalControls() {
+  const thumbGrid = $('shareThumbGrid');
+  if (thumbGrid && thumbGrid.childElementCount === 0) {
+    thumbGrid.innerHTML = SHARE_PHOTOS.map((p, i) => `
+      <button class="share-thumb" data-shphoto="${escapeHtml(p.id)}" type="button" title="${escapeHtml(p.label)} (${i + 1}/12)">
+        <img src="${escapeHtml(p.file)}" alt="${escapeHtml(p.label)}" loading="lazy">
+        <span class="share-thumb-lbl">${escapeHtml(p.label)}</span>
+      </button>`).join('');
+    thumbGrid.querySelectorAll('.share-thumb').forEach(btn => {
+      btn.addEventListener('click', () => {
+        shareState.photoId = btn.dataset.shphoto;
+        syncVerseImageControls();
+        refreshVerseImagePreview();
+      });
+    });
+  }
+
+  const fontSel = $('selShareFont');
+  if (fontSel && fontSel.childElementCount === 0) {
+    fontSel.innerHTML = SHARE_FONTS.map(f =>
+      `<option value="${escapeHtml(f.id)}">${escapeHtml(f.name)}</option>`
+    ).join('');
+  }
+}
+
+function syncVerseImageControls() {
+  $('shareThumbGrid')?.querySelectorAll('.share-thumb').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.shphoto === shareState.photoId);
+  });
+  if ($('selShareFont')) $('selShareFont').value = shareState.fontId;
+  $('shareSizeBtns')?.querySelectorAll('[data-shsize]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.shsize === shareState.sizeId);
+  });
+  $('shareScrimBtns')?.querySelectorAll('[data-shscrim]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.shscrim === shareState.scrim);
+  });
+  if ($('rngShareScale')) $('rngShareScale').value = String(shareState.fontScale);
+  if ($('lblShareScale')) $('lblShareScale').textContent = `${shareState.fontScale}%`;
+}
+
+async function refreshVerseImagePreview() {
+  if (!curDetail) return;
+  const seq = ++shareRenderSeq;
+  const photo = getSharePhotoById(shareState.photoId) || SHARE_PHOTOS[0];
+  const idx = getSharePhotoIndex(photo.id) + 1;
+  if ($('verseImageTitle')) $('verseImageTitle').textContent = `Create & Share Verse Image — ${curDetail.ref}`;
+  if ($('verseImagePhotoLabel')) $('verseImagePhotoLabel').textContent = `${photo.label} (${idx} / ${SHARE_PHOTOS.length})`;
+  if ($('edtVerseImageUrl')) $('edtVerseImageUrl').value = currentShareUrl();
+
+  await renderVerseImageToCanvas($('verseImageCanvas'), {
+    ref: curDetail.ref,
+    text: curDetail.text,
+    photoId: shareState.photoId,
+    fontId: shareState.fontId,
+    sizeId: shareState.sizeId,
+    scrim: shareState.scrim,
+    fontScale: shareState.fontScale
+  });
+  if (seq !== shareRenderSeq) return;
+}
+
+async function openVerseImageModal(overrideOpts = null) {
+  if (!curDetail) return;
+  ensureShareStateForVerse(overrideOpts);
+  initVerseImageModalControls();
+  syncVerseImageControls();
+  if ($('verseImageFeedback')) $('verseImageFeedback').textContent = '';
+  showModal('verseImageModal');
+  await refreshVerseImagePreview();
+}
+
 function renderReader() {
   if (!curDetail) return;
+  closeVerseShareDrawer(true);
   const ch = curDetail.chapter;
   const totalChaps = bibleMeta ? bibleMeta.chapters.length : 1189;
   const ci = ch.chapterIndex;
@@ -892,8 +1304,14 @@ function renderReader() {
 
   body.innerHTML = versesHtml + footerHtml;
   body.querySelectorAll('.reader-verse').forEach(el => {
+    const idx = Number(el.dataset.v);
+    attachVerseLongPress(el, idx);
     el.addEventListener('click', () => {
-      const idx = Number(el.dataset.v);
+      if (longPressSuppressClick) {
+        longPressSuppressClick = false;
+        return;
+      }
+      closeVerseShareDrawer(false);
       if (idx !== curVerse) selectVerse(idx, true);
     });
   });
@@ -1258,6 +1676,8 @@ const actions = {
     navigator.clipboard?.writeText(`${curDetail.ref} ${curDetail.text}`);
     $('statusMain').textContent = `Copied ${curDetail.ref} to clipboard`;
   },
+  shareVerse: () => openShareVerseModal(),
+  createVerseImage: () => openVerseImageModal(),
   toggleSaveVerse: () => {
     if (!curDetail) return;
     ensureUserCollections();
@@ -1689,6 +2109,92 @@ function wireUI() {
   $('btnAboutOk').addEventListener('click', () => $('aboutModal').classList.add('hidden'));
   $('btnCloseAbout').addEventListener('click', () => $('aboutModal').classList.add('hidden'));
 
+  // Share Verse Modal
+  $('btnCloseShareVerse')?.addEventListener('click', () => $('shareVerseModal').classList.add('hidden'));
+  $('btnShareVerseDone')?.addEventListener('click', () => $('shareVerseModal').classList.add('hidden'));
+  $('btnShareVerseNextImg')?.addEventListener('click', async () => {
+    shareState.photoId = stepSharePhoto(shareState.photoId, 1).id;
+    await refreshShareVersePreview();
+  });
+  $('btnShareVerseCopyUrl')?.addEventListener('click', async () => {
+    const url = currentShareUrl();
+    await copyTextSafe(url);
+    if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = 'Share link copied!';
+    $('statusMain').textContent = `Copied share link for ${curDetail?.ref || ''}`;
+  });
+  $('btnShareVerseCopyText')?.addEventListener('click', async () => {
+    if (!curDetail) return;
+    await copyTextSafe(`“${curDetail.text}” — ${curDetail.ref} (KJV)\n${currentShareUrl()}`);
+    if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = 'Verse text & share link copied!';
+  });
+  $('btnShareVerseNative')?.addEventListener('click', () => {
+    performNativeShare($('shareVerseCanvas'), $('shareVerseFeedback'));
+  });
+  $('btnShareVerseDownload')?.addEventListener('click', async () => {
+    if (!curDetail) return;
+    try {
+      const fn = await downloadCanvasPng($('shareVerseCanvas'), curDetail.ref);
+      if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = `Saved ${fn}`;
+    } catch (err) {
+      if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = err.message;
+    }
+  });
+  $('btnShareVerseCustomize')?.addEventListener('click', () => openVerseImageModal());
+  $('btnShareVerseCompare')?.addEventListener('click', () => {
+    $('shareVerseModal').classList.add('hidden');
+    openCompareForCurrentVerse();
+  });
+
+  // Create / Share Verse Image Modal
+  $('btnCloseVerseImage')?.addEventListener('click', () => $('verseImageModal').classList.add('hidden'));
+  $('btnVerseImageClose')?.addEventListener('click', () => $('verseImageModal').classList.add('hidden'));
+  $('btnVerseImageNext')?.addEventListener('click', async () => {
+    shareState.photoId = stepSharePhoto(shareState.photoId, 1).id;
+    syncVerseImageControls();
+    await refreshVerseImagePreview();
+  });
+  $('selShareFont')?.addEventListener('change', async () => {
+    shareState.fontId = $('selShareFont').value;
+    await refreshVerseImagePreview();
+  });
+  $('shareSizeBtns')?.querySelectorAll('[data-shsize]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      shareState.sizeId = btn.dataset.shsize;
+      syncVerseImageControls();
+      await refreshVerseImagePreview();
+    });
+  });
+  $('shareScrimBtns')?.querySelectorAll('[data-shscrim]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      shareState.scrim = btn.dataset.shscrim;
+      syncVerseImageControls();
+      await refreshVerseImagePreview();
+    });
+  });
+  $('rngShareScale')?.addEventListener('input', async () => {
+    shareState.fontScale = parseInt($('rngShareScale').value, 10) || 100;
+    if ($('lblShareScale')) $('lblShareScale').textContent = `${shareState.fontScale}%`;
+    await refreshVerseImagePreview();
+  });
+  $('btnVerseImageCopyUrl')?.addEventListener('click', async () => {
+    const url = currentShareUrl();
+    await copyTextSafe(url);
+    if ($('verseImageFeedback')) $('verseImageFeedback').textContent = 'Share link copied!';
+    $('statusMain').textContent = `Copied share image link for ${curDetail?.ref || ''}`;
+  });
+  $('btnVerseImageShare')?.addEventListener('click', () => {
+    performNativeShare($('verseImageCanvas'), $('verseImageFeedback'));
+  });
+  $('btnVerseImageDownload')?.addEventListener('click', async () => {
+    if (!curDetail) return;
+    try {
+      const fn = await downloadCanvasPng($('verseImageCanvas'), curDetail.ref);
+      if ($('verseImageFeedback')) $('verseImageFeedback').textContent = `Saved ${fn}`;
+    } catch (err) {
+      if ($('verseImageFeedback')) $('verseImageFeedback').textContent = err.message;
+    }
+  });
+
   // Import settings JSON
   $('fileImportSettings').addEventListener('change', async e => {
     const f = e.target.files?.[0];
@@ -1722,18 +2228,24 @@ function wireUI() {
     else if (e.ctrlKey && e.key === 'ArrowRight') { e.preventDefault(); actions.nextChapter(); }
   });
 
-  // Browser Back / Forward support for /#/book/chapter/verse hash URLs
+  // Browser Back / Forward support for /#/book/chapter/verse(?img=...) hash URLs
   window.addEventListener('hashchange', async () => {
     if (!bibleMeta) return;
+    const route = parseHashRoute(window.location.hash);
     const vIdx = await resolveHashVerse(window.location.hash);
-    if (vIdx >= 0 && vIdx !== curVerse) {
-      suppressHashSync = true;
-      try {
-        closeStartScreen();
-        await selectVerse(vIdx, true);
-        if (isMobileView()) setMetroPivot('read');
-      } finally {
-        suppressHashSync = false;
+    if (vIdx >= 0) {
+      if (vIdx !== curVerse) {
+        suppressHashSync = true;
+        try {
+          closeStartScreen();
+          await selectVerse(vIdx, true);
+          if (isMobileView()) setMetroPivot('read');
+        } finally {
+          suppressHashSync = false;
+        }
+      }
+      if (route.img && getSharePhotoById(route.img)) {
+        openShareVerseModal(route);
       }
     }
   });
@@ -1775,6 +2287,7 @@ async function boot() {
       (bibleMeta.xrefLoaded ? `, ${fmtNum(bibleMeta.xrefCount)} cross references` : '');
     buildTreeRoot();
     await updateVerseOfDay();
+    const initialRoute = parseHashRoute(window.location.hash);
     const hashV = await resolveHashVerse(window.location.hash);
     let startV = hashV;
     if (startV < 0) {
@@ -1785,7 +2298,7 @@ async function boot() {
       });
       startV = startRes.verseIndex >= 0 ? startRes.verseIndex : 0;
     } else if (isMobileView()) {
-      // Direct shared link (e.g. /#/john/3/16) opens straight to the verse on mobile
+      // Direct shared link (e.g. /#/john/3/16?img=...) opens straight to the verse on mobile
       closeStartScreen();
       setMetroPivot('read');
     }
@@ -1798,6 +2311,9 @@ async function boot() {
     }
     if ($('edtSearch').value.trim()) await runSearch();
     updateStartScreenTiles();
+    if (hashV >= 0 && initialRoute.img && getSharePhotoById(initialRoute.img)) {
+      openShareVerseModal(initialRoute);
+    }
   } catch (err) {
     $('readerHeader').textContent = 'Error loading KJV Truth';
     $('readerBody').textContent = err.message;

@@ -58,6 +58,8 @@
           <button data-action="nextChapter"><span>Next Chapter</span><kbd>Ctrl+Right</kbd></button>
           <div class="menu-sep"></div>
           <button data-action="copyVerse"><span>Copy Verse</span></button>
+          <button data-action="shareVerse"><span>Share Verse...</span></button>
+          <button data-action="createVerseImage"><span>Create / Share Verse Image...</span></button>
           <button data-action="toggleSaveVerse"><span>Save / Unsave Verse</span><kbd>Ctrl+B</kbd></button>
           <button data-action="openSavedVerses"><span>Saved Verses &amp; Journey...</span></button>
         </div>
@@ -791,6 +793,125 @@
       <div class="modal-footer">
         <span></span>
         <button class="btn btn-accent" id="btnThemeOk" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share Verse Modal (themed, includes exclusive share image + KJVTRUTH wordmark + share URL) -->
+  <div class="modal-backdrop hidden" id="shareVerseModal">
+    <div class="modal" role="dialog" aria-labelledby="shareVerseTitle">
+      <div class="modal-titlebar">
+        <span id="shareVerseTitle">Share Verse</span>
+        <button class="modal-close" id="btnCloseShareVerse" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="share-modal-layout">
+          <div class="share-preview-col">
+            <div class="share-canvas-wrap">
+              <canvas id="shareVerseCanvas" class="share-canvas share-canvas-sm" width="1080" height="1080" aria-label="Verse share preview with KJVTRUTH wordmark"></canvas>
+            </div>
+            <div class="share-photo-meta">
+              <span id="shareVersePhotoLabel">Autumn River (1 / 12)</span>
+              <button class="btn btn-sm" id="btnShareVerseNextImg" type="button">Next Image &rarr;</button>
+            </div>
+          </div>
+          <div class="share-controls-col">
+            <div class="share-verse-quote">
+              <div id="shareVerseQuoteText"></div>
+              <div class="share-verse-ref" id="shareVerseRefText"></div>
+            </div>
+            <div>
+              <span class="field-label">Shareable Link (includes image &amp; KJVTRUTH wordmark):</span>
+              <div class="share-url-row">
+                <input id="edtShareVerseUrl" type="text" class="text-input" readonly aria-label="Shareable verse URL">
+                <button class="btn" id="btnShareVerseCopyUrl" type="button">Copy Link</button>
+              </div>
+            </div>
+            <div class="share-row-btns">
+              <button class="btn btn-accent" id="btnShareVerseNative" type="button">Share Verse &amp; Image</button>
+              <button class="btn" id="btnShareVerseCopyText" type="button">Copy Text</button>
+              <button class="btn" id="btnShareVerseDownload" type="button">Download PNG</button>
+            </div>
+            <div class="share-row-btns">
+              <button class="btn" id="btnShareVerseCustomize" type="button">Create / Customize Image...</button>
+              <button class="btn" id="btnShareVerseCompare" type="button">Compare Verse</button>
+            </div>
+            <div class="share-feedback" id="shareVerseFeedback" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span class="muted">Tip: Long-press any verse to open the Share Bar</span>
+        <button class="btn" id="btnShareVerseDone" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create / Share Verse Image Modal (12 exclusive share images + self-hosted OFL fonts + KJVTRUTH wordmark) -->
+  <div class="modal-backdrop hidden" id="verseImageModal">
+    <div class="modal" role="dialog" aria-labelledby="verseImageTitle">
+      <div class="modal-titlebar">
+        <span id="verseImageTitle">Create &amp; Share Verse Image</span>
+        <button class="modal-close" id="btnCloseVerseImage" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="share-modal-layout">
+          <div class="share-preview-col">
+            <div class="share-canvas-wrap">
+              <canvas id="verseImageCanvas" class="share-canvas" width="1080" height="1080" aria-label="Verse image card preview with KJVTRUTH wordmark"></canvas>
+            </div>
+            <div class="share-photo-meta">
+              <span id="verseImagePhotoLabel">Autumn River (1 / 12)</span>
+              <button class="btn btn-sm" id="btnVerseImageNext" type="button">Next Image &rarr;</button>
+            </div>
+            <div>
+              <span class="field-label">Shareable Link:</span>
+              <div class="share-url-row">
+                <input id="edtVerseImageUrl" type="text" class="text-input" readonly aria-label="Verse image share URL">
+                <button class="btn" id="btnVerseImageCopyUrl" type="button">Copy</button>
+              </div>
+            </div>
+          </div>
+          <div class="share-controls-col">
+            <div>
+              <span class="field-label">Share Background (12 exclusive photos):</span>
+              <div class="share-thumb-grid" id="shareThumbGrid"></div>
+            </div>
+            <div>
+              <label for="selShareFont" class="field-label">Font Style (self-hosted OFL):</label>
+              <select id="selShareFont" class="share-select"></select>
+            </div>
+            <div>
+              <span class="field-label">Image Size:</span>
+              <div class="share-row-btns" id="shareSizeBtns">
+                <button class="btn active" data-shsize="square" type="button">Square 1:1</button>
+                <button class="btn" data-shsize="story" type="button">Story 9:16</button>
+                <button class="btn" data-shsize="wide" type="button">Wide 16:9</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-label">Backdrop Overlay:</span>
+              <div class="share-row-btns" id="shareScrimBtns">
+                <button class="btn active" data-shscrim="dark" type="button">Dark Scrim</button>
+                <button class="btn" data-shscrim="light" type="button">Light Scrim</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-label">Text Size (<span id="lblShareScale">100%</span>):</span>
+              <div class="share-range-row">
+                <input id="rngShareScale" type="range" min="75" max="125" step="5" value="100">
+              </div>
+            </div>
+            <div class="share-feedback" id="verseImageFeedback" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="share-row-btns">
+          <button class="btn btn-accent" id="btnVerseImageShare" type="button">Share Image &amp; Link</button>
+          <button class="btn" id="btnVerseImageDownload" type="button">Download PNG</button>
+        </div>
+        <button class="btn" id="btnVerseImageClose" type="button">Close</button>
       </div>
     </div>
   </div>

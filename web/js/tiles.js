@@ -98,10 +98,10 @@ function hashString(str) {
 }
 
 /**
- * Deterministically picks a serene non-religious nature backdrop for a verse
- * using safe scenery/nature keywords, falling back cleanly by reference hash.
+ * Deterministically picks a serene non-religious nature UI backdrop for a verse
+ * from the 12 UI-reserved TILE_PHOTOS, ensuring all 12 rotate cleanly across slots.
  */
-export function matchPhotoForVerse(ref = '', text = '') {
+export function matchPhotoForVerse(ref = '', text = '', slotOffset = 0) {
   const words = new Set(
     String(text || '')
       .toLowerCase()
@@ -109,9 +109,11 @@ export function matchPhotoForVerse(ref = '', text = '') {
       .split(/\s+/)
       .filter(Boolean)
   );
+  const start = ((hashString(ref || text || 'kjvtruth') + Math.max(0, slotOffset | 0)) % TILE_PHOTOS.length);
   let best = null;
   let bestScore = 0;
-  for (const photo of TILE_PHOTOS) {
+  for (let i = 0; i < TILE_PHOTOS.length; i++) {
+    const photo = TILE_PHOTOS[(start + i) % TILE_PHOTOS.length];
     let score = 0;
     for (const kw of photo.keywords) {
       if (words.has(kw)) score++;
@@ -122,7 +124,16 @@ export function matchPhotoForVerse(ref = '', text = '') {
     }
   }
   if (best) return best;
-  return TILE_PHOTOS[hashString(ref || text || 'kjvtruth') % TILE_PHOTOS.length];
+  return TILE_PHOTOS[start];
+}
+
+/**
+ * Returns one of the 12 UI-reserved TILE_PHOTOS by rotation index (guaranteed full 12-photo rotation).
+ */
+export function getRotatedTilePhoto(index = 0) {
+  const n = TILE_PHOTOS.length;
+  const i = ((Number(index) || 0) % n + n) % n;
+  return TILE_PHOTOS[i];
 }
 
 export function getAccentTheme(accentId) {

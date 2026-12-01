@@ -2,6 +2,14 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.0] - 2026-12-01
+
+### Added
+- **Long-Press Verse Share Drawer (`web/css/theme.css`, `web/js/app.js`):** Long-pressing any verse in the Bible reader animates and fades open a full screen-width, `128px`-tall themed Share Bar directly beneath the active verse with **Share Verse**, **Share Image**, and **Compare** buttons, auto-scrolling into view above the bottom bar. If no action is chosen within 5 seconds, the drawer animates/fades back closed while keeping the verse selected so long-pressing again reveals it once more.
+- **12 Exclusive Share Images (`web/img/share/*.jpg`, `web/js/share-image.js`, `web/js/tiles.js`):** Generated 12 brand-new serene non-religious nature photographs reserved exclusively for verse sharing (`autumn-river`, `lavender-valley`, `coastal-cliffs`, `winter-pines`, `emerald-falls`, `aurora-sky`, `redwood-mist`, `canyon-sunset`, `tranquil-pond`, `highland-hills`, `coastal-bay`, `twilight-dusk`), keeping the original 12 `web/img/tiles/*.jpg` photos strictly for the app UI, with full 12-photo rotation across both sets.
+- **Themed Share Verse & Create / Share Verse Image Modals (`web/index.html`, `web/js/share-image.js`, `web/js/app.js`, `web/fonts/`):** Built in-app themed sharing modals using the existing modal system (sitting below `#metroHeader` on mobile with 100% theme-token colors). Supports live `<canvas>` rendering with 7 self-hosted SIL OFL 1.1 script & serif WOFF2 fonts (`Cormorant Garamond`, `Dancing Script`, `Great Vibes`, `Allura`, `Alex Brush`, `Parisienne`, `Sacramento`, zero external font CDNs), Square (`1:1`), Story (`9:16`), and Wide (`16:9`) formats, Dark/Light scrim, text sizing, PNG download, and Web Share API (`navigator.share` with PNG attachment + URL).
+- **`KJVTRUTH` Wordmark & Shared Image URLs (`web/js/share-image.js`, `web/js/app.js`):** Every generated and shared verse image carries the crisp `KJVTRUTH` wordmark + `kjvtruth.org`, and every shared URL encodes the selected share image (e.g. `#/john/3/16?img=aurora-sky`) so opening a shared link jumps straight to the verse and immediately displays that exact shared image with our `KJVTRUTH` wordmark.
+
 ## [2.2.2] - 2026-11-30
 
 ### Fixed
