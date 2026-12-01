@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.1] - 2026-12-01
+
+### Fixed
+- **Mobile Verse Share Bar Bottom Clearance (`web/js/app.js`, `web/css/theme.css`):** Computed the true visible reader bottom against `#metroAppBar` (never `window.innerHeight`) with `safe-area-inset-bottom` clearance, frame-synced scrolling as `#verseShareDrawer` expands `0 → 128px`, and an automatic above-verse fallback (`.verse-share-drawer-above`) when there is insufficient room below — fixing the `~37px` overlap on bottom verses like John 3:36 and Revelation 22:21.
+- **Tap & Long-Press Opening, Close Button, and Accidental-Hit Guard (`web/js/app.js`, `web/css/theme.css`):** Plain tap now selects a verse and opens `#verseShareDrawer` (with tap-toggle on the active verse and `450ms` long-press preserved); added an explicit themed close (`×`) button (`#btnVerseDrawerClose`) on the bar; added scroll-anchor stabilization, a `320ms` slide-open `.ready` pointer guard, and `pointerdown`-origin matching so pressing the next verse never accidentally triggers **Share Image**.
+
 ## [2.3.0] - 2026-12-01
 
 ### Added

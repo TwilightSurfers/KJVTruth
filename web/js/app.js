@@ -918,13 +918,17 @@ async function selectVerse(vIdx, revealInTree = true) {
   updateTreeNodeIcons();
 }
 
-// ---- Long-Press Verse Share Drawer (~128px, 5s auto-dismiss) & Share Modals ----
+// ---- Long-Press & Tap Verse Share Drawer (~128px, 5s auto-dismiss) & Share Modals ----
 const DRAWER_AUTO_CLOSE_MS = 5000;
+const DRAWER_READY_GUARD_MS = 320;
 const LONG_PRESS_MS = 450;
 
 let verseDrawerEl = null;
 let verseDrawerTimer = null;
 let verseDrawerRemoveTimer = null;
+let verseDrawerReadyTimer = null;
+let verseDrawerScrollRaf = 0;
+let verseDrawerOpenVerse = -1;
 let longPressSuppressClick = false;
 let shareRenderSeq = 0;
 
@@ -937,6 +941,19 @@ const shareState = {
   fontScale: 100
 };
 
+function getReaderVisibleBounds(body) {
+  const bodyRect = body.getBoundingClientRect();
+  let top = bodyRect.top;
+  let bottom = bodyRect.bottom;
+  const appBar = $('metroAppBar');
+  if (appBar && getComputedStyle(appBar).display !== 'none') {
+    const abRect = appBar.getBoundingClientRect();
+    if (abRect.top > 0) bottom = Math.min(bottom, abRect.top);
+  }
+  bottom = Math.min(bottom, window.innerHeight);
+  return { top, bottom };
+}
+
 function closeVerseShareDrawer(immediate = false) {
   if (verseDrawerTimer) {
     clearTimeout(verseDrawerTimer);
@@ -946,6 +963,15 @@ function closeVerseShareDrawer(immediate = false) {
     clearTimeout(verseDrawerRemoveTimer);
     verseDrawerRemoveTimer = null;
   }
+  if (verseDrawerReadyTimer) {
+    clearTimeout(verseDrawerReadyTimer);
+    verseDrawerReadyTimer = null;
+  }
+  if (verseDrawerScrollRaf) {
+    cancelAnimationFrame(verseDrawerScrollRaf);
+    verseDrawerScrollRaf = 0;
+  }
+  verseDrawerOpenVerse = -1;
   const el = verseDrawerEl;
   verseDrawerEl = null;
   if (!el) return;
@@ -953,7 +979,7 @@ function closeVerseShareDrawer(immediate = false) {
     el.remove();
     return;
   }
-  el.classList.remove('open');
+  el.classList.remove('open', 'ready');
   verseDrawerRemoveTimer = setTimeout(() => {
     el.remove();
     verseDrawerRemoveTimer = null;
@@ -971,18 +997,43 @@ function openCompareForCurrentVerse() {
   }
 }
 
-async function openVerseShareDrawerForVerse(vIdx) {
+async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
+  const body = $('readerBody');
+  // Preserve tapped verse's screen Y when replacing an existing drawer above it
+  let anchorTop = null;
+  if (opts.preserveAnchor && body) {
+    const targetEl = body.querySelector(`.reader-verse[data-v="${vIdx}"]`);
+    if (targetEl) anchorTop = targetEl.getBoundingClientRect().top;
+  }
+
   closeVerseShareDrawer(true);
   if (vIdx !== curVerse) {
     await selectVerse(vIdx, true);
   }
-  if (!curDetail) return;
-  const body = $('readerBody');
-  const activeEl = body?.querySelector(`.reader-verse[data-v="${curVerse}"]`) || body?.querySelector('.reader-verse.active');
+  if (!curDetail || !body) return;
+  const activeEl = body.querySelector(`.reader-verse[data-v="${curVerse}"]`) || body.querySelector('.reader-verse.active');
   if (!activeEl) return;
 
+  if (anchorTop !== null) {
+    const newTop = activeEl.getBoundingClientRect().top;
+    const delta = newTop - anchorTop;
+    if (Math.abs(delta) > 1) body.scrollTop += delta;
+  }
+
+  const bounds = getReaderVisibleBounds(body);
+  const elRect = activeEl.getBoundingClientRect();
+  const drawerFullH = 140; // 128px drawer + 12px vertical margins
+  const marginBottom = 8;
+
+  // Determine whether scrolling after drawer expansion can keep the whole drawer above #metroAppBar
+  const futureMaxScroll = Math.max(0, (body.scrollHeight + drawerFullH) - body.clientHeight);
+  const scrollHeadroom = Math.max(0, futureMaxScroll - body.scrollTop);
+  const spaceBelowAfterScroll = (bounds.bottom - marginBottom - elRect.bottom) + scrollHeadroom;
+  const spaceAbove = elRect.top - bounds.top;
+  const placeAbove = spaceBelowAfterScroll < drawerFullH && spaceAbove >= drawerFullH;
+
   const drawer = document.createElement('div');
-  drawer.className = 'verse-share-drawer';
+  drawer.className = `verse-share-drawer${placeAbove ? ' verse-share-drawer-above' : ''}`;
   drawer.id = 'verseShareDrawer';
   drawer.setAttribute('role', 'toolbar');
   drawer.setAttribute('aria-label', `Actions for ${curDetail.ref}`);
@@ -991,7 +1042,10 @@ async function openVerseShareDrawerForVerse(vIdx) {
     <div class="verse-share-drawer-inner">
       <div class="verse-share-drawer-head">
         <span class="verse-share-drawer-ref">${escapeHtml(curDetail.ref)}</span>
-        <span class="verse-share-drawer-hint">auto-closes in 5s</span>
+        <div class="verse-share-drawer-head-right">
+          <span class="verse-share-drawer-hint">auto-closes in 5s</span>
+          <button class="verse-drawer-close" id="btnVerseDrawerClose" type="button" aria-label="Close share bar" title="Close">&times;</button>
+        </div>
       </div>
       <div class="verse-share-drawer-actions">
         <button class="verse-drawer-btn" data-dact="shareVerse" type="button">
@@ -1009,12 +1063,31 @@ async function openVerseShareDrawerForVerse(vIdx) {
       </div>
     </div>`;
 
-  activeEl.insertAdjacentElement('afterend', drawer);
+  activeEl.insertAdjacentElement(placeAbove ? 'beforebegin' : 'afterend', drawer);
   verseDrawerEl = drawer;
+  verseDrawerOpenVerse = curVerse;
 
+  // Small explicit close button on the bar itself (immediately responsive)
+  drawer.querySelector('#btnVerseDrawerClose')?.addEventListener('click', e => {
+    e.stopPropagation();
+    closeVerseShareDrawer(false);
+  });
+
+  // Prevent accidental hits on Share Image when pressing/tapping the next verse:
+  // 1) Action buttons stay inert during the slide-open animation (.ready added after 320ms)
+  // 2) Pointer presses must originate on the button itself (keyboard Enter/Space has detail===0)
+  let armedBtn = null;
   drawer.querySelectorAll('[data-dact]').forEach(btn => {
+    const arm = () => {
+      if (drawer.classList.contains('ready')) armedBtn = btn;
+    };
+    btn.addEventListener('pointerdown', arm);
+    btn.addEventListener('touchstart', arm, { passive: true });
     btn.addEventListener('click', e => {
       e.stopPropagation();
+      if (!drawer.classList.contains('ready')) return;
+      if (e.detail > 0 && armedBtn !== btn) return;
+      armedBtn = null;
       const act = btn.dataset.dact;
       closeVerseShareDrawer(true);
       if (act === 'shareVerse') openShareVerseModal();
@@ -1023,17 +1096,49 @@ async function openVerseShareDrawerForVerse(vIdx) {
     });
   });
 
-  requestAnimationFrame(() => {
-    if (verseDrawerEl === drawer) {
-      drawer.classList.add('open');
-      const bodyRect = body.getBoundingClientRect();
-      const elRect = activeEl.getBoundingClientRect();
-      const neededBottom = elRect.bottom + 144;
-      if (neededBottom > bodyRect.bottom) {
-        body.scrollBy({ top: neededBottom - bodyRect.bottom, behavior: 'smooth' });
-      }
+  // Track drawer expansion frame-by-frame so #readerBody scrolls continuously
+  // as max-height grows 0 -> 128px, ensuring zero overlap under #metroAppBar.
+  const keepDrawerInView = () => {
+    if (verseDrawerEl !== drawer) return;
+    const vis = getReaderVisibleBounds(body);
+    const dRect = drawer.getBoundingClientRect();
+    if (dRect.bottom > vis.bottom - marginBottom) {
+      body.scrollTop += Math.ceil(dRect.bottom - (vis.bottom - marginBottom));
+    } else if (dRect.top < vis.top + 4) {
+      body.scrollTop -= Math.ceil((vis.top + 4) - dRect.top);
     }
+  };
+
+  requestAnimationFrame(() => {
+    if (verseDrawerEl !== drawer) return;
+    drawer.classList.add('open');
+    const animStart = performance.now();
+    const stepScroll = now => {
+      if (verseDrawerEl !== drawer) return;
+      keepDrawerInView();
+      if (now - animStart < 340) {
+        verseDrawerScrollRaf = requestAnimationFrame(stepScroll);
+      } else {
+        verseDrawerScrollRaf = 0;
+        // Final fallback: if drawer STILL cannot clear #metroAppBar (e.g. non-scrollable short chapter),
+        // flip it cleanly above the active verse.
+        const vis = getReaderVisibleBounds(body);
+        const dRect = drawer.getBoundingClientRect();
+        if (!placeAbove && dRect.bottom > vis.bottom - 2) {
+          drawer.classList.add('verse-share-drawer-above');
+          activeEl.insertAdjacentElement('beforebegin', drawer);
+          keepDrawerInView();
+        }
+      }
+    };
+    verseDrawerScrollRaf = requestAnimationFrame(stepScroll);
   });
+
+  // Arm the action buttons once the drawer slide-in has finished
+  verseDrawerReadyTimer = setTimeout(() => {
+    verseDrawerReadyTimer = null;
+    if (verseDrawerEl === drawer) drawer.classList.add('ready');
+  }, DRAWER_READY_GUARD_MS);
 
   // Auto-dismiss after 5 seconds if no toolbar action is chosen; verse remains .active
   verseDrawerTimer = setTimeout(() => {
@@ -1070,7 +1175,7 @@ function attachVerseLongPress(el, idx) {
       if (moved) return;
       fired = true;
       longPressSuppressClick = true;
-      openVerseShareDrawerForVerse(idx);
+      openVerseShareDrawerForVerse(idx, { preserveAnchor: true });
     }, LONG_PRESS_MS);
   };
 
@@ -1311,8 +1416,13 @@ function renderReader() {
         longPressSuppressClick = false;
         return;
       }
-      closeVerseShareDrawer(false);
-      if (idx !== curVerse) selectVerse(idx, true);
+      // Don't pop the share bar if the user just dragged to select text on desktop
+      if (window.getSelection && window.getSelection().toString().trim()) return;
+      if (idx === curVerse && verseDrawerEl && verseDrawerOpenVerse === idx) {
+        closeVerseShareDrawer(false);
+        return;
+      }
+      openVerseShareDrawerForVerse(idx, { preserveAnchor: true });
     });
   });
   $('btnPrevChapBot')?.addEventListener('click', actions.prevChapter);
