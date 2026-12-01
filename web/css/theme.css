@@ -136,6 +136,7 @@
 
   --reader-font: 15px;
   --metro-header-h: 82px;
+  --metro-appbar-h: 0px;
   color-scheme: light;
 }
 
@@ -956,6 +957,7 @@ html, body {
   padding: 12px;
   overflow: auto;
   flex: 1;
+  min-height: 0;
   background: var(--dialog-body);
   color: var(--text-primary);
 }
@@ -1128,6 +1130,10 @@ html, body {
     --scrollbar-track: #EFEFEF;
     --scrollbar-thumb: #BDBDBD;
     --scrollbar-thumb-hover: #8E8E8E;
+    --metro-appbar-h: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+  body[data-pivot="start"] {
+    --metro-appbar-h: 0px;
   }
   html.dark, body.dark {
     --accent: var(--metro-accent);
@@ -1556,12 +1562,12 @@ html, body {
     line-height: 1;
   }
 
-  /* Dialogs / Modals sit right below the ONE shared pivot menu on mobile & follow active theme 100% */
+  /* Dialogs / Modals sit strictly between #metroHeader and #metroAppBar on mobile & follow active theme 100% */
   .modal-backdrop {
     top: var(--metro-header-h);
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--metro-appbar-h);
     padding: 12px;
     align-items: flex-start;
   }
@@ -1570,10 +1576,30 @@ html, body {
   .modal-md {
     width: 100%;
     max-width: 100%;
-    max-height: calc(100dvh - var(--metro-header-h) - 24px);
+    max-height: calc(100dvh - var(--metro-header-h) - var(--metro-appbar-h) - 24px);
     border-radius: 0;
     border: 1px solid var(--border-strong);
     border-top: 3px solid var(--metro-accent);
+  }
+  .modal-titlebar {
+    padding: 2px 4px 2px 12px;
+    min-height: 48px;
+  }
+  .modal-close {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  #btnAboutOk {
+    min-width: 64px;
+    min-height: 44px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
   .metro-start-footer {
     margin-top: 18px;

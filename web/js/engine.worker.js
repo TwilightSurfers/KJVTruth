@@ -758,7 +758,7 @@ class KJVEngine {
       if (bookOcc[b] === 0) continue;
       bookRows.push({
         book: b,
-        name: this.books[b].name,
+        name: this.books[b].name === 'Psalm' ? 'Psalms' : this.books[b].name,
         verses: bookVerses[b],
         occ: bookOcc[b],
         pct: pct(bookOcc[b], totalOccurrences),

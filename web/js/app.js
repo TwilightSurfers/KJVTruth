@@ -216,9 +216,17 @@ function showInfoModal(title, message) {
 
 function syncMetroHeaderHeight() {
   const hdr = $('metroHeader');
-  if (!hdr) return;
-  const h = hdr.offsetHeight;
-  if (h > 0) document.documentElement.style.setProperty('--metro-header-h', `${h}px`);
+  if (hdr) {
+    const h = hdr.offsetHeight;
+    if (h > 0) document.documentElement.style.setProperty('--metro-header-h', `${h}px`);
+  }
+  const ab = $('metroAppBar');
+  if (ab && isMobileView() && getComputedStyle(ab).display !== 'none') {
+    const abH = ab.offsetHeight;
+    if (abH > 0) document.documentElement.style.setProperty('--metro-appbar-h', `${abH}px`);
+  } else {
+    document.documentElement.style.setProperty('--metro-appbar-h', '0px');
+  }
 }
 
 function bestCompareTab(detail, preferred = 'similar') {
@@ -2300,6 +2308,9 @@ function wireUI() {
   $('btnCloseInfo')?.addEventListener('click', () => $('infoModal').classList.add('hidden'));
   $('btnAboutOk').addEventListener('click', () => $('aboutModal').classList.add('hidden'));
   $('btnCloseAbout').addEventListener('click', () => $('aboutModal').classList.add('hidden'));
+  $('aboutModal')?.addEventListener('click', e => {
+    if (e.target === $('aboutModal')) $('aboutModal').classList.add('hidden');
+  });
 
   // Share Verse Modal
   $('btnCloseShareVerse')?.addEventListener('click', () => $('shareVerseModal').classList.add('hidden'));
@@ -2407,6 +2418,11 @@ function wireUI() {
 
   // Global keyboard shortcuts
   window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && $('aboutModal') && !$('aboutModal').classList.contains('hidden')) {
+      e.preventDefault();
+      $('aboutModal').classList.add('hidden');
+      return;
+    }
     if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); closeStartScreen(); actions.focusSearch(); }
     else if (e.ctrlKey && e.key.toLowerCase() === 'b') { e.preventDefault(); actions.toggleSaveVerse(); }
     else if (e.ctrlKey && e.key.toLowerCase() === 'd') { e.preventDefault(); settings.darkMode = !settings.darkMode; saveSettings(settings); applyTheme(); }

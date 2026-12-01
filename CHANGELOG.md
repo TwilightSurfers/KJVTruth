@@ -2,6 +2,13 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.5] - 2026-12-01
+
+### Fixed
+- **Mobile Modal Bottom Clearance Above `#metroAppBar` (`web/css/theme.css`, `web/js/app.js`):** Tracked the live visible `#metroAppBar` height (including `safe-area-inset-bottom`) in `--metro-appbar-h` (`0px` when hidden on `Start`) and subtracted it from mobile `.modal-backdrop` and `.modal` `max-height`, so `#aboutModal` (and all other mobile dialogs) stay cleanly above `prev`/`next` with internal body scrolling.
+- **44×44px About Modal Tap Targets & Dismiss Controls (`web/css/theme.css`, `web/js/app.js`):** Enlarged `#btnCloseAbout` (and mobile `.modal-close`) to `44×44px` and `#btnAboutOk` to `64×44px`, and enabled `Escape` key and backdrop tap dismissal on `#aboutModal`.
+- **Counts Summary "Psalms" (`web/js/engine.worker.js`):** Normalized book #19 in `bookRows` to **`Psalms`**, so Counts summary (`Most in one book : ... (Psalms)`), Counts by book, and PDF reports all match the Bible tree and book picker while keeping verse/chapter citations singular (`Psalm 23:1`).
+
 ## [2.3.4] - 2026-12-01
 
 ### Added
