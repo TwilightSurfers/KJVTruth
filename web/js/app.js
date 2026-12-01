@@ -254,6 +254,10 @@ function markChapterRead(chapterIndex) {
 }
 
 function openStartScreen() {
+  if (!isMobileView()) {
+    closeStartScreen();
+    return;
+  }
   document.body.classList.add('start-open');
   updateStartScreenTiles();
   startLiveTileLoop();
@@ -1419,11 +1423,14 @@ function wireUI() {
       if (next !== idx) setMetroPivot(METRO_PIVOTS[next]);
     }
   }, { passive: true });
-  $('btnQuickStart')?.addEventListener('click', openStartScreen);
   $('btnQuickTheme').addEventListener('click', () => {
     settings.darkMode = !settings.darkMode;
     saveSettings(settings);
     applyTheme();
+  });
+  // Strictly keep desktop (> 900px) on the classic Windows/Lazarus shell even after resizing
+  window.matchMedia('(max-width: 900px)').addEventListener('change', e => {
+    if (!e.matches) closeStartScreen();
   });
   $('btnSaveVerse')?.addEventListener('click', actions.toggleSaveVerse);
   $('readerHeader')?.addEventListener('click', openBookPicker);

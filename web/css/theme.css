@@ -480,14 +480,14 @@ body.dark .btn-save-verse.saved { color: #FFD54F; }
   font-weight: 600;
   cursor: pointer;
 }
-.chap-nav-btn:hover { background: var(--bg-btn-hover); border-color: var(--metro-accent); }
+.chap-nav-btn:hover { background: var(--bg-btn-hover); border-color: var(--accent); }
 .chap-nav-btn.chap-nav-next {
   margin-left: auto;
-  background: var(--metro-accent);
+  background: var(--accent);
   color: #FFFFFF;
-  border-color: var(--metro-accent);
+  border-color: var(--accent);
 }
-.chap-nav-btn.chap-nav-next:hover { filter: brightness(1.08); background: var(--metro-accent); }
+.chap-nav-btn.chap-nav-next:hover { filter: brightness(1.08); background: var(--accent); }
 
 /* Quick Book & Chapter Picker Modal */
 .picker-section-title {
@@ -495,7 +495,7 @@ body.dark .btn-save-verse.saved { color: #FFD54F; }
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.8px;
-  color: var(--metro-accent);
+  color: var(--accent);
   margin-bottom: 8px;
 }
 .picker-book-grid {
@@ -517,8 +517,8 @@ body.dark .btn-save-verse.saved { color: #FFD54F; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.picker-book-btn:hover { background: var(--bg-btn-hover); border-color: var(--metro-accent); }
-.picker-book-btn.active { background: var(--metro-accent); color: #FFFFFF; border-color: var(--metro-accent); font-weight: 700; }
+.picker-book-btn:hover { background: var(--bg-btn-hover); border-color: var(--accent); }
+.picker-book-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); font-weight: 700; }
 .picker-chap-head {
   display: flex;
   align-items: center;
@@ -541,8 +541,8 @@ body.dark .btn-save-verse.saved { color: #FFD54F; }
   font-weight: 600;
   cursor: pointer;
 }
-.picker-chap-btn:hover { background: var(--bg-btn-hover); border-color: var(--metro-accent); }
-.picker-chap-btn.active { background: var(--metro-accent); color: #FFFFFF; border-color: var(--metro-accent); }
+.picker-chap-btn:hover { background: var(--bg-btn-hover); border-color: var(--accent); }
+.picker-chap-btn.active { background: var(--accent); color: #FFFFFF; border-color: var(--accent); }
 
 .reader-header, .pane-title {
   padding: 5px 10px;
@@ -846,17 +846,23 @@ body.dark .btn-save-verse.saved { color: #FFD54F; }
 .about-body a { color: var(--text-header); }
 .error-text { color: #D32F2F; font-size: 12px; margin-top: 6px; min-height: 16px; }
 
-/* ---- Windows Phone Metro Mobile UI (<= 900px) ---- */
-.metro-header, .metro-appbar { display: none; }
+/* ---- Windows Phone Metro Mobile UI (strictly <= 900px; Desktop stays pure Windows/Lazarus shell) ---- */
+.metro-header, .metro-appbar, .start-screen { display: none; }
+
+@media (min-width: 901px) {
+  .metro-header, .metro-appbar, .start-screen, body.start-open .start-screen { display: none !important; }
+}
 
 @media (max-width: 900px) {
   :root {
+    --accent: var(--metro-accent);
     --metro-bg: #FFFFFF;
     --metro-bar: #EFEFEF;
     --metro-fg: #111111;
     --metro-dim: #767676;
   }
   body.dark {
+    --accent: var(--metro-accent);
     --metro-bg: #000000;
     --metro-bar: #1F1F1F;
     --metro-fg: #FFFFFF;
@@ -1127,13 +1133,6 @@ body.dark .start-bg::after {
   background: linear-gradient(180deg, rgba(6, 10, 18, 0.72) 0%, rgba(0, 0, 0, 0.86) 100%);
 }
 
-/* Subtle Desktop Shell Photo Atmosphere when shell-photo is enabled */
-body.shell-photo .menubar,
-body.shell-photo .top-panel,
-body.shell-photo .statusbar {
-  background-color: color-mix(in srgb, var(--bg-chrome) 92%, var(--metro-accent) 8%);
-}
-
 .start-inner {
   position: relative;
   z-index: 1;
@@ -1378,7 +1377,7 @@ body.shell-photo .statusbar {
   background: #FFFFFF;
   transition: width 0.35s ease;
 }
-.m-progress-dark .m-progress-fill { background: var(--metro-accent); }
+.m-progress-dark .m-progress-fill { background: var(--accent); }
 .m-swatch-dot {
   width: 18px;
   height: 18px;
@@ -1404,7 +1403,7 @@ body.shell-photo .statusbar {
 .journey-banner {
   padding: 10px 12px;
   background: var(--bg-header);
-  border-left: 4px solid var(--metro-accent);
+  border-left: 4px solid var(--accent);
   margin-bottom: 12px;
 }
 .journey-banner-top {

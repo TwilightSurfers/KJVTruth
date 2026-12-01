@@ -110,9 +110,6 @@
           <button data-toggle="darkMode"><span class="chk"></span><span>Dark Mode</span><kbd>Ctrl+D</kbd></button>
           <button data-toggle="showVerseOfDay"><span class="chk"></span><span>Verse of the Day</span></button>
           <div class="menu-sep"></div>
-          <button data-action="openStartScreen"><span>Start Screen (Metro Tiles)</span></button>
-          <button data-action="openThemeModal"><span>Metro Theme &amp; Backdrop...</span></button>
-          <div class="menu-sep"></div>
           <button data-action="resetLayout"><span>Reset Panel Layout</span></button>
         </div>
       </div>
@@ -129,11 +126,10 @@
         </div>
       </div>
       <div class="menubar-spacer"></div>
-      <button id="btnQuickStart" class="menubar-pill" type="button" title="Open Windows Metro Start Screen">Start</button>
       <button id="btnQuickTheme" class="menubar-pill" type="button" title="Toggle Dark / Light Mode (Ctrl+D)">Dark Mode</button>
     </header>
 
-    <!-- Windows Phone 8.1 / Metro Start Screen (Mobile Default Home + Desktop Toggle) -->
+    <!-- Windows Phone 8.1 / Metro Start Screen (Phone / Mobile Only <= 900px) -->
     <section class="start-screen" id="startScreen" aria-label="KJV Truth Start Screen">
       <div class="start-bg" id="startBg"></div>
       <div class="start-inner">
