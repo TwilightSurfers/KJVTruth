@@ -913,35 +913,32 @@ body.dark .btn-save-verse.saved { color: #FFD54F; }
   }
   .metro-pivots {
     display: flex;
-    flex-wrap: wrap;
-    row-gap: 4px;
-    column-gap: 16px;
-    overflow: visible;
-    padding: 2px 0 4px;
+    gap: 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 2px 6px 0;
   }
+  .metro-pivots::-webkit-scrollbar { display: none; }
   .metro-pivot {
     background: transparent;
     border: 0;
-    padding: 0 0 3px;
+    padding: 0 0 5px;
     font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 20px;
-    font-weight: 300;
-    letter-spacing: -0.2px;
-    line-height: 1.15;
+    font-size: 31px;
+    font-weight: 400;
+    letter-spacing: -0.3px;
+    line-height: 1.1;
     color: var(--metro-dim);
     cursor: pointer;
     white-space: nowrap;
-    border-bottom: 2.5px solid transparent;
-    transition: color 0.15s ease, border-color 0.15s ease;
+    border-bottom: 3px solid transparent;
+    transition: color 0.15s ease;
   }
   .metro-pivot.active {
     color: var(--metro-fg);
     font-weight: 600;
     border-bottom-color: var(--metro-accent);
-  }
-  @media (max-width: 380px) {
-    .metro-pivots { column-gap: 13px; }
-    .metro-pivot { font-size: 18.5px; }
   }
 
   /* Verse of the Day is shown as the hero Live Tile on the Metro Start Screen on mobile */
