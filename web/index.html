@@ -360,7 +360,22 @@
             </div>
           </div>
 
-          <!-- 9. Extensible Ecosystem Modules (rendered dynamically from tiles.js) -->
+          <!-- 9. About KJV Truth (Medium 1x1 Tile — mobile access to About dialog) -->
+          <div class="m-tile m-tile-med m-tile-accent-alt" id="tileAbout" role="button" tabindex="0" aria-label="About KJV Truth">
+            <div class="m-tile-content">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">INFO</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub">Pure Cambridge KJV, credits &amp; source info</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">about</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. Extensible Ecosystem Modules (rendered dynamically from tiles.js) -->
           <div id="ecosystemTiles" class="ecosystem-tiles-slot"></div>
         </div>
       </div>
@@ -664,7 +679,7 @@
         </div>
       </div>
       <div class="modal-footer">
-        <span class="muted">Saved automatically in browser localStorage</span>
+        <button class="btn" id="btnSettingsAbout" type="button">About KJV Truth</button>
         <div>
           <button class="btn btn-accent" id="btnSettingsOk" type="button">OK</button>
           <button class="btn" id="btnSettingsCancel" type="button">Cancel</button>
@@ -776,6 +791,23 @@
       <div class="modal-footer">
         <span></span>
         <button class="btn btn-accent" id="btnThemeOk" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-App Info / Notice Modal (replaces native browser alert()) -->
+  <div class="modal-backdrop hidden" id="infoModal">
+    <div class="modal modal-sm" role="dialog" aria-labelledby="infoModalTitle">
+      <div class="modal-titlebar">
+        <span id="infoModalTitle">KJV Truth</span>
+        <button class="modal-close" id="btnCloseInfo" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="infoModalBody" class="info-modal-text"></p>
+      </div>
+      <div class="modal-footer">
+        <span></span>
+        <button class="btn btn-accent" id="btnInfoOk" type="button">OK</button>
       </div>
     </div>
   </div>

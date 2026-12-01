@@ -757,14 +757,19 @@ html, body {
 /* ---- Tables & Bottom Stats ---- */
 .stats-body {
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 .summary-pre {
   margin: 0;
   padding: 8px 12px;
   flex: 1;
+  min-width: 0;
+  max-width: 100%;
   overflow: auto;
   font-family: Consolas, "Cascadia Mono", monospace;
   font-size: 12.5px;
@@ -773,10 +778,17 @@ html, body {
 }
 .table-wrap {
   flex: 1;
-  overflow: auto;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 .data-table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 12.5px;
 }
@@ -945,6 +957,7 @@ html, body {
 .opt-row input { width: 90px; padding: 4px 6px; background: var(--bg-control); color: var(--text-primary); border: 1px solid var(--border-strong); }
 .about-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .about-body a { color: var(--text-header); }
+.info-modal-text { margin: 4px 0; line-height: 1.55; white-space: pre-wrap; color: var(--text-primary); }
 .error-text { color: var(--text-danger); font-size: 12px; margin-top: 6px; min-height: 16px; }
 
 /* ---- Windows Phone Metro Mobile UI (strictly <= 900px; Desktop stays pure Windows/Lazarus shell) ---- */
@@ -1111,6 +1124,7 @@ html, body {
 
   /* Authentic Windows Phone OS Pivot Strip: single non-wrapping row, right-edge fade, touch swipe */
   .metro-pivots {
+    position: relative;
     display: flex;
     flex-wrap: nowrap;
     align-items: flex-end;
@@ -1120,7 +1134,7 @@ html, body {
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
     scrollbar-width: none;
-    padding: 2px 45vw 5px 0;
+    padding: 2px 92vw 5px 0;
     margin-right: -16px;
     -webkit-mask-image: linear-gradient(to right, var(--tile-fg) 0%, var(--tile-fg) calc(100% - 30px), transparent 100%);
     mask-image: linear-gradient(to right, var(--tile-fg) 0%, var(--tile-fg) calc(100% - 30px), transparent 100%);
@@ -1235,9 +1249,9 @@ html, body {
   body[data-pivot="numbers"] #statsTabs { display: none; }
   .tab-content { padding: 8px 16px 16px; }
   .res-item { padding: 12px 4px; }
-  .table-wrap { padding: 0 8px 12px; }
+  .table-wrap { padding: 0 0 12px; width: 100%; max-width: 100%; overflow-x: auto; }
   .data-table th, .data-table td { padding: 8px 10px; font-size: 13px; }
-  .summary-pre { font-size: 12.5px; padding: 12px 16px 16px; line-height: 1.5; }
+  .summary-pre { font-size: 12.5px; padding: 12px 16px 16px; line-height: 1.5; white-space: pre-wrap; word-break: break-word; overflow-x: hidden; }
 
   /* Flat Windows Phone Metro Bottom App Bar */
   .metro-appbar {

@@ -150,7 +150,7 @@ const sortState = {
 };
 
 const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers'];
-const MODAL_IDS = ['settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal', 'aboutModal'];
+const MODAL_IDS = ['settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal', 'infoModal', 'aboutModal'];
 
 function isMobileView() {
   return window.matchMedia('(max-width: 900px)').matches;
@@ -164,6 +164,12 @@ function showModal(id) {
   closeAllModals();
   syncMetroHeaderHeight();
   $(id)?.classList.remove('hidden');
+}
+
+function showInfoModal(title, message) {
+  if ($('infoModalTitle')) $('infoModalTitle').textContent = title || 'KJV Truth';
+  if ($('infoModalBody')) $('infoModalBody').textContent = message || '';
+  showModal('infoModal');
 }
 
 function syncMetroHeaderHeight() {
@@ -195,9 +201,9 @@ function setMetroPivot(pivot, opts = {}) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
     if (active) {
-      // Scroll ONLY the pivot bar sideways so the active item sits cleanly at the left edge
-      const targetLeft = Math.max(0, btn.offsetLeft - pivotsEl.offsetLeft);
-      pivotsEl.scrollTo({ left: targetLeft, behavior: opts.instant ? 'auto' : 'smooth' });
+      // Because #metroPivots is position: relative with generous end padding,
+      // btn.offsetLeft snaps EVERY item (including 'counts' and '3 & 7') cleanly to the left edge.
+      pivotsEl.scrollTo({ left: Math.max(0, btn.offsetLeft), behavior: opts.instant ? 'auto' : 'smooth' });
     }
   });
   syncMetroHeaderHeight();
@@ -373,9 +379,13 @@ function renderEcosystemTiles() {
       </div>
     </div>`).join('');
   host.querySelectorAll('[data-eco]').forEach(el => {
-    el.addEventListener('click', () => {
+    const openEco = () => {
       const mod = ECOSYSTEM_MODULES.find(x => x.id === el.dataset.eco);
-      if (mod) alert(`${mod.title}\n\n${mod.description}`);
+      if (mod) showInfoModal(mod.title, mod.description);
+    };
+    el.addEventListener('click', openEco);
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEco(); }
     });
   });
 }
@@ -1309,7 +1319,8 @@ const actions = {
       stats: isSearch ? activeSearch : currentStatsData,
       isUserSearch: isSearch,
       searchVerses: isSearch ? activeSearch.displayVerses : [],
-      maxSearchVerses: settings.maxDisplay
+      maxSearchVerses: settings.maxDisplay,
+      onBlocked: (title, msg) => showInfoModal(title, msg)
     });
   },
   exportSettings: () => exportTextFile('kjvtruth-settings.json', JSON.stringify(settings, null, 2)),
@@ -1444,6 +1455,12 @@ function wireUI() {
     if (!el) return;
     el.addEventListener('touchstart', e => {
       if (!isMobileView() || e.touches.length !== 1) return;
+      // Do not hijack sideways scrolling inside wide tables or tab bars
+      const scroller = e.target?.closest?.('.table-wrap, .tabbar');
+      if (scroller && scroller.scrollWidth > scroller.clientWidth + 2) {
+        touchStartX = 0;
+        return;
+      }
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     }, { passive: true });
@@ -1525,6 +1542,7 @@ function wireUI() {
     else setStatsTab('numbers');
   });
   wireTile('tileTheme', () => openThemeModal());
+  wireTile('tileAbout', () => actions.openAbout());
   renderEcosystemTiles();
 
   // Saved Verses & Theme Modals
@@ -1656,6 +1674,7 @@ function wireUI() {
   });
   $('btnCloseSettings').addEventListener('click', closeSettings);
   $('btnSettingsCancel').addEventListener('click', closeSettings);
+  $('btnSettingsAbout')?.addEventListener('click', () => actions.openAbout());
   $('btnSettingsOk').addEventListener('click', async () => {
     settings.highlightRules = cloneRules(draftRules);
     settings.stopWords = Array.from(new Set($('memStops').value.split(/\r?\n/).map(s => s.trim().toLowerCase()).filter(Boolean)));
@@ -1694,7 +1713,9 @@ function wireUI() {
   $('btnGotoCancel').addEventListener('click', () => $('gotoModal').classList.add('hidden'));
   $('btnCloseGoto').addEventListener('click', () => $('gotoModal').classList.add('hidden'));
 
-  // About modal
+  // In-app Info Modal & About Modal
+  $('btnInfoOk')?.addEventListener('click', () => $('infoModal').classList.add('hidden'));
+  $('btnCloseInfo')?.addEventListener('click', () => $('infoModal').classList.add('hidden'));
   $('btnAboutOk').addEventListener('click', () => $('aboutModal').classList.add('hidden'));
   $('btnCloseAbout').addEventListener('click', () => $('aboutModal').classList.add('hidden'));
 
@@ -1711,7 +1732,7 @@ function wireUI() {
       applyLayout();
       await selectVerse(curVerse, false);
     } catch (err) {
-      alert('Could not import settings: ' + err.message);
+      showInfoModal('Import Failed', 'Could not import settings: ' + err.message);
     }
     e.target.value = '';
   });

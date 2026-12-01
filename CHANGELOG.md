@@ -2,6 +2,15 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.2.2] - 2026-11-30
+
+### Fixed
+- **Exact Left-Edge Snap on Every Mobile Pivot (`web/css/theme.css`, `web/js/app.js`):** Added `position: relative` and `92vw` trailing end padding to `#metroPivots` and scrolled directly to `btn.offsetLeft`, so every pivot item — including `counts` and `3 & 7` — snaps flush to the `16px` left edge at both 390 px and 360 px with zero page horizontal scroll.
+- **Zero Native Browser Alerts (`web/index.html`, `web/js/app.js`, `web/js/pdf-export.js`):** Replaced all `window.alert()` calls ("Soon" ecosystem tiles, settings import errors, and blocked report popups) with a themed in-app `#infoModal` using the shared theme tokens.
+- **Themed Research Report Window (`web/js/pdf-export.js`):** Removed hard-coded screen colors (`#1B365D`, `#111`, `#fff`, `#8B0000`, `#F7F8FA`, `#FFF8DC`); the Report window now inherits the active theme and Dark Mode CSS variables on screen and applies clean light ink-friendly tokens only inside `@media print`.
+- **Mobile Table Horizontal Scroll (`web/css/theme.css`, `web/js/app.js`):** Made `3 & 7` and `Counts` tables scroll smoothly sideways inside `.table-wrap` (`width: max-content; min-width: 100%`) without clipping right-hand columns or scrolling the page, and prevented the pivot swipe gesture from hijacking sideways table scrolling.
+- **Mobile Access to About (`web/index.html`, `web/js/app.js`):** Added an **`about`** Metro Start Screen tile (`#tileAbout`) and an **About KJV Truth** button inside the Settings modal footer (`#btnSettingsAbout`).
+
 ## [2.2.1] - 2026-11-30
 
 ### Improved
