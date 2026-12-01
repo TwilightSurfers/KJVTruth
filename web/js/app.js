@@ -652,10 +652,43 @@ function initSplitters() {
   });
 }
 
-// ---- Lazy Bible Tree with Multi-DPI Icons & Dynamic Tooltips ----
+// ---- Lazy Bible Tree with Multi-DPI Desktop Icons + Mobile-Only Metro SVG Icons ----
 const expandedBooks = new Set();
 const expandedChapters = new Set();
 const chapterCache = new Map();
+
+const METRO_TREE_ICONS = {
+  bible: '<svg class="tree-metro-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5h6.5a2.5 2.5 0 0 1 2.5 2.5v11a2 2 0 0 0-2-2H3V5.5zm18 0h-6.5A2.5 2.5 0 0 0 12 8v11a2 2 0 0 1 2-2h7V5.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></svg>',
+  book: '<svg class="tree-metro-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h13v16H5V4zm3 0v16M11 8h4M11 12h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>',
+  chapter: '<svg class="tree-metro-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3zm8 1v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>',
+  verse: '<svg class="tree-metro-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>',
+  selected: '<svg class="tree-metro-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg>',
+  hit: '<svg class="tree-metro-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.5l-5.1 2.7 1-5.7-4.1-4 5.7-.8L12 3.5z" fill="currentColor"/></svg>'
+};
+const METRO_TWIST_SVG = '<svg class="tree-twist-metro" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5L10.5 8l-5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>';
+
+function treeTwistHtml(winGlyph = '') {
+  if (!winGlyph) return '<span class="tree-twist"></span>';
+  return `<span class="tree-twist"><span class="tree-twist-win">${winGlyph}</span>${METRO_TWIST_SVG}</span>`;
+}
+
+function treeIconHtml(winFile, metroKind) {
+  return `<img class="tree-ico-win" src="icons/${winFile}" alt=""><span class="tree-ico-metro tree-ico-${metroKind}" aria-hidden="true">${METRO_TREE_ICONS[metroKind]}</span>`;
+}
+
+function setVerseNodeIcon(el, kind) {
+  const img = el.querySelector('.tree-ico-win') || el.querySelector('img');
+  if (img) {
+    if (kind === 'hit') img.src = 'icons/tree_hit_16.png';
+    else if (kind === 'selected') img.src = 'icons/tree_selected_16.png';
+    else img.src = 'icons/tree_verse_16.png';
+  }
+  const metro = el.querySelector('.tree-ico-metro');
+  if (metro) {
+    metro.className = `tree-ico-metro tree-ico-${kind}`;
+    metro.innerHTML = METRO_TREE_ICONS[kind];
+  }
+}
 
 function buildTreeRoot() {
   const host = $('bibleTree');
@@ -663,10 +696,10 @@ function buildTreeRoot() {
   if (!bibleMeta) return;
 
   const rootRow = document.createElement('div');
-  rootRow.className = 'tree-node';
+  rootRow.className = 'tree-node expanded';
   rootRow.dataset.level = '0';
   rootRow.title = `King James Bible — ${bibleMeta.bookCount} books, ${fmtNum(bibleMeta.chapterCount)} chapters, ${fmtNum(bibleMeta.verseCount)} verses, ${fmtNum(bibleMeta.totalTokens)} words`;
-  rootRow.innerHTML = `<span class="tree-twist">▼</span><img src="icons/tree_bible_16.png" alt=""><span class="tree-text">King James Bible (${fmtNum(bibleMeta.verseCount)} verses)</span>`;
+  rootRow.innerHTML = `${treeTwistHtml('▼')}${treeIconHtml('tree_bible_16.png', 'bible')}<span class="tree-text">King James Bible (${fmtNum(bibleMeta.verseCount)} verses)</span>`;
   host.appendChild(rootRow);
 
   const booksWrap = document.createElement('div');
@@ -678,7 +711,7 @@ function buildTreeRoot() {
     bRow.className = 'tree-node';
     bRow.dataset.level = '1';
     bRow.dataset.book = String(bi);
-    bRow.innerHTML = `<span class="tree-twist">▸</span><img src="icons/tree_book_16.png" alt=""><span class="tree-text">${escapeHtml(bk.name)}</span>`;
+    bRow.innerHTML = `${treeTwistHtml('▸')}${treeIconHtml('tree_book_16.png', 'book')}<span class="tree-text">${escapeHtml(bk.name)}</span>`;
     bRow.addEventListener('mouseenter', () => { bRow.title = bookTooltip(bi); });
     bRow.addEventListener('click', () => toggleBook(bi, bRow, cWrap));
 
@@ -720,7 +753,7 @@ function populateBookChapters(bi, cWrap) {
     cRow.className = 'tree-node';
     cRow.dataset.level = '2';
     cRow.dataset.chap = String(ci);
-    cRow.innerHTML = `<span class="tree-twist">▸</span><img src="icons/tree_chapter_16.png" alt=""><span class="tree-text">Chapter ${c}</span>`;
+    cRow.innerHTML = `${treeTwistHtml('▸')}${treeIconHtml('tree_chapter_16.png', 'chapter')}<span class="tree-text">Chapter ${c}</span>`;
     cRow.addEventListener('mouseenter', () => { cRow.title = chapterTooltip(ci); });
     const vWrap = document.createElement('div');
     vWrap.className = 'tree-children hidden';
@@ -733,15 +766,18 @@ function populateBookChapters(bi, cWrap) {
 
 function toggleBook(bi, bRow, cWrap, forceExpand = false) {
   const open = forceExpand ? true : !expandedBooks.has(bi);
+  const winTwist = bRow.querySelector('.tree-twist-win') || bRow.querySelector('.tree-twist');
   if (open) {
     expandedBooks.add(bi);
     populateBookChapters(bi, cWrap);
     cWrap.classList.remove('hidden');
-    bRow.querySelector('.tree-twist').textContent = '▼';
+    bRow.classList.add('expanded');
+    if (winTwist) winTwist.textContent = '▼';
   } else {
     expandedBooks.delete(bi);
     cWrap.classList.add('hidden');
-    bRow.querySelector('.tree-twist').textContent = '▸';
+    bRow.classList.remove('expanded');
+    if (winTwist) winTwist.textContent = '▸';
   }
 }
 
@@ -759,7 +795,7 @@ async function populateChapterVerses(ci, vWrap) {
     row.dataset.level = '3';
     row.dataset.verse = String(v.index);
     const shortTxt = v.text.length > 72 ? v.text.slice(0, 72) + '...' : v.text;
-    row.innerHTML = `<span class="tree-twist"></span><img src="icons/tree_verse_16.png" alt=""><span class="tree-text">${v.num}  ${escapeHtml(shortTxt)}</span>`;
+    row.innerHTML = `${treeTwistHtml('')}${treeIconHtml('tree_verse_16.png', 'verse')}<span class="tree-text">${v.num}  ${escapeHtml(shortTxt)}</span>`;
     row.title = `${data.ref}:${v.num}\n${v.text}`;
     row.addEventListener('click', () => {
       selectVerse(v.index, false);
@@ -772,15 +808,18 @@ async function populateChapterVerses(ci, vWrap) {
 
 async function toggleChapter(ci, cRow, vWrap, forceExpand = false) {
   const open = forceExpand ? true : !expandedChapters.has(ci);
+  const winTwist = cRow.querySelector('.tree-twist-win') || cRow.querySelector('.tree-twist');
   if (open) {
     expandedChapters.add(ci);
     await populateChapterVerses(ci, vWrap);
     vWrap.classList.remove('hidden');
-    cRow.querySelector('.tree-twist').textContent = '▼';
+    cRow.classList.add('expanded');
+    if (winTwist) winTwist.textContent = '▼';
   } else {
     expandedChapters.delete(ci);
     vWrap.classList.add('hidden');
-    cRow.querySelector('.tree-twist').textContent = '▸';
+    cRow.classList.remove('expanded');
+    if (winTwist) winTwist.textContent = '▸';
   }
 }
 
@@ -813,38 +852,30 @@ function updateTreeNodeIcons() {
   const tree = $('bibleTree');
   tree.querySelectorAll('.tree-node.selected').forEach(el => {
     el.classList.remove('selected');
-    const img = el.querySelector('img');
     const v = Number(el.dataset.verse);
-    if (img) {
-      if (v === firstMatchVerse && settings.highlightFirstInTree) img.src = 'icons/tree_hit_16.png';
-      else img.src = 'icons/tree_verse_16.png';
-    }
+    setVerseNodeIcon(el, (v === firstMatchVerse && settings.highlightFirstInTree) ? 'hit' : 'verse');
   });
   tree.querySelectorAll('.tree-node.first-hit').forEach(el => {
     el.classList.remove('first-hit');
-    const img = el.querySelector('img');
-    if (img && !el.classList.contains('selected')) img.src = 'icons/tree_verse_16.png';
+    if (!el.classList.contains('selected')) setVerseNodeIcon(el, 'verse');
   });
 
   if (firstMatchVerse >= 0 && settings.highlightFirstInTree) {
     const hitEl = tree.querySelector(`.tree-node[data-verse="${firstMatchVerse}"]`);
     if (hitEl) {
       hitEl.classList.add('first-hit');
-      const img = hitEl.querySelector('img');
-      if (img) img.src = 'icons/tree_hit_16.png';
+      setVerseNodeIcon(hitEl, 'hit');
     }
   }
 
   const selEl = tree.querySelector(`.tree-node[data-verse="${curVerse}"]`);
   if (selEl) {
     selEl.classList.add('selected');
-    const img = selEl.querySelector('img');
-    if (img) {
-      // Keep the gold star if selected verse IS the first search match; otherwise show pointer arrow
-      img.src = (curVerse === firstMatchVerse && settings.highlightFirstInTree)
-        ? 'icons/tree_hit_16.png'
-        : 'icons/tree_selected_16.png';
-    }
+    // Keep the star if selected verse IS the first search match; otherwise show pointer chevron
+    setVerseNodeIcon(
+      selEl,
+      (curVerse === firstMatchVerse && settings.highlightFirstInTree) ? 'hit' : 'selected'
+    );
   }
 }
 

@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.2] - 2026-12-01
+
+### Improved
+- **Mobile-Only Windows Phone Metro Bible Tree Icons (`web/js/app.js`, `web/css/theme.css`):** Replaced the legacy Windows PNG icons and triangle twisties in `#bibleTree` on mobile (`<= 900px`) with crisp, flat geometric Metro monochrome SVG icons and rotating thin chevrons (`bible` accent square badge, `book` accent outline/filled active square, `chapter` page glyph, `verse` line glyph, `selected` chevron on accent bar, and `first-hit` star). Every icon dynamically follows all 8 Metro accents + Light/Dark mode via CSS tokens (`0` hardcoded colors) while desktop (`> 900px`) keeps the classic Windows/Lazarus PNG icons untouched.
+
 ## [2.3.1] - 2026-12-01
 
 ### Fixed
