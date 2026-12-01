@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.3] - 2026-12-01
+
+### Fixed
+- **Mobile Bible Tree Touch Targets (`web/css/theme.css`):** Increased mobile `.tree-node` height to `min-height: 46px` (`47px` root, `46px` book/chapter/verse rows) so every tree row comfortably exceeds the `44px` minimum thumb target without affecting desktop tree density.
+- **Book Title "Psalms" (`web/js/app.js`):** Added `bookDisplayName()` so book lists (Bible Tree, Quick Book Picker, and Counts by Book) display **Psalms** instead of `"Psalm"` (inherited from singular `Psalm 1:1` verse lines in `KJV.txt`), while keeping individual verse and chapter references (`Psalm 23:1`, `Psalm 23`) and saved verses/URLs 100% compatible.
+
 ## [2.3.2] - 2026-12-01
 
 ### Improved

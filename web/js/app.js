@@ -68,6 +68,10 @@ function bookSlug(name) {
   return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
+function bookDisplayName(name) {
+  return name === 'Psalm' ? 'Psalms' : String(name || '');
+}
+
 function chapterDisplayName(ci) {
   if (!bibleMeta || ci < 0 || ci >= bibleMeta.chapters.length) return '';
   const ch = bibleMeta.chapters[ci];
@@ -134,7 +138,7 @@ function openBookPicker() {
     if (!host) return;
     host.innerHTML = bibleMeta.books.slice(startIdx, endIdx).map((bk, offset) => {
       const bi = startIdx + offset;
-      return `<button class="picker-book-btn${bi === curBook ? ' active' : ''}" data-bi="${bi}" type="button">${escapeHtml(bk.name)}</button>`;
+      return `<button class="picker-book-btn${bi === curBook ? ' active' : ''}" data-bi="${bi}" type="button">${escapeHtml(bookDisplayName(bk.name))}</button>`;
     }).join('');
     host.querySelectorAll('.picker-book-btn').forEach(btn => {
       btn.addEventListener('click', () => showBookChapters(Number(btn.dataset.bi)));
@@ -143,7 +147,7 @@ function openBookPicker() {
   const showBookChapters = bi => {
     const bk = bibleMeta.books[bi];
     if (!bk) return;
-    $('pickerBookName').textContent = bk.name;
+    $('pickerBookName').textContent = bookDisplayName(bk.name);
     const grid = $('pickerChapGrid');
     let html = '';
     for (let c = 1; c <= bk.chapterCount; c++) {
@@ -711,7 +715,7 @@ function buildTreeRoot() {
     bRow.className = 'tree-node';
     bRow.dataset.level = '1';
     bRow.dataset.book = String(bi);
-    bRow.innerHTML = `${treeTwistHtml('▸')}${treeIconHtml('tree_book_16.png', 'book')}<span class="tree-text">${escapeHtml(bk.name)}</span>`;
+    bRow.innerHTML = `${treeTwistHtml('▸')}${treeIconHtml('tree_book_16.png', 'book')}<span class="tree-text">${escapeHtml(bookDisplayName(bk.name))}</span>`;
     bRow.addEventListener('mouseenter', () => { bRow.title = bookTooltip(bi); });
     bRow.addEventListener('click', () => toggleBook(bi, bRow, cWrap));
 
@@ -727,7 +731,7 @@ function buildTreeRoot() {
 function bookTooltip(bi) {
   const bk = bibleMeta.books[bi];
   const test = bi >= 39 ? 'New Testament' : 'Old Testament';
-  let t = `${bk.name} (${test}) — ${bk.chapterCount} chapters, ${fmtNum(bk.lastVerse - bk.firstVerse + 1)} verses, ${fmtNum(bk.tokenCount)} words`;
+  let t = `${bookDisplayName(bk.name)} (${test}) — ${bk.chapterCount} chapters, ${fmtNum(bk.lastVerse - bk.firstVerse + 1)} verses, ${fmtNum(bk.tokenCount)} words`;
   if (activeSearch && !activeSearch.message && activeSearch.bookOccMap) {
     t += `\nSearch "${activeSearch.query}": ${fmtNum(activeSearch.bookOccMap[bi])} hits in ${fmtNum(activeSearch.bookVersesMap[bi])} verses`;
   }
@@ -1676,7 +1680,7 @@ function renderStats(stats) {
   const bRows = sortRows(stats.bookRows || [], sortState.books, true);
   $('tblBooks').querySelector('tbody').innerHTML = bRows.map(b => `
     <tr class="${b.isTotal ? 'total-row' : ''}">
-      <td>${escapeHtml(b.name)}</td>
+      <td>${escapeHtml(b.isTotal ? b.name : bookDisplayName(b.name))}</td>
       <td class="num">${fmtNum(b.verses)}</td>
       <td class="num">${fmtNum(b.occ)}</td>
       <td class="num">${escapeHtml(b.pct)}</td>
