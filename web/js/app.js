@@ -3,21 +3,21 @@
 import {
   loadSettings, saveSettings, defaultSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=241';
+} from './settings.js?v=242';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=241';
-import { KJVHighlighter, escapeHtml } from './highlighter.js?v=241';
-import { verseOfDayEntry } from './verseofday.js?v=241';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=241';
+} from './local-store.js?v=242';
+import { KJVHighlighter, escapeHtml } from './highlighter.js?v=242';
+import { verseOfDayEntry } from './verseofday.js?v=242';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=242';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=241');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=242');
   return _pdfModPromise;
 }
 
@@ -25,7 +25,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=241');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=242');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -43,7 +43,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=241', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=242', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -1550,8 +1550,9 @@ async function performNativeShare(canvasEl, feedbackEl) {
   if (navigator.share) {
     try {
       const { file } = await sm.canvasToPngFile(canvasEl, curDetail.ref);
-      const payloadWithFile = { title: shareTitle, text: `${shareText}\n${shareUrl}`, url: shareUrl, files: [file] };
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      // Include shareUrl only inside text (not also as `url`) so OS share sheets never print the link twice
+      const payloadWithFile = { title: shareTitle, text: `${shareText}\n${shareUrl}`, files: [file] };
+      if (navigator.canShare && navigator.canShare(payloadWithFile)) {
         await navigator.share(payloadWithFile);
         if (feedbackEl) feedbackEl.textContent = 'Shared verse image & link.';
         return;

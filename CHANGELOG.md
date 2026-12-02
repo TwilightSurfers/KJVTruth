@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.4.1] - 2026-12-02
+
+### Fixed
+- **Eliminated Duplicate Share URL on Native Share (`web/js/app.js`, `web/index.html`, `web/sw.js`):** Removed the redundant `url: shareUrl` field when sharing an image file with `text: "${shareText}\n${shareUrl}"` in `performNativeShare()`, preventing Android, iOS, and Windows share sheets from printing the shareable link twice in both **Share Verse** and **Share Image**.
+
 ## [2.4.0] - 2026-12-02
 
 ### Added
