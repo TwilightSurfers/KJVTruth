@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.3.10] - 2026-12-02
+
+### Fixed
+- **Suppressed Phantom Desktop Tab Bar Scrollbars (`web/css/theme.css`, `web/index.html`):** Fixed the tiny 1px non-scrolling scrollbar that appeared on desktop `.tabbar` strips (`#resultTabs`, `#statsTabs`, `#settingsTabs`) caused by `.tab.active { top: 1px; }` protruding into an `overflow-x: auto` container. Replaced the bottom border with an inset hairline (`box-shadow: inset 0 -1px 0 var(--border)`), kept `.tab.active` flush inside the tab bar (`top: 0`, `scrollHeight === clientHeight`), and suppressed scrollbars (`overflow-y: hidden; scrollbar-width: none; ::-webkit-scrollbar { display: none; }`).
+
 ## [2.3.9] - 2026-12-01
 
 ### Improved
