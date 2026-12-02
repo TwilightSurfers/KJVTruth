@@ -2,6 +2,13 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.4.0] - 2026-12-02
+
+### Added
+- **Sync-Ready Local-First Store (`web/js/local-store.js`, `web/js/app.js`):** Added a deterministic local-first storage layer (`kjvtruth_sync_store_v1`) that auto-migrates existing `savedVerses`, `chaptersRead`, and reading position with zero data loss, tracks per-record `updatedAt` timestamps + delete tombstones, and provides `exportSyncSnapshot()` / `mergeSyncSnapshot()` ready for two-way Cloudflare D1 sync (also included in JSON settings backup/restore).
+- **Per-Verse Color Highlights (`web/js/app.js`, `web/css/theme.css`, `web/index.html`):** Added 5 Light/Dark theme-tuned Metro verse highlight colors (`Gold`, `Mint`, `Sky`, `Rose`, `Violet`) + `clear` directly inside the verse action drawer, plus a dedicated **Highlights** tab alongside **Saved Verses** inside the Saved Verses, Highlights & Journey modal.
+- **Installable Offline-First PWA (`web/manifest.webmanifest`, `web/sw.js`, `web/icons/pwa-*.png`, `web/_headers`, `web/index.html`):** Added Metro Cobalt PWA icons (`192×192`, `512×512`, and `512×512` maskable), `manifest.webmanifest`, install triggers (`beforeinstallprompt`), online/offline status feedback, and a CSP-safe Service Worker (`web/sw.js`) that caches immutable Bible data (`KJV.txt`, `xrefs.bin`, fonts, images) separately from the app shell and bypasses `/api/*` for upcoming auth & sync endpoints.
+
 ## [2.3.10] - 2026-12-02
 
 ### Fixed

@@ -3,15 +3,21 @@
 import {
   loadSettings, saveSettings, defaultSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=239';
-import { KJVHighlighter, escapeHtml } from './highlighter.js?v=239';
-import { verseOfDayEntry } from './verseofday.js?v=239';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=239';
+} from './settings.js?v=241';
+import {
+  VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
+  listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
+  markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
+  exportSyncSnapshot, mergeSyncSnapshot
+} from './local-store.js?v=241';
+import { KJVHighlighter, escapeHtml } from './highlighter.js?v=241';
+import { verseOfDayEntry } from './verseofday.js?v=241';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=241';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=239');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=241');
   return _pdfModPromise;
 }
 
@@ -19,7 +25,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=239');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=241');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -37,7 +43,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=239', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=241', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -120,6 +126,12 @@ async function onXRefsReady(info) {
 
 // ---- Application State ----
 let settings = loadSettings();
+const syncStore = loadSyncStore(settings);
+// Keep legacy settings arrays mirrored from the sync-ready local store
+settings.savedVerses = listActiveBookmarks(syncStore);
+settings.chaptersRead = listChaptersRead(syncStore);
+let deferredInstallPrompt = null;
+let activeSavedModalTab = 'saved';
 let bibleMeta = null;           // { books, chapters, verseCount, totalTokens, xrefCount }
 let curVerse = 0;
 let votdVerse = -1;
@@ -391,15 +403,14 @@ function applyTheme() {
   syncMetroHeaderHeight();
 }
 
-// ---- Windows Phone Metro Start Screen, Saved Verses & Reading Journey ----
+// ---- Windows Phone Metro Start Screen, Saved Verses, Highlights & Reading Journey ----
 function ensureUserCollections() {
-  if (!Array.isArray(settings.savedVerses)) settings.savedVerses = [];
-  if (!Array.isArray(settings.chaptersRead)) settings.chaptersRead = [];
+  settings.savedVerses = listActiveBookmarks(syncStore);
+  settings.chaptersRead = listChaptersRead(syncStore);
 }
 
 function isVerseSaved(ref) {
-  ensureUserCollections();
-  return Boolean(ref && settings.savedVerses.includes(ref));
+  return isBookmarked(syncStore, ref);
 }
 
 function updateSaveVerseButton() {
@@ -411,12 +422,25 @@ function updateSaveVerseButton() {
 }
 
 function markChapterRead(chapterIndex) {
-  ensureUserCollections();
   if (typeof chapterIndex !== 'number' || chapterIndex < 0) return;
-  if (!settings.chaptersRead.includes(chapterIndex)) {
-    settings.chaptersRead.push(chapterIndex);
+  if (markChapterVisited(syncStore, chapterIndex)) {
+    settings.chaptersRead = listChaptersRead(syncStore);
     saveSettings(settings);
   }
+}
+
+function applyVerseHighlightDom(vIdx, color) {
+  const el = $('readerBody')?.querySelector(`.reader-verse[data-v="${vIdx}"]`);
+  if (!el) return;
+  if (color) el.dataset.vhl = color;
+  else delete el.dataset.vhl;
+}
+
+function setSavedModalTab(tabName) {
+  activeSavedModalTab = tabName === 'highlights' ? 'highlights' : 'saved';
+  $('savedModalTabs')?.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.svtab === activeSavedModalTab));
+  $('savedCardsList')?.classList.toggle('hidden', activeSavedModalTab !== 'saved');
+  $('highlightCardsList')?.classList.toggle('hidden', activeSavedModalTab !== 'highlights');
 }
 
 function openStartScreen() {
@@ -576,7 +600,7 @@ function updateStartScreenTiles() {
   if ($('tileJourneyBar')) $('tileJourneyBar').style.width = `${Math.max(readCount > 0 ? 3 : 0, pct)}%`;
 }
 
-async function openSavedVersesModal() {
+async function openSavedVersesModal(initialTab = null) {
   ensureUserCollections();
   const totalChaps = bibleMeta?.chapterCount || 1189;
   const readCount = settings.chaptersRead.length;
@@ -584,6 +608,13 @@ async function openSavedVersesModal() {
   $('savedJourneyText').textContent = `${fmtNum(readCount)} / ${fmtNum(totalChaps)} chapters visited (${pct}%)`;
   $('savedJourneyBar').style.width = `${Math.min(100, (readCount / totalChaps) * 100)}%`;
 
+  const highlights = listActiveHighlights(syncStore);
+  if ($('cntSavedModal')) $('cntSavedModal').textContent = String(settings.savedVerses.length);
+  if ($('cntHighlightsModal')) $('cntHighlightsModal').textContent = String(highlights.length);
+  if (initialTab) setSavedModalTab(initialTab);
+  else setSavedModalTab(activeSavedModalTab);
+
+  // 1. Saved Verses cards
   const host = $('savedCardsList');
   if (settings.savedVerses.length === 0) {
     host.innerHTML = '<div class="empty-msg">No saved verses yet. Tap <strong>&#9734; Save</strong> in the reader (or press <strong>Ctrl+B</strong>) to save any verse to your collection.</div>';
@@ -615,11 +646,12 @@ async function openSavedVersesModal() {
         const act = e.target?.dataset?.sact || 'open';
         if (act === 'remove') {
           e.stopPropagation();
-          settings.savedVerses = settings.savedVerses.filter(r => r !== ref);
+          setBookmark(syncStore, ref, false);
+          ensureUserCollections();
           saveSettings(settings);
           updateSaveVerseButton();
           updateStartScreenTiles();
-          openSavedVersesModal();
+          openSavedVersesModal('saved');
         } else if (act === 'copy') {
           e.stopPropagation();
           const txt = card.querySelector('.saved-card-text')?.textContent || '';
@@ -633,6 +665,60 @@ async function openSavedVersesModal() {
         }
       });
     });
+  }
+
+  // 2. Highlighted Verses cards
+  const hlHost = $('highlightCardsList');
+  if (hlHost) {
+    if (highlights.length === 0) {
+      hlHost.innerHTML = '<div class="empty-msg">No highlighted verses yet. Tap or click any verse in the reader and pick one of the 5 Metro highlight colors.</div>';
+    } else {
+      const colorMap = Object.fromEntries(VERSE_HIGHLIGHT_COLORS.map(c => [c.id, c]));
+      const hlCards = await Promise.all(highlights.map(async h => {
+        const parsed = await callWorker('parseRef', { ref: h.ref });
+        let text = '';
+        if (parsed.verseIndex >= 0) {
+          const info = await callWorker('getVerseText', { verseIndex: parsed.verseIndex });
+          text = info.text || '';
+        }
+        const photo = matchPhotoForVerse(h.ref, text, 2);
+        const col = colorMap[h.color] || VERSE_HIGHLIGHT_COLORS[0];
+        return `
+          <div class="saved-card" data-ref="${escapeHtml(h.ref)}" data-v="${parsed.verseIndex}" style="background-image:url('${escapeHtml(photo.file)}');border-left:4px solid ${col.swatch}">
+            <div class="saved-card-ref hl-card-badge"><span class="hl-card-dot" style="background:${col.swatch}"></span>${escapeHtml(h.ref)} &middot; ${escapeHtml(col.name)}</div>
+            <div class="saved-card-text">&ldquo;${escapeHtml(text)}&rdquo;</div>
+            <div class="saved-card-actions">
+              <button class="saved-card-btn" data-hact="open" type="button">Open</button>
+              <button class="saved-card-btn" data-hact="copy" type="button">Copy</button>
+              <button class="saved-card-btn" data-hact="clear" type="button">Clear</button>
+            </div>
+          </div>`;
+      }));
+      hlHost.innerHTML = hlCards.join('');
+      hlHost.querySelectorAll('.saved-card').forEach(card => {
+        const ref = card.dataset.ref;
+        const vIdx = Number(card.dataset.v);
+        card.addEventListener('click', async e => {
+          const act = e.target?.dataset?.hact || 'open';
+          if (act === 'clear') {
+            e.stopPropagation();
+            setVerseHighlight(syncStore, ref, null);
+            if (vIdx >= 0) applyVerseHighlightDom(vIdx, null);
+            openSavedVersesModal('highlights');
+          } else if (act === 'copy') {
+            e.stopPropagation();
+            const txt = card.querySelector('.saved-card-text')?.textContent || '';
+            navigator.clipboard?.writeText(`${ref} ${txt}`);
+            $('statusMain').textContent = `Copied ${ref} to clipboard`;
+          } else if (vIdx >= 0) {
+            $('savedModal').classList.add('hidden');
+            closeStartScreen();
+            await selectVerse(vIdx, true);
+            if (isMobileView()) setMetroPivot('read');
+          }
+        });
+      });
+    }
   }
   showModal('savedModal');
 }
@@ -1001,6 +1087,7 @@ async function selectVerse(vIdx, revealInTree = true, opts = {}) {
   settings.lastBook = detail.book;
   settings.lastChapter = detail.chapterNum;
   settings.lastVerse = detail.verseNum;
+  updateLastPosition(syncStore, detail.book, detail.chapterNum, detail.verseNum);
   markChapterRead(detail.chapterIndex);
   saveSettings(settings);
 
@@ -1154,7 +1241,7 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
 
   const bounds = getReaderVisibleBounds(body);
   const elRect = activeEl.getBoundingClientRect();
-  const drawerFullH = 140; // 128px drawer + 12px vertical margins
+  const drawerFullH = 176; // 164px drawer + 12px vertical margins
   const marginBottom = 8;
 
   // Determine whether scrolling after drawer expansion can keep the whole drawer above #metroAppBar
@@ -1163,6 +1250,12 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
   const spaceBelowAfterScroll = (bounds.bottom - marginBottom - elRect.bottom) + scrollHeadroom;
   const spaceAbove = elRect.top - bounds.top;
   const placeAbove = spaceBelowAfterScroll < drawerFullH && spaceAbove >= drawerFullH;
+
+  const curVhl = getVerseHighlight(syncStore, curDetail.ref);
+  const swatchesHtml = VERSE_HIGHLIGHT_COLORS.map(c => `
+    <button class="vhl-swatch${curVhl === c.id ? ' active' : ''}" data-vhlcol="${c.id}" type="button"
+            style="background:${c.swatch}" title="Highlight ${c.name}" aria-label="Highlight ${c.name}"
+            aria-pressed="${curVhl === c.id ? 'true' : 'false'}"></button>`).join('');
 
   const drawer = document.createElement('div');
   drawer.className = `verse-share-drawer${placeAbove ? ' verse-share-drawer-above' : ''}`;
@@ -1181,6 +1274,11 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
           <span class="verse-share-drawer-hint">auto-closes in <span class="verse-drawer-sec" id="lblVerseDrawerSec">5s</span></span>
           <button class="verse-drawer-close" id="btnVerseDrawerClose" type="button" aria-label="Close share bar" title="Close">&times;</button>
         </div>
+      </div>
+      <div class="verse-drawer-hl-row" role="group" aria-label="Highlight verse color">
+        <span class="verse-drawer-hl-lbl">highlight</span>
+        ${swatchesHtml}
+        <button class="vhl-clear-btn${curVhl ? '' : ' hidden'}" id="btnVerseDrawerClearHl" type="button" title="Clear highlight">clear</button>
       </div>
       <div class="verse-share-drawer-actions">
         <button class="verse-drawer-btn" data-dact="shareVerse" type="button">
@@ -1277,23 +1375,66 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
 
   // Live 5 -> 4 -> 3 -> 2 -> 1s countdown and auto-dismiss after 5 seconds (verse remains .active)
   const totalSecs = Math.max(1, Math.round(DRAWER_AUTO_CLOSE_MS / 1000));
-  const startedAt = Date.now();
   const secEl = drawer.querySelector('#lblVerseDrawerSec');
-  if (secEl) secEl.textContent = `${totalSecs}s`;
-  verseDrawerCountdownInterval = setInterval(() => {
-    if (verseDrawerEl !== drawer) {
-      clearInterval(verseDrawerCountdownInterval);
-      verseDrawerCountdownInterval = null;
-      return;
+  const armAutoClose = () => {
+    if (verseDrawerTimer) clearTimeout(verseDrawerTimer);
+    if (verseDrawerCountdownInterval) clearInterval(verseDrawerCountdownInterval);
+    const startedAt = Date.now();
+    if (secEl) secEl.textContent = `${totalSecs}s`;
+    const fillEl = drawer.querySelector('.verse-drawer-timer-fill');
+    if (fillEl) {
+      fillEl.style.animation = 'none';
+      void fillEl.offsetWidth;
+      fillEl.style.animation = '';
     }
-    const elapsedMs = Date.now() - startedAt;
-    const remaining = Math.max(1, Math.ceil((DRAWER_AUTO_CLOSE_MS - elapsedMs) / 1000));
-    if (secEl) secEl.textContent = `${remaining}s`;
-  }, 200);
+    verseDrawerCountdownInterval = setInterval(() => {
+      if (verseDrawerEl !== drawer) {
+        clearInterval(verseDrawerCountdownInterval);
+        verseDrawerCountdownInterval = null;
+        return;
+      }
+      const elapsedMs = Date.now() - startedAt;
+      const remaining = Math.max(1, Math.ceil((DRAWER_AUTO_CLOSE_MS - elapsedMs) / 1000));
+      if (secEl) secEl.textContent = `${remaining}s`;
+    }, 200);
+    verseDrawerTimer = setTimeout(() => {
+      if (verseDrawerEl === drawer) closeVerseShareDrawer(false);
+    }, DRAWER_AUTO_CLOSE_MS);
+  };
 
-  verseDrawerTimer = setTimeout(() => {
-    if (verseDrawerEl === drawer) closeVerseShareDrawer(false);
-  }, DRAWER_AUTO_CLOSE_MS);
+  // Wire 5 Metro verse-highlight swatches + clear button
+  const syncDrawerSwatches = nextColor => {
+    drawer.querySelectorAll('.vhl-swatch').forEach(sw => {
+      const on = sw.dataset.vhlcol === nextColor;
+      sw.classList.toggle('active', on);
+      sw.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    drawer.querySelector('#btnVerseDrawerClearHl')?.classList.toggle('hidden', !nextColor);
+  };
+  drawer.querySelectorAll('.vhl-swatch').forEach(sw => {
+    sw.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!curDetail) return;
+      const nextColor = setVerseHighlight(syncStore, curDetail.ref, sw.dataset.vhlcol);
+      applyVerseHighlightDom(curVerse, nextColor);
+      syncDrawerSwatches(nextColor);
+      $('statusMain').textContent = nextColor
+        ? `Highlighted ${curDetail.ref} (${nextColor}) — saved on device`
+        : `Cleared highlight on ${curDetail.ref}`;
+      armAutoClose();
+    });
+  });
+  drawer.querySelector('#btnVerseDrawerClearHl')?.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!curDetail) return;
+    setVerseHighlight(syncStore, curDetail.ref, null);
+    applyVerseHighlightDom(curVerse, null);
+    syncDrawerSwatches(null);
+    $('statusMain').textContent = `Cleared highlight on ${curDetail.ref}`;
+    armAutoClose();
+  });
+
+  armAutoClose();
 }
 
 function attachVerseLongPress(el, idx) {
@@ -1549,10 +1690,13 @@ function renderReader() {
   if ($('btnNextChapTop')) $('btnNextChapTop').disabled = ci >= totalChaps - 1;
 
   const body = $('readerBody');
-  const versesHtml = ch.verses.map(v => `
-    <div class="reader-verse${v.index === curVerse ? ' active' : ''}" data-v="${v.index}">
+  const versesHtml = ch.verses.map(v => {
+    const vhl = getVerseHighlight(syncStore, `${ch.ref}:${v.num}`);
+    return `
+    <div class="reader-verse${v.index === curVerse ? ' active' : ''}" data-v="${v.index}"${vhl ? ` data-vhl="${vhl}"` : ''}>
       <span class="vnum">${v.num}</span>${hlReader.highlightText(v.text)}
-    </div>`).join('');
+    </div>`;
+  }).join('');
 
   const prevName = ci > 0 ? chapterDisplayName(ci - 1) : '';
   const nextName = ci < totalChaps - 1 ? chapterDisplayName(ci + 1) : '';
@@ -1945,15 +2089,13 @@ const actions = {
   createVerseImage: () => openVerseImageModal(),
   toggleSaveVerse: () => {
     if (!curDetail) return;
-    ensureUserCollections();
     const ref = curDetail.ref;
-    if (settings.savedVerses.includes(ref)) {
-      settings.savedVerses = settings.savedVerses.filter(r => r !== ref);
-      $('statusMain').textContent = `Removed ${ref} from Saved Verses`;
-    } else {
-      settings.savedVerses.unshift(ref);
-      $('statusMain').textContent = `Saved ${ref} to Saved Verses`;
-    }
+    const nextSaved = !isBookmarked(syncStore, ref);
+    setBookmark(syncStore, ref, nextSaved);
+    ensureUserCollections();
+    $('statusMain').textContent = nextSaved
+      ? `Saved ${ref} to Saved Verses`
+      : `Removed ${ref} from Saved Verses`;
     saveSettings(settings);
     updateSaveVerseButton();
     updateStartScreenTiles();
@@ -2019,7 +2161,8 @@ const actions = {
   },
   exportSettings: async () => {
     const { exportTextFile } = await loadPdfModule();
-    exportTextFile('kjvtruth-settings.json', JSON.stringify(settings, null, 2));
+    const bundle = { ...settings, syncSnapshot: exportSyncSnapshot(syncStore) };
+    exportTextFile('kjvtruth-settings.json', JSON.stringify(bundle, null, 2));
   },
   importSettings: () => $('fileImportSettings').click()
 };
@@ -2226,12 +2369,48 @@ function wireUI() {
   });
   renderEcosystemTiles();
 
-  // Saved Verses & Theme Modals
+  // Saved Verses, Highlights & Theme Modals
+  $('savedModalTabs')?.querySelectorAll('.tab').forEach(b => {
+    b.addEventListener('click', () => setSavedModalTab(b.dataset.svtab));
+  });
   $('btnCloseSaved')?.addEventListener('click', () => $('savedModal').classList.add('hidden'));
   $('btnSavedOk')?.addEventListener('click', () => $('savedModal').classList.add('hidden'));
   $('btnSaveCurrentFromModal')?.addEventListener('click', () => {
     actions.toggleSaveVerse();
-    openSavedVersesModal();
+    openSavedVersesModal('saved');
+  });
+
+  // PWA Install App triggers (shown only when browser fires beforeinstallprompt)
+  const triggerInstall = async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch {}
+    deferredInstallPrompt = null;
+    $('btnInstallApp')?.classList.add('hidden');
+    $('btnFooterInstall')?.classList.add('hidden');
+    $('sepFooterInstall')?.classList.add('hidden');
+  };
+  $('btnInstallApp')?.addEventListener('click', triggerInstall);
+  $('btnFooterInstall')?.addEventListener('click', triggerInstall);
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    $('btnInstallApp')?.classList.remove('hidden');
+    $('btnFooterInstall')?.classList.remove('hidden');
+    $('sepFooterInstall')?.classList.remove('hidden');
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    $('btnInstallApp')?.classList.add('hidden');
+    $('btnFooterInstall')?.classList.add('hidden');
+    $('sepFooterInstall')?.classList.add('hidden');
+    $('statusMain').textContent = 'KJV Truth installed — works completely offline!';
+  });
+  window.addEventListener('offline', () => {
+    $('statusMain').textContent = 'Offline mode — Bible text, highlights & progress saved on device';
+  });
+  window.addEventListener('online', () => {
+    if (curDetail) $('statusMain').textContent = `Back online — ${curDetail.ref}`;
   });
   $('btnCloseTheme')?.addEventListener('click', () => $('themeModal').classList.add('hidden'));
   $('btnThemeOk')?.addEventListener('click', () => $('themeModal').classList.add('hidden'));
@@ -2493,13 +2672,19 @@ function wireUI() {
     }
   });
 
-  // Import settings JSON
+  // Import settings JSON (merges sync-ready bookmarks, highlights & progress cleanly)
   $('fileImportSettings').addEventListener('change', async e => {
     const f = e.target.files?.[0];
     if (!f) return;
     try {
       const imported = JSON.parse(await f.text());
-      settings = { ...defaultSettings(), ...imported };
+      const { syncSnapshot, ...restSettings } = imported || {};
+      if (syncSnapshot && typeof syncSnapshot === 'object') {
+        mergeSyncSnapshot(syncStore, syncSnapshot);
+      }
+      settings = { ...defaultSettings(), ...restSettings };
+      ensureUserCollections();
+      touchSettings(syncStore);
       saveSettings(settings);
       await callWorker('setStopWords', { stopWords: settings.stopWords });
       applyTheme();
@@ -2690,4 +2875,15 @@ async function boot() {
   }
 }
 
+// Register Offline-First PWA Service Worker
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Non-fatal in private browsing or restricted contexts
+    });
+  });
+}
+
 boot();
+registerServiceWorker();

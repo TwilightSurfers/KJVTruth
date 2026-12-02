@@ -1,0 +1,32 @@
+{
+  "name": "KJV Truth — King James Bible Study",
+  "short_name": "KJV Truth",
+  "description": "Free offline-ready King James Bible (Pure Cambridge Edition) study app with instant search, exact word counts, cross-references, verse highlights, and 3 & 7 analysis.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111111",
+  "theme_color": "#1BA1E2",
+  "categories": ["books", "education", "reference"],
+  "icons": [
+    {
+      "src": "icons/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/pwa-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
