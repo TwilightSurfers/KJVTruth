@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.4.4] - 2026-12-03
+
+### Fixed
+- **Pure-White Light-Mode Pivot Edge Blend (`web/css/theme.css`, `web/index.html`, `web/sw.js`):** Replaced the cool-gray gradient stops on `.metro-pivots-wrap::before` and `::after` in Light Mode with pure white (`rgba(255, 255, 255, ...)`) so scrolled pivot text blurs and dissolves seamlessly into the crisp white header background with zero visible gray shading (Dark Mode continues blending cleanly into pure black).
+
 ## [2.4.3] - 2026-12-03
 
 ### Improved

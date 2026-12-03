@@ -3,21 +3,21 @@
 import {
   loadSettings, saveSettings, defaultSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=244';
+} from './settings.js?v=245';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=244';
-import { KJVHighlighter, escapeHtml } from './highlighter.js?v=244';
-import { verseOfDayEntry } from './verseofday.js?v=244';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=244';
+} from './local-store.js?v=245';
+import { KJVHighlighter, escapeHtml } from './highlighter.js?v=245';
+import { verseOfDayEntry } from './verseofday.js?v=245';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=245';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=244');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=245');
   return _pdfModPromise;
 }
 
@@ -25,7 +25,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=244');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=245');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -43,7 +43,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=244', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=245', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
