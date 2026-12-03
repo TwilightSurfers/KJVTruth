@@ -3,21 +3,21 @@
 import {
   loadSettings, saveSettings, defaultSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=243';
+} from './settings.js?v=244';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=243';
-import { KJVHighlighter, escapeHtml } from './highlighter.js?v=243';
-import { verseOfDayEntry } from './verseofday.js?v=243';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=243';
+} from './local-store.js?v=244';
+import { KJVHighlighter, escapeHtml } from './highlighter.js?v=244';
+import { verseOfDayEntry } from './verseofday.js?v=244';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=244';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=243');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=244');
   return _pdfModPromise;
 }
 
@@ -25,7 +25,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=243');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=244');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -43,7 +43,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=243', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=244', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -347,6 +347,7 @@ function setMetroPivot(pivot, opts = {}) {
     updateStartScreenTiles();
     startLiveTileLoop();
   } else if (pivot === 'read') {
+    readerScrollFollowMuteUntil = Date.now() + 350;
     requestAnimationFrame(() => {
       $('readerBody')?.querySelector('.reader-verse.active')?.scrollIntoView({ block: 'center' });
     });
@@ -1077,11 +1078,11 @@ async function selectVerse(vIdx, revealInTree = true, opts = {}) {
   });
   if (seq !== selectSeq) return;
 
-  const sameRenderedChapter = opts.preserveReaderIfSame &&
+  const sameRenderedChapter =
     curDetail &&
     curDetail.chapterIndex === detail.chapterIndex &&
-    curDetail.verseIndex === detail.verseIndex &&
-    $('readerBody')?.querySelectorAll('.reader-verse').length > 0;
+    $('readerBody')?.querySelectorAll('.reader-verse').length > 0 &&
+    ((opts.preserveReaderIfSame && curDetail.verseIndex === detail.verseIndex) || opts.keepReaderDom);
 
   curDetail = detail;
   settings.lastBook = detail.book;
@@ -1132,8 +1133,8 @@ async function selectVerse(vIdx, revealInTree = true, opts = {}) {
   updateTreeNodeIcons();
 }
 
-// ---- Long-Press & Tap Verse Share Drawer (~128px, 5s auto-dismiss) & Share Modals ----
-const DRAWER_AUTO_CLOSE_MS = 5000;
+// ---- Long-Press & Tap Verse Share Drawer (7s auto-dismiss + stick pin) & Mobile Scroll-Follow ----
+const DRAWER_AUTO_CLOSE_MS = 7000;
 const DRAWER_READY_GUARD_MS = 320;
 const LONG_PRESS_MS = 450;
 
@@ -1144,8 +1145,14 @@ let verseDrawerRemoveTimer = null;
 let verseDrawerReadyTimer = null;
 let verseDrawerScrollRaf = 0;
 let verseDrawerOpenVerse = -1;
+let verseDrawerPinned = false;
 let longPressSuppressClick = false;
 let shareRenderSeq = 0;
+
+// Mobile-only scroll-follow active verse state
+let readerScrollFollowRaf = 0;
+let readerScrollSyncTimer = null;
+let readerScrollFollowMuteUntil = 0;
 
 const shareState = {
   verseIndex: -1,
@@ -1191,6 +1198,7 @@ function closeVerseShareDrawer(immediate = false) {
     verseDrawerScrollRaf = 0;
   }
   verseDrawerOpenVerse = -1;
+  verseDrawerPinned = false;
   const el = verseDrawerEl;
   verseDrawerEl = null;
   if (!el) return;
@@ -1265,13 +1273,16 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
   drawer.innerHTML = `
     <div class="verse-share-drawer-timer" aria-hidden="true">
       <div class="verse-drawer-metro-dots"><span></span><span></span><span></span><span></span><span></span></div>
-      <div class="verse-drawer-timer-fill"></div>
     </div>
     <div class="verse-share-drawer-inner">
       <div class="verse-share-drawer-head">
         <span class="verse-share-drawer-ref">${escapeHtml(curDetail.ref)}</span>
         <div class="verse-share-drawer-head-right">
-          <span class="verse-share-drawer-hint">auto-closes in <span class="verse-drawer-sec" id="lblVerseDrawerSec">5s</span></span>
+          <span class="verse-share-drawer-hint" id="lblVerseDrawerHint">closes in <span class="verse-drawer-sec" id="lblVerseDrawerSec">7s</span></span>
+          <label class="verse-drawer-stick" title="Keep share bar open">
+            <input id="chkVerseDrawerStick" type="checkbox">
+            <span>stick</span>
+          </label>
           <button class="verse-drawer-close" id="btnVerseDrawerClose" type="button" aria-label="Close share bar" title="Close">&times;</button>
         </div>
       </div>
@@ -1373,22 +1384,31 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
     if (verseDrawerEl === drawer) drawer.classList.add('ready');
   }, DRAWER_READY_GUARD_MS);
 
-  // Live 5 -> 4 -> 3 -> 2 -> 1s countdown and auto-dismiss after 5 seconds (verse remains .active)
+  // Live 7 -> 6 -> 5 -> 4 -> 3 -> 2 -> 1s countdown (or pinned via 'stick' checkbox)
   const totalSecs = Math.max(1, Math.round(DRAWER_AUTO_CLOSE_MS / 1000));
-  const secEl = drawer.querySelector('#lblVerseDrawerSec');
-  const armAutoClose = () => {
-    if (verseDrawerTimer) clearTimeout(verseDrawerTimer);
-    if (verseDrawerCountdownInterval) clearInterval(verseDrawerCountdownInterval);
-    const startedAt = Date.now();
-    if (secEl) secEl.textContent = `${totalSecs}s`;
-    const fillEl = drawer.querySelector('.verse-drawer-timer-fill');
-    if (fillEl) {
-      fillEl.style.animation = 'none';
-      void fillEl.offsetWidth;
-      fillEl.style.animation = '';
+  const hintEl = drawer.querySelector('#lblVerseDrawerHint');
+  const stickChk = drawer.querySelector('#chkVerseDrawerStick');
+  const clearAutoClose = () => {
+    if (verseDrawerTimer) {
+      clearTimeout(verseDrawerTimer);
+      verseDrawerTimer = null;
     }
+    if (verseDrawerCountdownInterval) {
+      clearInterval(verseDrawerCountdownInterval);
+      verseDrawerCountdownInterval = null;
+    }
+  };
+  const armAutoClose = () => {
+    clearAutoClose();
+    if (verseDrawerPinned) {
+      if (hintEl) hintEl.textContent = 'pinned';
+      return;
+    }
+    const startedAt = Date.now();
+    if (hintEl) hintEl.innerHTML = `closes in <span class="verse-drawer-sec" id="lblVerseDrawerSec">${totalSecs}s</span>`;
+    const secEl = drawer.querySelector('#lblVerseDrawerSec');
     verseDrawerCountdownInterval = setInterval(() => {
-      if (verseDrawerEl !== drawer) {
+      if (verseDrawerEl !== drawer || verseDrawerPinned) {
         clearInterval(verseDrawerCountdownInterval);
         verseDrawerCountdownInterval = null;
         return;
@@ -1398,9 +1418,22 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
       if (secEl) secEl.textContent = `${remaining}s`;
     }, 200);
     verseDrawerTimer = setTimeout(() => {
-      if (verseDrawerEl === drawer) closeVerseShareDrawer(false);
+      if (verseDrawerEl === drawer && !verseDrawerPinned) closeVerseShareDrawer(false);
     }, DRAWER_AUTO_CLOSE_MS);
   };
+
+  drawer.querySelector('.verse-drawer-stick')?.addEventListener('click', e => e.stopPropagation());
+  stickChk?.addEventListener('change', e => {
+    e.stopPropagation();
+    verseDrawerPinned = !!stickChk.checked;
+    drawer.classList.toggle('pinned', verseDrawerPinned);
+    if (verseDrawerPinned) {
+      clearAutoClose();
+      if (hintEl) hintEl.textContent = 'pinned';
+    } else {
+      armAutoClose();
+    }
+  });
 
   // Wire 5 Metro verse-highlight swatches + clear button
   const syncDrawerSwatches = nextColor => {
@@ -1728,7 +1761,84 @@ function renderReader() {
   $('btnPrevChapBot')?.addEventListener('click', actions.prevChapter);
   $('btnNextChapBot')?.addEventListener('click', actions.nextChapter);
   const activeEl = body.querySelector('.reader-verse.active');
-  if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+  if (activeEl) {
+    readerScrollFollowMuteUntil = Date.now() + 350;
+    activeEl.scrollIntoView({ block: 'nearest' });
+  }
+}
+
+// Mobile-only: travel the default .active verse highlight down/up as the active verse scrolls out of view
+function handleMobileReaderScrollFollow() {
+  if (!isMobileView() || document.body.dataset.pivot !== 'read') return;
+  if (!curDetail || !curDetail.chapter) return;
+  if (Date.now() < readerScrollFollowMuteUntil) return;
+  if (verseDrawerScrollRaf) return;
+  if (verseDrawerEl && verseDrawerPinned) return;
+
+  const body = $('readerBody');
+  if (!body) return;
+  const activeEl = body.querySelector('.reader-verse.active');
+  if (!activeEl) return;
+
+  const vis = getReaderVisibleBounds(body);
+  const ar = activeEl.getBoundingClientRect();
+  // Keep current selection untouched while it is still visible in the viewport
+  if (ar.bottom > vis.top + 8 && ar.top < vis.bottom - 8) return;
+
+  const verseEls = body.querySelectorAll('.reader-verse');
+  let targetEl = null;
+  if (ar.bottom <= vis.top + 8) {
+    // Active verse scrolled off the top -> move selection to the first verse now entering/visible at top
+    for (let i = 0; i < verseEls.length; i++) {
+      const r = verseEls[i].getBoundingClientRect();
+      if (r.bottom > vis.top + 12) {
+        targetEl = verseEls[i];
+        break;
+      }
+    }
+  } else if (ar.top >= vis.bottom - 8) {
+    // Active verse scrolled off the bottom -> move selection to the last verse still visible at bottom
+    for (let i = verseEls.length - 1; i >= 0; i--) {
+      const r = verseEls[i].getBoundingClientRect();
+      if (r.top < vis.bottom - 12) {
+        targetEl = verseEls[i];
+        break;
+      }
+    }
+  }
+
+  if (!targetEl || targetEl === activeEl) return;
+  const nextIdx = Number(targetEl.dataset.v);
+  if (!Number.isInteger(nextIdx) || nextIdx < 0) return;
+
+  activeEl.classList.remove('active');
+  targetEl.classList.add('active');
+  curVerse = nextIdx;
+  selectSeq++; // cancel any older in-flight selectVerse RPC so header/ref never flickers back
+
+  // Immediately sync lightweight header reference & Save star without opening the share bar
+  const ch = curDetail.chapter;
+  const vObj = ch.verses.find(v => v.index === nextIdx);
+  if (vObj) {
+    const nextRef = `${ch.ref}:${vObj.num}`;
+    if ($('metroVerseRef')) $('metroVerseRef').textContent = nextRef;
+    if ($('statusVerse')) $('statusVerse').textContent = nextRef;
+    const btnSave = $('btnSaveVerse');
+    if (btnSave) {
+      const saved = isVerseSaved(nextRef);
+      btnSave.textContent = saved ? '★ Saved' : '☆ Save';
+      btnSave.classList.toggle('saved', saved);
+    }
+  }
+
+  // Once scrolling settles, refresh Compare/Words/Numbers/Hash silently without moving scroll or rebuilding reader DOM
+  if (readerScrollSyncTimer) clearTimeout(readerScrollSyncTimer);
+  readerScrollSyncTimer = setTimeout(() => {
+    readerScrollSyncTimer = null;
+    if (isMobileView() && document.body.dataset.pivot === 'read' && curVerse === nextIdx && (!curDetail || curDetail.verseIndex !== nextIdx)) {
+      selectVerse(nextIdx, false, { keepReaderDom: true });
+    }
+  }, 300);
 }
 
 // ---- Result Tabs ----
@@ -2314,6 +2424,13 @@ function wireUI() {
   });
 
   $('btnSaveVerse')?.addEventListener('click', actions.toggleSaveVerse);
+  $('readerBody')?.addEventListener('scroll', () => {
+    if (readerScrollFollowRaf) return;
+    readerScrollFollowRaf = requestAnimationFrame(() => {
+      readerScrollFollowRaf = 0;
+      handleMobileReaderScrollFollow();
+    });
+  }, { passive: true });
   $('readerHeader')?.addEventListener('click', openBookPicker);
   $('btnPrevChapTop')?.addEventListener('click', actions.prevChapter);
   $('btnNextChapTop')?.addEventListener('click', actions.nextChapter);

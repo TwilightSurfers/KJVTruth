@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.4.3] - 2026-12-03
+
+### Improved
+- **Mobile Scroll-Follow Active Verse Highlight (`web/js/app.js`):** On mobile (`<= 900px` in the `read` pivot only), as the currently selected verse scrolls out of view, the `.active` verse highlight travels automatically to the next visible verse (updating the header reference, Save star, and study tabs in the background without opening the share bar or changing tap behavior; desktop scroll untouched).
+- **Verse Share Bar: 7-Second Timer, `stick` Pin Checkbox & Cleaner Metro Dots (`web/js/app.js`, `web/css/theme.css`):** Extended auto-dismiss from `5s` to `7s` (`7s → 6s → ... → 1s`), added a small `stick` checkbox to pin the share bar open indefinitely (pausing auto-close and calming the dots until unchecked or closed), and removed the redundant shrinking countdown bar so only the indeterminate Windows Phone chasing-dot bar animates.
+
 ## [2.4.2] - 2026-12-03
 
 ### Improved
