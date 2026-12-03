@@ -3,21 +3,21 @@
 import {
   loadSettings, saveSettings, defaultSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=242';
+} from './settings.js?v=243';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=242';
-import { KJVHighlighter, escapeHtml } from './highlighter.js?v=242';
-import { verseOfDayEntry } from './verseofday.js?v=242';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=242';
+} from './local-store.js?v=243';
+import { KJVHighlighter, escapeHtml } from './highlighter.js?v=243';
+import { verseOfDayEntry } from './verseofday.js?v=243';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=243';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=242');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=243');
   return _pdfModPromise;
 }
 
@@ -25,7 +25,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=242');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=243');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -43,7 +43,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=242', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=243', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -337,9 +337,9 @@ function setMetroPivot(pivot, opts = {}) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-selected', active ? 'true' : 'false');
     if (active) {
-      // Because #metroPivots is position: relative with generous end padding,
-      // btn.offsetLeft snaps EVERY item (including 'counts' and '3 & 7') cleanly to the left edge.
-      pivotsEl.scrollTo({ left: Math.max(0, btn.offsetLeft), behavior: opts.instant ? 'auto' : 'smooth' });
+      // Snap active pivot cleanly right inside the left opening padding (24px)
+      const leftPad = parseFloat(getComputedStyle(pivotsEl).paddingLeft) || 0;
+      pivotsEl.scrollTo({ left: Math.max(0, btn.offsetLeft - leftPad), behavior: opts.instant ? 'auto' : 'smooth' });
     }
   });
   syncMetroHeaderHeight();

@@ -33,14 +33,14 @@
   <meta name="apple-mobile-web-app-title" content="KJV Truth">
   <link rel="apple-touch-icon" href="icons/pwa-192.png">
   <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin>
-  <link rel="modulepreload" href="js/app.js?v=242">
-  <link rel="modulepreload" href="js/settings.js?v=242">
-  <link rel="modulepreload" href="js/local-store.js?v=242">
-  <link rel="modulepreload" href="js/highlighter.js?v=242">
-  <link rel="modulepreload" href="js/verseofday.js?v=242">
-  <link rel="modulepreload" href="js/tiles.js?v=242">
-  <script src="js/boot-theme.js?v=242"></script>
-  <link rel="stylesheet" href="css/theme.css?v=242">
+  <link rel="modulepreload" href="js/app.js?v=243">
+  <link rel="modulepreload" href="js/settings.js?v=243">
+  <link rel="modulepreload" href="js/local-store.js?v=243">
+  <link rel="modulepreload" href="js/highlighter.js?v=243">
+  <link rel="modulepreload" href="js/verseofday.js?v=243">
+  <link rel="modulepreload" href="js/tiles.js?v=243">
+  <script src="js/boot-theme.js?v=243"></script>
+  <link rel="stylesheet" href="css/theme.css?v=243">
 </head>
 <body>
   <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
@@ -168,15 +168,17 @@
           <button id="btnMetroDark" class="metro-text-link" type="button" title="Toggle Dark / Light Mode">dark</button>
         </div>
       </div>
-      <div class="metro-pivots" id="metroPivots" role="tablist">
-        <button class="metro-pivot active" data-pivot="start" type="button" role="tab" aria-selected="true">start</button>
-        <button class="metro-pivot" data-pivot="read" type="button" role="tab" aria-selected="false">read</button>
-        <button class="metro-pivot" data-pivot="bible" type="button" role="tab" aria-selected="false">bible</button>
-        <button class="metro-pivot" data-pivot="compare" type="button" role="tab" aria-selected="false">compare</button>
-        <button class="metro-pivot" data-pivot="words" type="button" role="tab" aria-selected="false">words</button>
-        <button class="metro-pivot" data-pivot="search" type="button" role="tab" aria-selected="false">search</button>
-        <button class="metro-pivot" data-pivot="counts" type="button" role="tab" aria-selected="false">counts</button>
-        <button class="metro-pivot" data-pivot="numbers" type="button" role="tab" aria-selected="false">3 &amp; 7</button>
+      <div class="metro-pivots-wrap" id="metroPivotsWrap">
+        <div class="metro-pivots" id="metroPivots" role="tablist">
+          <button class="metro-pivot active" data-pivot="start" type="button" role="tab" aria-selected="true">start</button>
+          <button class="metro-pivot" data-pivot="read" type="button" role="tab" aria-selected="false">read</button>
+          <button class="metro-pivot" data-pivot="bible" type="button" role="tab" aria-selected="false">bible</button>
+          <button class="metro-pivot" data-pivot="compare" type="button" role="tab" aria-selected="false">compare</button>
+          <button class="metro-pivot" data-pivot="words" type="button" role="tab" aria-selected="false">words</button>
+          <button class="metro-pivot" data-pivot="search" type="button" role="tab" aria-selected="false">search</button>
+          <button class="metro-pivot" data-pivot="counts" type="button" role="tab" aria-selected="false">counts</button>
+          <button class="metro-pivot" data-pivot="numbers" type="button" role="tab" aria-selected="false">3 &amp; 7</button>
+        </div>
       </div>
     </nav>
 
@@ -1041,6 +1043,6 @@
   </div>
 
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js?v=242"></script>
+  <script type="module" src="js/app.js?v=243"></script>
 </body>
 </html>

@@ -1430,7 +1430,67 @@ html, body {
     color: var(--metro-accent);
   }
 
-  /* Authentic Windows Phone OS Pivot Strip: single non-wrapping row, right-edge fade, touch swipe */
+  /* Authentic Windows Phone OS Pivot Strip: single non-wrapping row, symmetrical shaded blur fades on left & right */
+  .metro-pivots-wrap {
+    position: relative;
+    margin: 0 -16px;
+    overflow: hidden;
+  }
+  .metro-pivots-wrap::before,
+  .metro-pivots-wrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 4;
+    -webkit-backdrop-filter: blur(3.5px);
+    backdrop-filter: blur(3.5px);
+  }
+  .metro-pivots-wrap::before {
+    left: 0;
+    width: 40px;
+    background: linear-gradient(
+      to right,
+      rgba(224, 228, 234, 0.94) 0%,
+      rgba(238, 240, 244, 0.76) 38%,
+      rgba(255, 255, 255, 0.28) 74%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 42%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 42%, transparent 100%);
+  }
+  .metro-pivots-wrap::after {
+    right: 0;
+    width: 68px;
+    background: linear-gradient(
+      to left,
+      rgba(224, 228, 234, 0.94) 0%,
+      rgba(238, 240, 244, 0.78) 36%,
+      rgba(255, 255, 255, 0.32) 72%,
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 100%);
+  }
+  body.dark .metro-pivots-wrap::before {
+    background: linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.98) 0%,
+      rgba(0, 0, 0, 0.82) 44%,
+      rgba(0, 0, 0, 0.34) 78%,
+      transparent 100%
+    );
+  }
+  body.dark .metro-pivots-wrap::after {
+    background: linear-gradient(
+      to left,
+      rgba(0, 0, 0, 0.98) 0%,
+      rgba(0, 0, 0, 0.84) 40%,
+      rgba(0, 0, 0, 0.36) 76%,
+      transparent 100%
+    );
+  }
   .metro-pivots {
     position: relative;
     display: flex;
@@ -1442,10 +1502,25 @@ html, body {
     -webkit-overflow-scrolling: touch;
     scroll-behavior: smooth;
     scrollbar-width: none;
-    padding: 2px 92vw 5px 0;
-    margin-right: -16px;
-    -webkit-mask-image: linear-gradient(to right, var(--tile-fg) 0%, var(--tile-fg) calc(100% - 30px), transparent 100%);
-    mask-image: linear-gradient(to right, var(--tile-fg) 0%, var(--tile-fg) calc(100% - 30px), transparent 100%);
+    padding: 2px 92vw 5px 24px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.32) 12px,
+      #000 28px,
+      #000 calc(100% - 64px),
+      rgba(0, 0, 0, 0.32) calc(100% - 22px),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.32) 12px,
+      #000 28px,
+      #000 calc(100% - 64px),
+      rgba(0, 0, 0, 0.32) calc(100% - 22px),
+      transparent 100%
+    );
   }
   .metro-pivots::-webkit-scrollbar { display: none; }
   .metro-pivot {

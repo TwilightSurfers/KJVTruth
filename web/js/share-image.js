@@ -322,10 +322,18 @@ export async function renderVerseImageToCanvas(canvas, opts = {}) {
   ctx.fillText(`${ref}  \u2022  KJV`, w / 2, y + 24);
   ctx.restore();
 
-  // 5. ALWAYS draw the crisp KJVTRUTH wordmark + kjvtruth.org at the bottom
+  // 5. ALWAYS draw the crisp KJVTRUTH wordmark + kjvtruth.org vertically centered
+  //    between the end of the shared verse block and the bottom architectural frame line
   const wmSize = isWide ? 28 : 34;
   const subSize = isWide ? 18 : 22;
-  const wmY = h - inset - (isWide ? 54 : 70);
+  const subOffset = Math.round(wmSize * 0.92);
+  const verseBlockBottomY = y + 24 + refFontSize;
+  const frameBottomY = h - inset;
+  const gapMidY = (verseBlockBottomY + frameBottomY) / 2;
+  const brandCenterOffset = (subOffset + (subSize - wmSize) * 0.5) / 2;
+  const minWmY = verseBlockBottomY + Math.round(wmSize * 0.5) + 12;
+  const maxWmY = frameBottomY - subOffset - Math.round(subSize * 0.5) - 10;
+  const wmY = Math.max(minWmY, Math.min(maxWmY, Math.round(gapMidY - brandCenterOffset)));
 
   ctx.save();
   ctx.textAlign = 'center';
@@ -358,7 +366,7 @@ export async function renderVerseImageToCanvas(canvas, opts = {}) {
   ctx.shadowBlur = 0;
   ctx.fillStyle = inkSecondary;
   ctx.font = `500 ${subSize}px "Segoe UI", system-ui, sans-serif`;
-  ctx.fillText('kjvtruth.org', w / 2, wmY + Math.round(wmSize * 0.92));
+  ctx.fillText('kjvtruth.org', w / 2, wmY + subOffset);
   ctx.restore();
 
   return { photo, font: fontDef, size: sizeDef, scrim };

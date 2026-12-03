@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.4.2] - 2026-12-03
+
+### Improved
+- **Symmetrical Mobile Pivot Scroller Edge Fade & Blur (`web/index.html`, `web/css/theme.css`, `web/js/app.js`):** Wrapped `#metroPivots` in `.metro-pivots-wrap` (mobile `<= 900px` only) with matching feathered `backdrop-filter: blur(3.5px)`, slightly darkened edge veils, and a dual-sided alpha mask on **both** the left and right openings so scrolled pivot text melts smoothly into both sides in Light and Dark modes.
+- **Vertically Centered Share-Image Branding (`web/js/share-image.js`):** Centered the `KJVTRUTH` wordmark + `kjvtruth.org` sub-label vertically between the bottom of each verse's reference block and the bottom architectural frame line (with safe clamping for very long verses), giving every share image a balanced, verse-tailored composition.
+
 ## [2.4.1] - 2026-12-02
 
 ### Fixed
