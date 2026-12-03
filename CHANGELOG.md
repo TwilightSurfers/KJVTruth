@@ -2,6 +2,14 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.4.5] - 2026-12-03
+
+### Security & Improved
+- **Compact Opaque Share URLs (`web/js/share-image.js`, `web/js/app.js`):** Replaced verbose `?img=...&font=...&scrim=...&size=...` share links with a compact 2-character opaque base-36 token (`?s=XX`, e.g. `https://kjvtruth.org/#/john/3/16?s=em`) decoded strictly through pre-approved preset allowlists (with room to grow up to 24 share backgrounds without breaking links) while preserving 100% backward compatibility with all previously shared `?img=...` URLs.
+- **Strict Hex Color Validation (`web/js/highlighter.js`, `web/js/app.js`, `web/js/settings.js`):** Added `sanitizeHexColor()` (`/^#[0-9a-f]{6}$/i`, fallback `#B00020`) and enforced it before injecting custom highlight rule colors into inline `style="..."` attributes in both verse highlighting and the Settings rule list.
+- **Complete HTML Escaping (`web/js/highlighter.js`):** Updated `escapeHtml()` to coerce non-string values safely and escape single quotes (`'` → `&#39;`) alongside `&`, `<`, `>`, and `"`.
+- **Settings Load & JSON Import Sanitization (`web/js/settings.js`, `web/js/app.js`):** Added `sanitizeSettings()` and `sanitizeHighlightRules()` to validate structure, hex colors, allowlisted enums (`mode`, `scope`, `metroAccent`, `shellBackdrop`, tabs), and clamped numeric bounds (`fontSize`, `maxDisplay`, layout dimensions) whenever loading from `localStorage` or importing `.json` settings files.
+
 ## [2.4.4] - 2026-12-03
 
 ### Fixed

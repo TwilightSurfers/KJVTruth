@@ -84,6 +84,15 @@ export const SHARE_SIZES = {
   wide:   { id: 'wide',   label: 'Landscape (16:9)', width: 1200, height: 675 }
 };
 
+const SHARE_SIZE_KEYS = ['square', 'story', 'wide'];
+const SHARE_SCRIM_KEYS = ['dark', 'light'];
+// Bijective permutation mod 1296 (= 36^2, room for up to 24 photos x 9 fonts x 3 sizes x 2 scrims):
+// 179 * 1115 = 199585 = 154 * 1296 + 1, so gcd(179, 1296) = 1.
+const SHARE_CODE_MOD = 1296;
+const SHARE_CODE_MUL = 179;
+const SHARE_CODE_INV = 1115;
+const SHARE_CODE_ADD = 277;
+
 const ROT_STORAGE_KEY = 'kjvtruth_share_photo_rot_v1';
 const imageCache = new Map();
 
@@ -103,6 +112,48 @@ export function getShareFontById(id) {
 
 export function getShareSizeById(id) {
   return SHARE_SIZES[id] || SHARE_SIZES.square;
+}
+
+/**
+ * Packs (photoId, fontId, sizeId, scrim) into an opaque 2-character base-36 token
+ * so shared URLs stay short (e.g. #/john/3/16?s=7p) and only ever select allowlisted presets.
+ */
+export function encodeShareCode(opts = {}) {
+  const photoIdx = getSharePhotoIndex(opts.photoId);
+  const fIdx = SHARE_FONTS.findIndex(f => f.id === opts.fontId);
+  const fontIdx = fIdx >= 0 ? fIdx : 0;
+  const sIdx = SHARE_SIZE_KEYS.indexOf(opts.sizeId);
+  const sizeIdx = sIdx >= 0 ? sIdx : 0;
+  const scrimIdx = opts.scrim === 'light' ? 1 : 0;
+  const idx = ((((photoIdx * SHARE_FONTS.length) + fontIdx) * SHARE_SIZE_KEYS.length) + sizeIdx) * SHARE_SCRIM_KEYS.length + scrimIdx;
+  const mixed = (idx * SHARE_CODE_MUL + SHARE_CODE_ADD) % SHARE_CODE_MOD;
+  return mixed.toString(36).padStart(2, '0');
+}
+
+/**
+ * Decodes an opaque 2-character base-36 token back into strict allowlisted preset IDs.
+ * Returns null for any malformed or out-of-range code.
+ */
+export function decodeShareCode(raw) {
+  if (typeof raw !== 'string') return null;
+  const clean = raw.trim().toLowerCase();
+  if (!/^[0-9a-z]{2}$/.test(clean)) return null;
+  const mixed = parseInt(clean, 36);
+  if (!Number.isInteger(mixed) || mixed < 0 || mixed >= SHARE_CODE_MOD) return null;
+  const shifted = (((mixed - SHARE_CODE_ADD) % SHARE_CODE_MOD) + SHARE_CODE_MOD) % SHARE_CODE_MOD;
+  const idx = (shifted * SHARE_CODE_INV) % SHARE_CODE_MOD;
+  const scrimIdx = idx % SHARE_SCRIM_KEYS.length;
+  const sizeIdx = Math.floor(idx / SHARE_SCRIM_KEYS.length) % SHARE_SIZE_KEYS.length;
+  const fontIdx = Math.floor(idx / (SHARE_SCRIM_KEYS.length * SHARE_SIZE_KEYS.length)) % SHARE_FONTS.length;
+  const photoIdx = Math.floor(idx / (SHARE_SCRIM_KEYS.length * SHARE_SIZE_KEYS.length * SHARE_FONTS.length));
+  if (photoIdx < 0 || photoIdx >= SHARE_PHOTOS.length) return null;
+  if (fontIdx < 0 || fontIdx >= SHARE_FONTS.length) return null;
+  return {
+    photoId: SHARE_PHOTOS[photoIdx].id,
+    fontId: SHARE_FONTS[fontIdx].id,
+    sizeId: SHARE_SIZE_KEYS[sizeIdx],
+    scrim: SHARE_SCRIM_KEYS[scrimIdx]
+  };
 }
 
 /**

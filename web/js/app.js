@@ -1,23 +1,23 @@
 // app.js - Main UI controller for KJV Truth Web Edition.
 
 import {
-  loadSettings, saveSettings, defaultSettings, cloneRules,
+  loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=245';
+} from './settings.js?v=246';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=245';
-import { KJVHighlighter, escapeHtml } from './highlighter.js?v=245';
-import { verseOfDayEntry } from './verseofday.js?v=245';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=245';
+} from './local-store.js?v=246';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=246';
+import { verseOfDayEntry } from './verseofday.js?v=246';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=246';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=245');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=246');
   return _pdfModPromise;
 }
 
@@ -25,7 +25,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=245');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=246');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -43,7 +43,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=245', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=246', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -169,13 +169,14 @@ function buildVerseHash(detail) {
 
 function parseHashRoute(hashStr) {
   const raw = String(hashStr || '').replace(/^#\/?/, '').trim();
-  if (!raw) return { pathPart: '', img: '', font: '', scrim: '', size: '' };
+  if (!raw) return { pathPart: '', s: '', img: '', font: '', scrim: '', size: '' };
   const qIdx = raw.indexOf('?');
   const pathPart = (qIdx >= 0 ? raw.slice(0, qIdx) : raw).trim();
   const queryPart = qIdx >= 0 ? raw.slice(qIdx + 1) : '';
   const params = new URLSearchParams(queryPart);
   return {
     pathPart,
+    s: params.get('s') || '',
     img: params.get('img') || '',
     font: params.get('font') || '',
     scrim: params.get('scrim') || '',
@@ -183,17 +184,40 @@ function parseHashRoute(hashStr) {
   };
 }
 
+function resolveShareRoute(sm, route) {
+  if (!sm || !route || typeof route !== 'object') return null;
+  if (route.photoId && sm.getSharePhotoById(route.photoId)) {
+    return {
+      photoId: route.photoId,
+      fontId: sm.getShareFontById(route.fontId).id,
+      sizeId: sm.getShareSizeById(route.sizeId).id,
+      scrim: route.scrim === 'light' ? 'light' : 'dark'
+    };
+  }
+  if (route.s) {
+    const decoded = sm.decodeShareCode(route.s);
+    if (decoded) return decoded;
+  }
+  if (route.img && sm.getSharePhotoById(route.img)) {
+    return {
+      photoId: route.img,
+      fontId: route.font ? sm.getShareFontById(route.font).id : 'cormorant',
+      sizeId: route.size ? sm.getShareSizeById(route.size).id : 'square',
+      scrim: route.scrim === 'light' ? 'light' : 'dark'
+    };
+  }
+  return null;
+}
+
 function buildShareUrl(detail, opts = {}) {
   const hash = buildVerseHash(detail);
   const base = `${window.location.origin}${window.location.pathname}`;
   if (!hash) return base;
-  const params = new URLSearchParams();
-  const photoId = (_shareMod ? (_shareMod.getSharePhotoById(opts.photoId) || _shareMod.SHARE_PHOTOS[0]).id : (opts.photoId || 'autumn-river'));
-  params.set('img', photoId);
-  if (opts.fontId && opts.fontId !== 'cormorant') params.set('font', opts.fontId);
-  if (opts.scrim === 'light') params.set('scrim', 'light');
-  if (opts.sizeId && opts.sizeId !== 'square') params.set('size', opts.sizeId);
-  return `${base}${hash}?${params.toString()}`;
+  if (_shareMod && typeof _shareMod.encodeShareCode === 'function') {
+    const code = _shareMod.encodeShareCode(opts);
+    return `${base}${hash}?s=${code}`;
+  }
+  return `${base}${hash}`;
 }
 
 function hashToRefString(hashStr) {
@@ -1538,11 +1562,12 @@ function attachVerseLongPress(el, idx) {
 
 function ensureShareStateForVerse(sm, overrideOpts = null) {
   if (!curDetail) return;
-  if (overrideOpts && overrideOpts.img && sm.getSharePhotoById(overrideOpts.img)) {
-    shareState.photoId = overrideOpts.img;
-    if (overrideOpts.font) shareState.fontId = sm.getShareFontById(overrideOpts.font).id;
-    if (overrideOpts.scrim === 'light' || overrideOpts.scrim === 'dark') shareState.scrim = overrideOpts.scrim;
-    if (overrideOpts.size) shareState.sizeId = sm.getShareSizeById(overrideOpts.size).id;
+  const resolved = resolveShareRoute(sm, overrideOpts);
+  if (resolved) {
+    shareState.photoId = resolved.photoId;
+    shareState.fontId = resolved.fontId;
+    shareState.scrim = resolved.scrim;
+    shareState.sizeId = resolved.sizeId;
     shareState.verseIndex = curVerse;
     return;
   }
@@ -2138,7 +2163,7 @@ function renderRuleList() {
   host.innerHTML = draftRules.map((r, i) => `
     <div class="rule-item${i === draftRuleIdx ? ' active' : ''}" data-i="${i}">
       <input type="checkbox" ${r.enabled ? 'checked' : ''} data-chk="${i}">
-      <span class="rule-swatch" style="background:${r.color}"></span>
+      <span class="rule-swatch" style="background:${sanitizeHexColor(r.color)}"></span>
       <span>${escapeHtml(r.name)}</span>
     </div>`).join('');
   host.querySelectorAll('.rule-item').forEach(el => {
@@ -2156,7 +2181,7 @@ function renderRuleList() {
   });
   const cur = draftRules[draftRuleIdx];
   $('edtRuleName').value = cur ? cur.name : '';
-  $('edtRuleColor').value = cur ? cur.color : '#B00020';
+  $('edtRuleColor').value = cur ? sanitizeHexColor(cur.color) : '#B00020';
   $('memRuleWords').value = cur ? formatWordsText(cur.words) : '';
   $('chkRuleBold').checked = cur ? !!cur.bold : false;
   $('chkRuleItalic').checked = cur ? !!cur.italic : false;
@@ -2604,7 +2629,7 @@ function wireUI() {
     const cur = draftRules[draftRuleIdx];
     if (!cur) return;
     cur.name = $('edtRuleName').value;
-    cur.color = $('edtRuleColor').value;
+    cur.color = sanitizeHexColor($('edtRuleColor').value, cur.color || '#B00020');
     cur.words = parseWordsText($('memRuleWords').value);
     cur.bold = $('chkRuleBold').checked;
     cur.italic = $('chkRuleItalic').checked;
@@ -2796,11 +2821,14 @@ function wireUI() {
     if (!f) return;
     try {
       const imported = JSON.parse(await f.text());
-      const { syncSnapshot, ...restSettings } = imported || {};
-      if (syncSnapshot && typeof syncSnapshot === 'object') {
+      if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
+        throw new Error('Settings file must contain a JSON object.');
+      }
+      const { syncSnapshot, ...restSettings } = imported;
+      if (syncSnapshot && typeof syncSnapshot === 'object' && !Array.isArray(syncSnapshot)) {
         mergeSyncSnapshot(syncStore, syncSnapshot);
       }
-      settings = { ...defaultSettings(), ...restSettings };
+      settings = sanitizeSettings(restSettings);
       ensureUserCollections();
       touchSettings(syncStore);
       saveSettings(settings);
@@ -2850,9 +2878,10 @@ function wireUI() {
           suppressHashSync = false;
         }
       }
-      if (route.img) {
+      if (route.s || route.img) {
         const sm = await loadShareModule();
-        if (sm.getSharePhotoById(route.img)) openShareVerseModal(route);
+        const resolved = resolveShareRoute(sm, route);
+        if (resolved) openShareVerseModal(resolved);
       }
     }
   });
@@ -2975,9 +3004,10 @@ async function boot() {
     if ($('edtSearch').value.trim()) await runSearch();
     updateStartScreenTiles();
 
-    if (fromHash && initialRoute.img) {
+    if (fromHash && (initialRoute.s || initialRoute.img)) {
       const sm = await loadShareModule();
-      if (sm.getSharePhotoById(initialRoute.img)) openShareVerseModal(initialRoute);
+      const resolved = resolveShareRoute(sm, initialRoute);
+      if (resolved) openShareVerseModal(resolved);
     }
   } catch (err) {
     dismissBootSplash();

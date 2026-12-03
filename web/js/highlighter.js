@@ -1,16 +1,23 @@
 // highlighter.js - Custom biblical name & search-hit HTML highlighter with dark-mode contrast lifting.
 
 export function escapeHtml(s) {
-  return s
+  return String(s ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+export function sanitizeHexColor(hex, fallback = '#B00020') {
+  const s = typeof hex === 'string' ? hex.trim() : '';
+  return /^#[0-9a-f]{6}$/i.test(s) ? s : fallback;
 }
 
 export function liftColorForDark(hex) {
-  const m = /^#([0-9a-f]{6})$/i.exec((hex || '').trim());
-  if (!m) return hex || '#E6E6E6';
+  const safe = sanitizeHexColor(hex, '#E6E6E6');
+  const m = /^#([0-9a-f]{6})$/i.exec(safe);
+  if (!m) return '#E6E6E6';
   let r = parseInt(m[1].slice(0, 2), 16);
   let g = parseInt(m[1].slice(2, 4), 16);
   let b = parseInt(m[1].slice(4, 6), 16);
@@ -212,7 +219,8 @@ export class KJVHighlighter {
         let style = '';
         if (ruleIdx >= 0) {
           const r = this.rules[ruleIdx];
-          const col = this.darkMode ? liftColorForDark(r.color) : r.color;
+          const safeColor = sanitizeHexColor(r.color);
+          const col = this.darkMode ? liftColorForDark(safeColor) : safeColor;
           style += `color:${col};`;
           if (r.bold) style += 'font-weight:700;';
           if (r.italic) style += 'font-style:italic;';
