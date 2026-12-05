@@ -3,22 +3,22 @@
 import {
   loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=248';
+} from './settings.js?v=249';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   recordSharedVerse, removeSharedVerse, clearSharedVerses, listSharedVerses,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=248';
-import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=248';
-import { verseOfDayEntry } from './verseofday.js?v=248';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=248';
+} from './local-store.js?v=249';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=249';
+import { verseOfDayEntry } from './verseofday.js?v=249';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=249';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=248');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=249');
   return _pdfModPromise;
 }
 
@@ -26,7 +26,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=248');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=249');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -44,7 +44,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=248', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=249', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -101,13 +101,14 @@ async function onXRefsReady(info) {
   bibleMeta.xrefLoading = false;
   if (!info.xrefLoaded || !curDetail) return;
   try {
+    const targetV = curVerse;
     const res = await callWorker('getXRefs', {
-      verseIndex: curVerse,
+      verseIndex: targetV,
       minVotes: settings.cmpMinVotes,
       otherTestamentOnly: settings.cmpOtherTestament,
       maxResults: settings.cmpMaxResults
     });
-    if (!curDetail || res.verseIndex !== curVerse) return;
+    if (!curDetail || curDetail.verseIndex !== targetV || res.verseIndex !== curVerse) return;
     curDetail.xrefs = res.xrefs || [];
     $('cntXRefs').textContent = String(curDetail.xrefs.length);
     if (settings.activeResultTab === 'xrefs') {
@@ -139,6 +140,8 @@ let votdVerse = -1;
 let votdInfo = null;            // { ref, text } for Live Tile & Shell Backdrop
 let curDetail = null;           // latest getVerseDetail response
 let selectSeq = 0;              // guards against out-of-order async selectVerse calls
+let pendingSelectPromise = null;
+let pendingSelectVerse = -1;
 let activeSearch = null;        // latest search response (when search box non-empty)
 let searchTimer = null;
 let firstMatchVerse = -1;
@@ -379,6 +382,9 @@ function setMetroPivot(pivot, opts = {}) {
   if (pivot === 'start') {
     updateStartScreenTiles();
     startLiveTileLoop();
+    if (curVerse >= 0 && (!curDetail || curDetail.verseIndex !== curVerse)) {
+      ensureCurrentVerseSynced();
+    }
   } else if (pivot === 'resources') {
     renderEcosystemTiles();
     updateResourcesTiles();
@@ -397,16 +403,42 @@ function setMetroPivot(pivot, opts = {}) {
     setResultTab('search', false);
     if (isMobileView()) $('edtSearch').focus();
   } else if (pivot === 'compare') {
-    const target = settings.activeResultTab === 'search'
-      ? bestCompareTab(curDetail, 'similar')
-      : bestCompareTab(curDetail, settings.activeResultTab);
-    setResultTab(target, false);
+    const needsSync = curVerse >= 0 && (!curDetail || curDetail.verseIndex !== curVerse);
+    if (needsSync) {
+      if (settings.activeResultTab === 'search') {
+        settings.activeResultTab = 'similar';
+        $('resultTabs')?.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === 'similar'));
+      }
+      if ($('cntSimilar')) $('cntSimilar').textContent = '…';
+      if ($('cntPhrases')) $('cntPhrases').textContent = '…';
+      if ($('cntXRefs')) $('cntXRefs').textContent = '…';
+      const pendingRef = $('metroVerseRef')?.textContent?.trim() || 'verse';
+      if ($('resultContent')) {
+        $('resultContent').innerHTML = `<div class="empty-msg">Comparing ${escapeHtml(pendingRef)}…</div>`;
+      }
+      ensureCurrentVerseSynced();
+    } else {
+      const target = settings.activeResultTab === 'search'
+        ? bestCompareTab(curDetail, 'similar')
+        : bestCompareTab(curDetail, settings.activeResultTab);
+      setResultTab(target, false);
+    }
   } else if (pivot === 'words') {
-    renderVerseWords();
+    if (curVerse >= 0 && (!curDetail || curDetail.verseIndex !== curVerse)) {
+      ensureCurrentVerseSynced();
+    } else {
+      renderVerseWords();
+    }
   } else if (pivot === 'counts') {
     if (settings.activeStatsTab === 'numbers') setStatsTab('summary', false);
+    if (curVerse >= 0 && (!curDetail || curDetail.verseIndex !== curVerse)) {
+      ensureCurrentVerseSynced();
+    }
   } else if (pivot === 'numbers') {
     setStatsTab('numbers', false);
+    if (curVerse >= 0 && (!curDetail || curDetail.verseIndex !== curVerse)) {
+      ensureCurrentVerseSynced();
+    }
   }
 }
 
@@ -1444,82 +1476,124 @@ function updateTreeNodeIcons() {
 }
 
 // ---- Selecting a Verse ----
+function clearPendingScrollSync() {
+  if (readerScrollSyncTimer) {
+    clearTimeout(readerScrollSyncTimer);
+    readerScrollSyncTimer = null;
+  }
+}
+
+async function ensureCurrentVerseSynced(opts = {}) {
+  clearPendingScrollSync();
+  if (!bibleMeta || curVerse < 0) return curDetail;
+  if (curDetail && curDetail.verseIndex === curVerse) return curDetail;
+  if (pendingSelectPromise && pendingSelectVerse === curVerse) {
+    await pendingSelectPromise;
+    return curDetail;
+  }
+  await selectVerse(curVerse, !!opts.revealInTree, { keepReaderDom: true, ...opts });
+  return curDetail;
+}
+
 async function selectVerse(vIdx, revealInTree = true, opts = {}) {
   if (!bibleMeta || vIdx < 0 || vIdx >= bibleMeta.verseCount) return;
+  clearPendingScrollSync();
   const seq = ++selectSeq;
   curVerse = vIdx;
-  const hasSearch = Boolean(activeSearch && !activeSearch.message && $('edtSearch').value.trim());
+  const run = (async () => {
+    const hasSearch = Boolean(activeSearch && !activeSearch.message && $('edtSearch').value.trim());
 
-  const detail = await callWorker('getVerseDetail', {
-    verseIndex: vIdx,
-    compareOpt: {
-      includeStopWords: settings.cmpIncludeStopWords,
-      includeSupplied: settings.cmpIncludeSupplied,
-      minSharedWords: settings.cmpMinShared,
-      minPhraseWords: settings.cmpMinPhrase,
-      maxResults: settings.cmpMaxResults,
-      otherTestamentOnly: settings.cmpOtherTestament
-    },
-    minVotes: settings.cmpMinVotes,
-    activeSearch: hasSearch ? activeSearch : null,
-    computeVerseCounts: !hasSearch,
-    includePossessives: settings.includePossessives
-  });
-  if (seq !== selectSeq) return;
+    const detail = await callWorker('getVerseDetail', {
+      verseIndex: vIdx,
+      compareOpt: {
+        includeStopWords: settings.cmpIncludeStopWords,
+        includeSupplied: settings.cmpIncludeSupplied,
+        minSharedWords: settings.cmpMinShared,
+        minPhraseWords: settings.cmpMinPhrase,
+        maxResults: settings.cmpMaxResults,
+        otherTestamentOnly: settings.cmpOtherTestament
+      },
+      minVotes: settings.cmpMinVotes,
+      activeSearch: hasSearch ? activeSearch : null,
+      computeVerseCounts: !hasSearch,
+      includePossessives: settings.includePossessives
+    });
+    if (seq !== selectSeq) return;
 
-  const sameRenderedChapter =
-    curDetail &&
-    curDetail.chapterIndex === detail.chapterIndex &&
-    $('readerBody')?.querySelectorAll('.reader-verse').length > 0 &&
-    ((opts.preserveReaderIfSame && curDetail.verseIndex === detail.verseIndex) || opts.keepReaderDom);
+    const sameRenderedChapter =
+      curDetail &&
+      curDetail.chapterIndex === detail.chapterIndex &&
+      $('readerBody')?.querySelectorAll('.reader-verse').length > 0 &&
+      ((opts.preserveReaderIfSame && curDetail.verseIndex === detail.verseIndex) || opts.keepReaderDom);
 
-  curDetail = detail;
-  settings.lastBook = detail.book;
-  settings.lastChapter = detail.chapterNum;
-  settings.lastVerse = detail.verseNum;
-  updateLastPosition(syncStore, detail.book, detail.chapterNum, detail.verseNum);
-  markChapterRead(detail.chapterIndex);
-  saveSettings(settings);
+    curDetail = detail;
+    settings.lastBook = detail.book;
+    settings.lastChapter = detail.chapterNum;
+    settings.lastVerse = detail.verseNum;
+    updateLastPosition(syncStore, detail.book, detail.chapterNum, detail.verseNum);
+    markChapterRead(detail.chapterIndex);
+    saveSettings(settings);
 
-  document.title = `KJV Truth - ${detail.ref}`;
-  $('statusVerse').textContent = detail.ref;
-  if ($('metroVerseRef')) $('metroVerseRef').textContent = detail.ref;
-  if (!suppressHashSync) {
-    const nextHash = buildVerseHash(detail);
-    if (nextHash && window.location.hash !== nextHash) {
-      try { history.pushState(null, '', nextHash); } catch {}
+    document.title = `KJV Truth - ${detail.ref}`;
+    $('statusVerse').textContent = detail.ref;
+    if ($('metroVerseRef')) $('metroVerseRef').textContent = detail.ref;
+    if (!suppressHashSync) {
+      const nextHash = buildVerseHash(detail);
+      if (nextHash && window.location.hash !== nextHash) {
+        try { history.pushState(null, '', nextHash); } catch {}
+      }
     }
-  }
-  updateSaveVerseButton();
-  updateStartScreenTiles();
-  $('lblVerseWords').textContent = `Words in ${detail.ref}`;
-  $('lblNumbersTab').textContent = `Numbers (3 & 7) - ${detail.ref}`;
-  $('cntSimilar').textContent = String(detail.similar.length);
-  $('cntPhrases').textContent = String(detail.phrases.length);
-  $('cntXRefs').textContent = bibleMeta.xrefLoading ? '…' : String(detail.xrefs.length);
-  $('statusMain').textContent = `${detail.ref}: ${detail.similar.length} similar, ${detail.phrases.length} shared phrases, ` +
-    (bibleMeta.xrefLoading ? 'loading cross references…' : `${detail.xrefs.length} cross references`) +
-    ` (${detail.elapsedMs} ms)`;
+    updateSaveVerseButton();
+    updateStartScreenTiles();
+    $('lblVerseWords').textContent = `Words in ${detail.ref}`;
+    $('lblNumbersTab').textContent = `Numbers (3 & 7) - ${detail.ref}`;
+    $('cntSimilar').textContent = String(detail.similar.length);
+    $('cntPhrases').textContent = String(detail.phrases.length);
+    $('cntXRefs').textContent = bibleMeta.xrefLoading ? '…' : String(detail.xrefs.length);
+    $('statusMain').textContent = `${detail.ref}: ${detail.similar.length} similar, ${detail.phrases.length} shared phrases, ` +
+      (bibleMeta.xrefLoading ? 'loading cross references…' : `${detail.xrefs.length} cross references`) +
+      ` (${detail.elapsedMs} ms)`;
 
-  hlCompare.setSearch(detail.compareHighlightWords, true, false);
-  if (!sameRenderedChapter) renderReader();
-  if (settings.activeResultTab !== 'search') {
-    const targetTab = bestCompareTab(detail, settings.activeResultTab);
-    if (targetTab !== settings.activeResultTab) {
-      setResultTab(targetTab, false);
+    hlCompare.setSearch(detail.compareHighlightWords, true, false);
+    if (!sameRenderedChapter) {
+      renderReader();
+    } else {
+      const body = $('readerBody');
+      const curAct = body?.querySelector('.reader-verse.active');
+      if (curAct && Number(curAct.dataset.v) !== detail.verseIndex) {
+        curAct.classList.remove('active');
+        body.querySelector(`.reader-verse[data-v="${detail.verseIndex}"]`)?.classList.add('active');
+      }
+    }
+    if (settings.activeResultTab !== 'search') {
+      const targetTab = bestCompareTab(detail, settings.activeResultTab);
+      if (targetTab !== settings.activeResultTab) {
+        setResultTab(targetTab, false);
+      } else {
+        renderResultTab();
+      }
     } else {
       renderResultTab();
     }
-  } else {
-    renderResultTab();
-  }
-  renderVerseWords();
-  renderNumbersTable(detail.numberRows);
-  if (!hasSearch && detail.verseStats) renderStats(detail.verseStats);
+    renderVerseWords();
+    renderNumbersTable(detail.numberRows);
+    if (!hasSearch && detail.verseStats) renderStats(detail.verseStats);
 
-  if (revealInTree) await revealVerseInTree(vIdx, true);
-  if (seq !== selectSeq) return;
-  updateTreeNodeIcons();
+    if (revealInTree) await revealVerseInTree(vIdx, true);
+    if (seq !== selectSeq) return;
+    updateTreeNodeIcons();
+  })();
+
+  pendingSelectVerse = vIdx;
+  pendingSelectPromise = run;
+  try {
+    await run;
+  } finally {
+    if (pendingSelectPromise === run) {
+      pendingSelectPromise = null;
+      pendingSelectVerse = -1;
+    }
+  }
 }
 
 // ---- Long-Press & Tap Verse Share Drawer (7s auto-dismiss + stick pin) & Mobile Scroll-Follow ----
@@ -1602,12 +1676,14 @@ function closeVerseShareDrawer(immediate = false) {
   }, 260);
 }
 
-function openCompareForCurrentVerse() {
-  if (!curDetail) return;
-  const target = bestCompareTab(curDetail, settings.activeResultTab === 'search' ? 'similar' : settings.activeResultTab);
+async function openCompareForCurrentVerse() {
+  if (!curDetail && curVerse < 0) return;
   if (isMobileView()) {
     setMetroPivot('compare');
   } else {
+    await ensureCurrentVerseSynced();
+    if (!curDetail) return;
+    const target = bestCompareTab(curDetail, settings.activeResultTab === 'search' ? 'similar' : settings.activeResultTab);
     setResultTab(target);
     $('paneResults')?.scrollIntoView({ block: 'nearest' });
   }
@@ -1622,11 +1698,15 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
     if (targetEl) anchorTop = targetEl.getBoundingClientRect().top;
   }
 
+  clearPendingScrollSync();
   closeVerseShareDrawer(true);
-  if (vIdx !== curVerse) {
-    await selectVerse(vIdx, true);
+  readerScrollFollowMuteUntil = Date.now() + 450;
+  const needsSync = vIdx !== curVerse || !curDetail || curDetail.verseIndex !== vIdx;
+  if (needsSync) {
+    const keepDom = vIdx === curVerse && curDetail && $('readerBody')?.querySelector(`.reader-verse[data-v="${vIdx}"]`);
+    await selectVerse(vIdx, true, keepDom ? { keepReaderDom: true } : {});
   }
-  if (!curDetail || !body) return;
+  if (!curDetail || curDetail.verseIndex !== vIdx || !body) return;
   const activeEl = body.querySelector(`.reader-verse[data-v="${curVerse}"]`) || body.querySelector('.reader-verse.active');
   if (!activeEl) return;
 
@@ -2030,6 +2110,7 @@ async function refreshShareVersePreview() {
 }
 
 async function openShareVerseModal(overrideOpts = null) {
+  await ensureCurrentVerseSynced();
   if (!curDetail) return;
   const sm = await loadShareModule();
   ensureShareStateForVerse(sm, overrideOpts);
@@ -2101,6 +2182,7 @@ async function refreshVerseImagePreview() {
 }
 
 async function openVerseImageModal(overrideOpts = null) {
+  await ensureCurrentVerseSynced();
   if (!curDetail) return;
   const sm = await loadShareModule();
   ensureShareStateForVerse(sm, overrideOpts);
@@ -2230,10 +2312,10 @@ function handleMobileReaderScrollFollow() {
   }
 
   // Once scrolling settles, refresh Compare/Words/Numbers/Hash silently without moving scroll or rebuilding reader DOM
-  if (readerScrollSyncTimer) clearTimeout(readerScrollSyncTimer);
+  clearPendingScrollSync();
   readerScrollSyncTimer = setTimeout(() => {
     readerScrollSyncTimer = null;
-    if (isMobileView() && document.body.dataset.pivot === 'read' && curVerse === nextIdx && (!curDetail || curDetail.verseIndex !== nextIdx)) {
+    if (isMobileView() && curVerse === nextIdx && (!curDetail || curDetail.verseIndex !== nextIdx)) {
       selectVerse(nextIdx, false, { keepReaderDom: true });
     }
   }, 300);
@@ -2314,9 +2396,9 @@ function renderResultTab() {
 
   host.querySelectorAll('.res-item').forEach(el => {
     el.addEventListener('dblclick', () => selectVerse(Number(el.dataset.v), true));
-    el.addEventListener('click', () => {
+    el.addEventListener('click', async () => {
       if (isMobileView()) {
-        selectVerse(Number(el.dataset.v), true);
+        await selectVerse(Number(el.dataset.v), true);
         setMetroPivot('read');
       }
     });
@@ -2589,14 +2671,16 @@ const actions = {
     if (!curDetail || curDetail.chapterIndex >= bibleMeta.chapters.length - 1) return;
     selectVerse(bibleMeta.chapters[curDetail.chapterIndex + 1].firstVerse, true);
   },
-  copyVerse: () => {
+  copyVerse: async () => {
+    await ensureCurrentVerseSynced();
     if (!curDetail) return;
     navigator.clipboard?.writeText(`${curDetail.ref} ${curDetail.text}`);
     $('statusMain').textContent = `Copied ${curDetail.ref} to clipboard`;
   },
   shareVerse: () => openShareVerseModal(),
   createVerseImage: () => openVerseImageModal(),
-  toggleSaveVerse: () => {
+  toggleSaveVerse: async () => {
+    await ensureCurrentVerseSynced();
     if (!curDetail) return;
     const ref = curDetail.ref;
     const nextSaved = !isBookmarked(syncStore, ref);
@@ -2651,6 +2735,7 @@ const actions = {
       showInfoModal('Pop-up Blocked', 'Your browser blocked the Research Report window. Please allow pop-ups for kjvtruth.org to open and print the PDF report.');
       return;
     }
+    await ensureCurrentVerseSynced();
     const isSearch = Boolean(activeSearch && !activeSearch.message && $('edtSearch').value.trim());
     const { exportResearchPdf } = await loadPdfModule();
     exportResearchPdf({

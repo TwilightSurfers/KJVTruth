@@ -2,6 +2,11 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.5.2] - 2026-12-05
+
+### Fixed
+- **Mobile Compare Verse Sync (`web/js/app.js`, `web/sw.js`, `web/index.html`):** Fixed a mobile-only scroll-follow desynchronization (`curVerse` vs `curDetail.verseIndex`) where scrolling in the mobile Reader updated the active verse and header reference immediately, but switching to `compare` (or `words`/`counts`/`numbers`/`start`) cancelled the 300 ms debounce timer (`pivot === 'read'` guard) and tapping the scroll-followed active verse skipped `selectVerse()` (`vIdx !== curVerse` check), leaving the verse action drawer and Compare results permanently stuck on the previous verse. Added `ensureCurrentVerseSynced()` across all pivot switches, `openVerseShareDrawerForVerse()`, `openCompareForCurrentVerse()`, share/copy/save/PDF actions, and `onXRefsReady()`, muted scroll-follow during explicit verse taps, and awaited `selectVerse()` before switching from a Compare result back to `read`. The comparison engine algorithm (`engine.worker.js`) is completely unchanged.
+
 ## [2.5.1] - 2026-12-05
 
 ### Fixed
