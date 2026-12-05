@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.5.1] - 2026-12-05
+
+### Fixed
+- **Dynamic Open Graph Previews for Copied Verse Share Links (`functions/v/[[path]].js`, `web/js/app.js`, `web/sw.js`):** Switched copied verse share URLs from hash-only `#/book/ch/v?s=XX` (whose `#` fragment is stripped by SMS/WhatsApp/Facebook/X/Discord link-preview crawlers, causing the homepage `og-share.jpg` to appear) to clean crawlable `/v/<book>/<chapter>/<verse>?s=XX` links powered by a Cloudflare Pages Function. On the Cloudflare edge, `functions/v/[[path]].js` validates the verse against immutable `/data/KJV.txt` and decodes `?s=XX` strictly against the 12 pre-approved share photos, returning dynamic `og:title`, verbatim KJV `og:description`, and the matching selected `og:image`, while immediately routing human visitors into `/#/<book>/<chapter>/<verse>?s=XX` (with offline Service Worker fallback in `web/sw.js` and full backward compatibility for existing `#/...` links).
+- **Documentation (`docs/SHARE_LINKS.md`, `README.md`):** Documented the Cloudflare Pages Function `/v/...` share-link architecture, allowlist security model, offline Service Worker fallback, and `SHARE_PHOTOS` sync notes.
+
 ## [2.5.0] - 2026-12-05
 
 ### Added (Mobile Shell)

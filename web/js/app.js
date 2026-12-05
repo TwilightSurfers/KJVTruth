@@ -3,22 +3,22 @@
 import {
   loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=247';
+} from './settings.js?v=248';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   recordSharedVerse, removeSharedVerse, clearSharedVerses, listSharedVerses,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=247';
-import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=247';
-import { verseOfDayEntry } from './verseofday.js?v=247';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=247';
+} from './local-store.js?v=248';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=248';
+import { verseOfDayEntry } from './verseofday.js?v=248';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=248';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=247');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=248');
   return _pdfModPromise;
 }
 
@@ -26,7 +26,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=247');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=248');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -44,7 +44,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=247', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=248', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -219,13 +219,14 @@ function resolveShareRoute(sm, route) {
 
 function buildShareUrl(detail, opts = {}) {
   const hash = buildVerseHash(detail);
-  const base = `${window.location.origin}${window.location.pathname}`;
-  if (!hash) return base;
+  const origin = window.location.origin;
+  if (!hash) return `${origin}${window.location.pathname}`;
+  const versePath = hash.replace(/^#\//, '');
   if (_shareMod && typeof _shareMod.encodeShareCode === 'function') {
     const code = _shareMod.encodeShareCode(opts);
-    return `${base}${hash}?s=${code}`;
+    return `${origin}/v/${versePath}?s=${code}`;
   }
-  return `${base}${hash}`;
+  return `${origin}/v/${versePath}`;
 }
 
 function hashToRefString(hashStr) {
@@ -761,11 +762,11 @@ function logCurrentVerseShare(action = 'share') {
 }
 
 function buildUrlForSharedRecord(rec) {
-  const base = `${window.location.origin}${window.location.pathname}`;
+  const origin = window.location.origin;
   const m = /^(.+?)\s+(\d+):(\d+)$/.exec(String(rec?.ref || '').trim());
-  if (!m) return base;
-  const hash = `#/${bookSlug(m[1])}/${m[2]}/${m[3]}`;
-  return rec.code ? `${base}${hash}?s=${encodeURIComponent(rec.code)}` : `${base}${hash}`;
+  if (!m) return `${origin}${window.location.pathname}`;
+  const versePath = `${bookSlug(m[1])}/${m[2]}/${m[3]}`;
+  return rec.code ? `${origin}/v/${versePath}?s=${encodeURIComponent(rec.code)}` : `${origin}/v/${versePath}`;
 }
 
 function renderSharedVersesView() {

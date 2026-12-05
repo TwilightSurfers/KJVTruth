@@ -2,24 +2,24 @@
 // Caches the immutable Bible corpus (KJV.txt + xrefs.bin) separately from the app shell
 // so updates never re-download 7.2 MB, and bypasses /api/* for future auth & D1 sync.
 
-const SHELL_CACHE = 'kjvtruth-shell-v247';
+const SHELL_CACHE = 'kjvtruth-shell-v248';
 const DATA_CACHE = 'kjvtruth-data-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/theme.css?v=247',
-  './js/boot-theme.js?v=247',
-  './js/app.js?v=247',
-  './js/settings.js?v=247',
-  './js/local-store.js?v=247',
-  './js/highlighter.js?v=247',
-  './js/verseofday.js?v=247',
-  './js/tiles.js?v=247',
-  './js/engine.worker.js?v=247',
-  './js/pdf-export.js?v=247',
-  './js/share-image.js?v=247'
+  './css/theme.css?v=248',
+  './js/boot-theme.js?v=248',
+  './js/app.js?v=248',
+  './js/settings.js?v=248',
+  './js/local-store.js?v=248',
+  './js/highlighter.js?v=248',
+  './js/verseofday.js?v=248',
+  './js/tiles.js?v=248',
+  './js/engine.worker.js?v=248',
+  './js/pdf-export.js?v=248',
+  './js/share-image.js?v=248'
 ];
 
 const IMMUTABLE_DATA_ASSETS = [
@@ -78,6 +78,20 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
   // Never intercept or cache future Worker auth / D1 sync / billing API calls
   if (url.pathname.startsWith('/api/')) return;
+
+  // Dynamic Cloudflare Pages Function share links (/v/<book>/<chap>/<verse>?s=XX):
+  // let Cloudflare serve dynamic OG tags online, and fall back to the local SPA hash route offline
+  if (url.pathname.startsWith('/v/')) {
+    event.respondWith((async () => {
+      try {
+        return await fetch(req);
+      } catch {
+        const target = new URL(`/#/${url.pathname.slice(3)}${url.search}`, self.location.origin);
+        return Response.redirect(target.href, 302);
+      }
+    })());
+    return;
+  }
 
   if (isImmutablePath(url.pathname)) {
     // Cache-First for immutable Bible text, xrefs, fonts, images & icons

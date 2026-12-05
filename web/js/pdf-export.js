@@ -1,7 +1,7 @@
 // pdf-export.js - Opens a clean, printable multi-page Research Report (Save as PDF via browser print).
 // Follows the active on-screen theme & dark mode via CSS variables; switches to clean light layout ONLY in @media print.
 
-import { escapeHtml } from './highlighter.js?v=247';
+import { escapeHtml } from './highlighter.js?v=248';
 
 function num(n) {
   return Number(n || 0).toLocaleString('en-US');

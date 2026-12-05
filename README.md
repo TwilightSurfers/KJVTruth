@@ -82,14 +82,21 @@ KJVTruth-Bible/
 │   ├── KJVTruthTests.lpr     # Console unit & consistency test suite
 │   └── verify_counts.ps1     # Independent regex verification against KJV.txt
 ├── docs/
-│   └── BUILD_LOG.txt         # Latest clean build and verification output
-├── web/                      # Retro-Modern Web Edition (Cloudflare Pages ready)
-│   ├── index.html            # Desktop-style web shell & modals
-│   ├── css/theme.css         # Retro-modern Light & Dark theme
-│   ├── js/                   # Web Worker engine, highlighter, settings, PDF report, UI
-│   ├── data/                 # KJV.txt + packed binary xrefs.bin (~0.9 MB Brotli)
-│   ├── icons/                # Multi-DPI PNG glyphs + favicon.ico
-│   ├── _headers              # Cloudflare Pages immutable cache headers
+│   ├── BUILD_LOG.txt         # Latest clean build and verification output
+│   └── SHARE_LINKS.md        # Cloudflare Pages Function /v/... dynamic share-link architecture
+├── functions/
+│   └── v/[[path]].js         # Cloudflare Pages Function for dynamic verse Open Graph previews
+├── scripts/
+│   └── build_carols.py       # Reproducible builder for web/data/carols.json (PG #72492 & #59263)
+├── web/                      # Web Edition + Mobile Metro PWA (Cloudflare Pages)
+│   ├── index.html            # Desktop classic shell & Mobile Metro shell
+│   ├── css/theme.css         # Desktop & Mobile Light/Dark themes
+│   ├── js/                   # Web Worker engine, highlighter, settings, local-store, share-image, UI
+│   ├── data/                 # KJV.txt, packed xrefs.bin (~0.9 MB Brotli), & public-domain carols.json
+│   ├── icons/                # PWA icons + favicon.ico
+│   ├── manifest.webmanifest  # Installable PWA manifest
+│   ├── sw.js                 # Offline-first Service Worker
+│   ├── _headers              # Cloudflare Pages CSP & cache headers
 │   └── build_data.ps1        # Script to repack KJV.txt, xrefs.bin, and icons
 ├── BUILDING.md               # Build and test instructions
 └── CHANGELOG.md              # Project history and changes
@@ -102,8 +109,9 @@ KJVTruth-Bible/
 The `web/` directory contains a complete, zero-database, retro-modern Windows-desktop-style web edition of **KJV Truth** with full feature parity:
 - **Near-native speed (~15 ms average search):** Runs the exact same tokenizer, inverted index, IDF verse similarity, shared-phrase detector, bidirectional cross-references, and Number 3 & 7 engine inside a `TypedArray` **Web Worker** (`web/js/engine.worker.js`).
 - **Verified 100% accuracy:** `node tests/verify_web_engine.js` verifies **40 checks, 0 mismatches** against the Free Pascal engine.
-- **Deploy to Cloudflare Pages:** Connect this repository in Cloudflare Pages, leave **Build command** blank, and set **Build output directory** to `web`.
-- **Run locally:** Serve the `web/` folder with any static server (e.g., `npx serve web` or `python -m http.server --directory web 8080`).
+- **Deploy to Cloudflare Pages:** Connect this repository in Cloudflare Pages, leave **Build command** blank, and set **Build output directory** to `web`. Cloudflare Pages automatically deploys `functions/v/[[path]].js` from the repository root.
+- **Dynamic Verse Share Links (Cloudflare Pages Function):** Copied verse share links use `https://kjvtruth.org/v/<book>/<chapter>/<verse>?s=XX`. Because social/messaging crawlers strip URL `#` fragments, `functions/v/[[path]].js` intercepts `/v/...` at the Cloudflare edge, validates the verse against `/data/KJV.txt` and the `?s=XX` token against the pre-approved share-photo allowlist, returns dynamic Open Graph tags (`og:title`, verbatim `og:description`, and the matching `og:image` photo instead of the root `og-share.jpg`), and redirects browsers straight into `/#/<book>/<chapter>/<verse>?s=XX`. See [docs/SHARE_LINKS.md](docs/SHARE_LINKS.md) for full details and maintenance notes.
+- **Run locally:** Serve `web/` with any static server (e.g., `npx serve web` or `python -m http.server --directory web 8080`), or run `npx wrangler pages dev web` to also execute the `/v/...` Cloudflare Pages Function locally.
 
 ---
 
