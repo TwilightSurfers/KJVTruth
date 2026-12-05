@@ -33,14 +33,14 @@
   <meta name="apple-mobile-web-app-title" content="KJV Truth">
   <link rel="apple-touch-icon" href="icons/pwa-192.png">
   <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin>
-  <link rel="modulepreload" href="js/app.js?v=246">
-  <link rel="modulepreload" href="js/settings.js?v=246">
-  <link rel="modulepreload" href="js/local-store.js?v=246">
-  <link rel="modulepreload" href="js/highlighter.js?v=246">
-  <link rel="modulepreload" href="js/verseofday.js?v=246">
-  <link rel="modulepreload" href="js/tiles.js?v=246">
-  <script src="js/boot-theme.js?v=246"></script>
-  <link rel="stylesheet" href="css/theme.css?v=246">
+  <link rel="modulepreload" href="js/app.js?v=247">
+  <link rel="modulepreload" href="js/settings.js?v=247">
+  <link rel="modulepreload" href="js/local-store.js?v=247">
+  <link rel="modulepreload" href="js/highlighter.js?v=247">
+  <link rel="modulepreload" href="js/verseofday.js?v=247">
+  <link rel="modulepreload" href="js/tiles.js?v=247">
+  <script src="js/boot-theme.js?v=247"></script>
+  <link rel="stylesheet" href="css/theme.css?v=247">
 </head>
 <body>
   <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
@@ -178,6 +178,7 @@
           <button class="metro-pivot" data-pivot="search" type="button" role="tab" aria-selected="false">search</button>
           <button class="metro-pivot" data-pivot="counts" type="button" role="tab" aria-selected="false">counts</button>
           <button class="metro-pivot" data-pivot="numbers" type="button" role="tab" aria-selected="false">3 &amp; 7</button>
+          <button class="metro-pivot" data-pivot="resources" type="button" role="tab" aria-selected="false">resources</button>
         </div>
       </div>
     </nav>
@@ -389,7 +390,36 @@
             </div>
           </div>
 
-          <!-- 9. About KJV Truth (Medium 1x1 Tile — mobile access to About dialog) -->
+          <!-- 9. Resources Hub (Medium 1x1 Live Photo Tile — slide up) -->
+          <div class="m-tile m-tile-med m-tile-live m-tile-anim-up m-tile-photo" id="tileResources" role="button" tabindex="0" aria-label="Resources Hub">
+            <div class="m-tile-bg" id="tileResourcesBg"></div>
+            <div class="m-tile-scrim"></div>
+            <div class="m-tile-face m-tile-front">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">RESOURCES</span>
+                <span class="m-tile-count" id="tileResourcesCount">2</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub" id="tileResourcesSub">Carols, shared verses &amp; study tools</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">resources</span>
+                <span class="m-tile-hint">open &rarr;</span>
+              </div>
+            </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">FREE LIBRARY</span>
+              </div>
+              <div class="m-tile-sub" id="tileResourcesBackSub">108 verified public-domain carols, shared history &amp; upcoming modules</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">resources</span>
+                <span class="m-tile-hint">browse &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. About KJV Truth (Medium 1x1 Tile — mobile access to About dialog) -->
           <div class="m-tile m-tile-med m-tile-accent-alt" id="tileAbout" role="button" tabindex="0" aria-label="About KJV Truth">
             <div class="m-tile-content">
               <div class="m-tile-top">
@@ -403,9 +433,6 @@
               </div>
             </div>
           </div>
-
-          <!-- 10. Extensible Ecosystem Modules (rendered dynamically from tiles.js) -->
-          <div id="ecosystemTiles" class="ecosystem-tiles-slot"></div>
         </div>
 
         <!-- Clean Metro Start Screen Footer -->
@@ -419,6 +446,161 @@
             <button class="metro-footer-link" id="btnFooterIntegrity" type="button">text integrity &amp; source</button>
           </div>
         </footer>
+      </div>
+    </section>
+
+    <!-- Mobile-Only Metro Hub Sub-Page: Resources (active when data-pivot="resources" on <= 900px) -->
+    <section class="hub-screen" id="resourcesScreen" aria-label="KJV Truth Resources">
+      <div class="start-bg hub-bg" id="resourcesBg"></div>
+
+      <!-- 1. Resources Hub Tile Grid View (same Metro Start shell, no Verse of the Day) -->
+      <div class="start-inner hub-view" id="resourcesHubView">
+        <div class="hub-status-bar" aria-label="Resources overview">
+          <div class="hub-status-head">
+            <span class="hub-status-kicker">KJV TRUTH LIBRARY &amp; SHORTCUTS</span>
+            <span class="hub-status-pill" id="hubResourcesAvail">Resources available: 3</span>
+          </div>
+          <div class="hub-status-stats" id="hubResourcesStats">108 public-domain carols &bull; 0 shared verses &bull; 2 coming soon</div>
+        </div>
+
+        <div class="metro-tile-grid" id="resourcesTileGrid">
+          <!-- 1. Traditional Christmas Carols (Wide 2x1 Live Photo Tile) -->
+          <div class="m-tile m-tile-wide m-tile-live m-tile-anim-up m-tile-photo" id="tileResCarols" role="button" tabindex="0" aria-label="Traditional Christmas Carols">
+            <div class="m-tile-bg" id="tileResCarolsBg"></div>
+            <div class="m-tile-scrim"></div>
+            <div class="m-tile-face m-tile-front">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">PUBLIC DOMAIN COLLECTION</span>
+                <span class="m-tile-badge" id="tileResCarolsCount">108</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-big">Traditional Christmas Carols</div>
+                <div class="m-tile-sub">Verbatim pre-1929 verified print texts &bull; Deduplicated &amp; open source</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">christmas carols</span>
+                <span class="m-tile-hint">browse &rarr;</span>
+              </div>
+            </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">SCAN-BACKED SOURCES</span>
+              </div>
+              <div class="m-tile-back-ref">108 Verified Carols &amp; Hymns</div>
+              <div class="m-tile-back-sub">Project Gutenberg #72492 (Macmillan, 1922) &amp; #59263 (William Walker &amp; Sons) — zero crowd-sourced alterations</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">christmas carols</span>
+                <span class="m-tile-hint">open &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Shared Verses Shortcut (Medium 1x1 Live Photo Tile) -->
+          <div class="m-tile m-tile-med m-tile-live m-tile-anim-flip m-tile-photo" id="tileResShared" role="button" tabindex="0" aria-label="Shared Verses">
+            <div class="m-tile-bg" id="tileResSharedBg"></div>
+            <div class="m-tile-scrim"></div>
+            <div class="m-tile-face m-tile-front">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">APP SHORTCUT</span>
+                <span class="m-tile-count" id="tileResSharedCount">0</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub" id="tileResSharedPreview">Every verse you have shared</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">shared verses</span>
+              </div>
+            </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">SHARE HISTORY</span>
+              </div>
+              <div class="m-tile-sub" id="tileResSharedBackPreview">Re-open, read, or re-share any verse from your history</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">shared verses &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Saved & Highlights Shortcut (Medium 1x1 Accent Tile) -->
+          <div class="m-tile m-tile-med m-tile-accent" id="tileResSaved" role="button" tabindex="0" aria-label="Saved Verses and Highlights">
+            <div class="m-tile-content">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">APP SHORTCUT</span>
+                <span class="m-tile-count" id="tileResSavedCount">0</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-sub" id="tileResSavedSub">Saved bookmarks &amp; color highlights</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">saved &amp; highlights</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 & 5. Relocated Ecosystem "Soon" Modules (rendered dynamically from tiles.js) -->
+          <div id="ecosystemTiles" class="ecosystem-tiles-slot"></div>
+        </div>
+      </div>
+
+      <!-- 2. Sub-Page: Shared Verses History -->
+      <div class="hub-subpage hidden" id="sharedVersesView" aria-label="Shared Verses">
+        <div class="hub-subbar">
+          <button class="hub-back-btn" id="btnSharedBack" type="button">&larr; resources</button>
+          <div class="hub-subbar-meta">
+            <span class="hub-subbar-title">shared verses</span>
+            <span class="hub-subbar-count" id="sharedVersesSummary">0 shared</span>
+          </div>
+          <button class="hub-action-link hidden" id="btnClearSharedVerses" type="button">clear all</button>
+        </div>
+        <div class="hub-subpage-body">
+          <div class="shared-verses-list" id="sharedVersesList"></div>
+        </div>
+      </div>
+
+      <!-- 3. Sub-Page: Traditional Christmas Carols Collection & Reader -->
+      <div class="hub-subpage hidden" id="carolsView" aria-label="Traditional Christmas Carols">
+        <div class="hub-subbar">
+          <button class="hub-back-btn" id="btnCarolsBack" type="button">&larr; resources</button>
+          <div class="hub-subbar-meta">
+            <span class="hub-subbar-title" id="carolsHeaderTitle">christmas carols</span>
+            <span class="hub-subbar-count" id="carolsSummary">108 carols</span>
+          </div>
+        </div>
+
+        <!-- Carols Directory / Search List -->
+        <div class="hub-subpage-body" id="carolsListPane">
+          <div class="carol-search-row">
+            <input id="edtCarolSearch" type="search" class="carol-search-input" placeholder="Filter carols by title or lyrics..." autocomplete="off">
+          </div>
+          <div class="carol-filter-chips" id="carolSourceFilters" role="group" aria-label="Filter by historical source">
+            <button class="carol-chip active" data-csrc="all" type="button">All (108)</button>
+            <button class="carol-chip" data-csrc="pg72492" type="button">Old English 1922 (27)</button>
+            <button class="carol-chip" data-csrc="pg59263" type="button">88 Favourite (81)</button>
+          </div>
+          <div class="carol-provenance-box" id="carolProvenanceBox">
+            <strong>100% Verified Public Domain</strong> &mdash; Verbatim pre-1929 print texts from Project Gutenberg (#72492 &amp; #59263), deduplicated with zero unauthorized edits. Freely open-sourced in <code>data/carols.json</code>.
+          </div>
+          <div class="carols-list" id="carolsList"></div>
+        </div>
+
+        <!-- Single Carol Reader -->
+        <div class="hub-subpage-body hidden" id="carolReaderPane">
+          <article class="carol-article">
+            <h2 class="carol-reader-title" id="carolReaderTitle"></h2>
+            <div class="carol-reader-subtitle hidden" id="carolReaderSubtitle"></div>
+            <div class="carol-reader-meta" id="carolReaderMeta"></div>
+            <div class="carol-reader-stanzas" id="carolReaderBody"></div>
+            <div class="carol-reader-note hidden" id="carolReaderNote"></div>
+            <div class="carol-reader-source" id="carolReaderSource"></div>
+            <div class="carol-reader-actions">
+              <button class="btn" id="btnCarolPrev" type="button">&larr; Prev</button>
+              <button class="btn btn-accent" id="btnCarolCopy" type="button">Copy Carol</button>
+              <button class="btn" id="btnCarolNext" type="button">Next &rarr;</button>
+            </div>
+            <div class="carol-copy-feedback" id="carolCopyFeedback" aria-live="polite"></div>
+          </article>
+        </div>
       </div>
     </section>
 
@@ -1043,6 +1225,6 @@
   </div>
 
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js?v=246"></script>
+  <script type="module" src="js/app.js?v=247"></script>
 </body>
 </html>

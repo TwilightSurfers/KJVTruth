@@ -2,6 +2,17 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.5.0] - 2026-12-05
+
+### Added (Mobile Shell)
+- **Mobile Resources Hub (`web/index.html`, `web/js/app.js`, `web/css/theme.css`):** Added a new `resources` pivot and a live photo **Resources** tile on the mobile Start Screen (`<= 900px` only; desktop classic shell unchanged). Tapping **Resources** opens the new Metro Hub sub-page layout (matching the Start tile grid & photo backdrop without Verse of the Day, topped by a live status strip showing `Resources available: 3`, carol count, shared-verse count, and upcoming module count).
+- **Relocated "Soon" Tiles Inside Resources (`web/index.html`, `web/js/app.js`):** Moved the two upcoming ecosystem tiles (**Bible Studies** and **Language Lessons**) off the Start Screen and into the Resources Hub grid, leaving both grids flush with zero orphan half-rows.
+- **Shared Verses Sub-Page & Sync-Ready History (`web/js/local-store.js`, `web/js/app.js`, `web/index.html`):** Added automatic local-first logging of shared verses (reference, quote, timestamp, share count, and `?s=XX` share style code) whenever a verse or verse image is shared, copied, or downloaded, plus a dedicated **Shared Verses** app-shortcut page inside Resources with one-tap **Read**, **Share** (restoring the exact saved background/font style), **Copy Link**, and **Remove / Clear All**.
+- **Traditional Christmas Carols Collection & Open-Source Dataset (`web/data/carols.json`, `scripts/build_carols.py`, `web/js/app.js`):** Compiled 108 unique, verbatim, scan-backed pre-1929 public-domain Christmas carols and hymns from two Distributed-Proofreaders Project Gutenberg editions — *Christmas Carols: Old English Carols for Christmas and Other Festivals* (Macmillan, 1922, PG #72492; 27 carols) and *88 Favourite Carols and Hymns for Christmas* (William Walker & Sons, PG #59263; 81 unique hymns/carols) — cleanly deduplicating 5 cross-edition overlaps and 2 internal print duplicates with full cross-citations and SHA-256 source checksums. Includes lazy-loaded offline-cached browsing, live title/lyric search, source filter chips, full stanza reader, and Copy Carol.
+
+### Fixed
+- **Clipboard Fallback (`web/js/app.js`):** Wrapped `navigator.clipboard.writeText()` inside `copyTextSafe()` with a graceful fallback to hidden-textarea copy when Clipboard API permissions are restricted, ensuring copy and share-history logging always succeed.
+
 ## [2.4.5] - 2026-12-03
 
 ### Security & Improved

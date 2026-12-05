@@ -3,21 +3,22 @@
 import {
   loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=246';
+} from './settings.js?v=247';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
+  recordSharedVerse, removeSharedVerse, clearSharedVerses, listSharedVerses,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=246';
-import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=246';
-import { verseOfDayEntry } from './verseofday.js?v=246';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=246';
+} from './local-store.js?v=247';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=247';
+import { verseOfDayEntry } from './verseofday.js?v=247';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=247';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=246');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=247');
   return _pdfModPromise;
 }
 
@@ -25,7 +26,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=246');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=247');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -43,7 +44,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=246', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=247', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -143,7 +144,14 @@ let searchTimer = null;
 let firstMatchVerse = -1;
 let liveTileTimers = [];
 let savedFlipIdx = 0;
+let sharedFlipIdx = 0;
 let suppressHashSync = false;
+let resourcesSubView = 'hub';       // 'hub' | 'shared' | 'carols'
+let carolsData = null;
+let carolsPromise = null;
+let carolSourceFilter = 'all';      // 'all' | 'pg72492' | 'pg59263'
+let carolFilteredList = [];
+let activeCarolId = null;
 
 function bookSlug(name) {
   return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -298,7 +306,7 @@ const sortState = {
   numbers: { col: null, desc: false }
 };
 
-const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers'];
+const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers', 'resources'];
 const MODAL_IDS = [
   'settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal',
   'shareVerseModal', 'verseImageModal', 'infoModal', 'aboutModal'
@@ -352,7 +360,7 @@ function bestCompareTab(detail, preferred = 'similar') {
 
 function setMetroPivot(pivot, opts = {}) {
   if (!METRO_PIVOTS.includes(pivot)) pivot = isMobileView() ? 'start' : 'read';
-  if (!isMobileView() && pivot === 'start') pivot = 'read';
+  if (!isMobileView() && (pivot === 'start' || pivot === 'resources')) pivot = 'read';
   if (!opts.keepModals) closeAllModals();
   document.body.dataset.pivot = pivot;
   const pivotsEl = $('metroPivots');
@@ -369,6 +377,11 @@ function setMetroPivot(pivot, opts = {}) {
   syncMetroHeaderHeight();
   if (pivot === 'start') {
     updateStartScreenTiles();
+    startLiveTileLoop();
+  } else if (pivot === 'resources') {
+    renderEcosystemTiles();
+    updateResourcesTiles();
+    if (!opts.keepSubView) setResourcesView('hub');
     startLiveTileLoop();
   } else if (pivot === 'read') {
     readerScrollFollowMuteUntil = Date.now() + 350;
@@ -474,7 +487,7 @@ function openStartScreen() {
 }
 
 function closeStartScreen() {
-  if (document.body.dataset.pivot === 'start') {
+  if (document.body.dataset.pivot === 'start' || document.body.dataset.pivot === 'resources') {
     setMetroPivot('read', { keepModals: true });
   }
 }
@@ -485,17 +498,22 @@ function startLiveTileLoop() {
 
   // Staggered independent Metro Live Tile schedules (never all flipping at once)
   const schedule = [
-    { id: 'tileVotd',    delay: 3200, interval: 6800, mode: 'flip' },
-    { id: 'tileSaved',   delay: 4800, interval: 7900, mode: 'saved' },
-    { id: 'tileBible',   delay: 6400, interval: 9200, mode: 'flip' },
-    { id: 'tileJourney', delay: 2200, interval: 7400, mode: 'peek' },
-    { id: 'tileCompare', delay: 5600, interval: 8500, mode: 'flip' },
-    { id: 'tileSearch',  delay: 7500, interval: 9600, mode: 'flip' },
-    { id: 'tileNumbers', delay: 4000, interval: 8800, mode: 'flip' }
+    { id: 'tileVotd',      delay: 3200, interval: 6800, mode: 'flip',   pivot: 'start' },
+    { id: 'tileSaved',     delay: 4800, interval: 7900, mode: 'saved',  pivot: 'start' },
+    { id: 'tileBible',     delay: 6400, interval: 9200, mode: 'flip',   pivot: 'start' },
+    { id: 'tileJourney',   delay: 2200, interval: 7400, mode: 'peek',   pivot: 'start' },
+    { id: 'tileCompare',   delay: 5600, interval: 8500, mode: 'flip',   pivot: 'start' },
+    { id: 'tileSearch',    delay: 7500, interval: 9600, mode: 'flip',   pivot: 'start' },
+    { id: 'tileNumbers',   delay: 4000, interval: 8800, mode: 'flip',   pivot: 'start' },
+    { id: 'tileResources', delay: 5100, interval: 8300, mode: 'flip',   pivot: 'start' },
+    { id: 'tileResCarols', delay: 3600, interval: 7800, mode: 'flip',   pivot: 'resources' },
+    { id: 'tileResShared', delay: 5200, interval: 8600, mode: 'shared', pivot: 'resources' }
   ];
 
   const triggerTile = item => {
-    if (document.body.dataset.pivot !== 'start') return;
+    const targetPivot = item.pivot || 'start';
+    if (document.body.dataset.pivot !== targetPivot) return;
+    if (targetPivot === 'resources' && resourcesSubView !== 'hub') return;
     const el = $(item.id);
     if (!el) return;
     if (item.mode === 'saved') {
@@ -506,13 +524,21 @@ function startLiveTileLoop() {
         if ($('tileSavedBackPreview')) $('tileSavedBackPreview').textContent = `${nextRef} — tap to open saved verses`;
       }
       el.classList.toggle('flipped');
+    } else if (item.mode === 'shared') {
+      const shared = listSharedVerses(syncStore);
+      if (shared.length > 0) {
+        sharedFlipIdx = (sharedFlipIdx + 1) % shared.length;
+        const rec = shared[sharedFlipIdx];
+        if ($('tileResSharedBackPreview')) $('tileResSharedBackPreview').textContent = `${rec.ref} — tap to view shared history`;
+      }
+      el.classList.toggle('flipped');
     } else if (item.mode === 'peek') {
       if (el.classList.contains('flipped')) {
         el.classList.remove('flipped', 'peeking');
       } else {
         el.classList.add('peeking');
         setTimeout(() => {
-          if (document.body.dataset.pivot !== 'start') return;
+          if (document.body.dataset.pivot !== targetPivot) return;
           el.classList.remove('peeking');
           el.classList.add('flipped');
         }, 1200);
@@ -583,6 +609,7 @@ function updateStartScreenTiles() {
     const photo = getRotatedTilePhoto(dayRot);
     if ($('tileVotdBg')) $('tileVotdBg').style.backgroundImage = `url('${photo.file}')`;
     if ($('startBg')) $('startBg').style.backgroundImage = `url('${photo.file}')`;
+    if ($('resourcesBg')) $('resourcesBg').style.backgroundImage = `url('${photo.file}')`;
     if ($('tileVotdMood')) $('tileVotdMood').textContent = photo.label;
     if ($('tileVotdQuote')) $('tileVotdQuote').textContent = `“${votdInfo.text}”`;
     if ($('tileVotdRef')) $('tileVotdRef').textContent = votdInfo.ref;
@@ -623,6 +650,343 @@ function updateStartScreenTiles() {
   if ($('tileJourneyCount')) $('tileJourneyCount').textContent = `${fmtNum(readCount)} / ${fmtNum(totalChaps)}`;
   if ($('tileJourneyPct')) $('tileJourneyPct').textContent = `${pct}%`;
   if ($('tileJourneyBar')) $('tileJourneyBar').style.width = `${Math.max(readCount > 0 ? 3 : 0, pct)}%`;
+
+  // 5. Resources Hub Tile on Start Screen (photo tile)
+  const resPhoto = getRotatedTilePhoto(dayRot + 5);
+  const sharedList = listSharedVerses(syncStore);
+  const carolTotal = carolsData?.stats?.total || 108;
+  if ($('tileResourcesBg')) $('tileResourcesBg').style.backgroundImage = `url('${resPhoto.file}')`;
+  if ($('tileResourcesCount')) $('tileResourcesCount').textContent = '3';
+  if ($('tileResourcesSub')) {
+    $('tileResourcesSub').textContent = sharedList.length > 0
+      ? `${carolTotal} carols • ${sharedList.length} shared verse${sharedList.length === 1 ? '' : 's'}`
+      : `${carolTotal} public-domain carols & shortcuts`;
+  }
+  if ($('tileResourcesBackSub')) {
+    $('tileResourcesBackSub').textContent = `${carolTotal} verified carols, ${sharedList.length} shared • ${ECOSYSTEM_MODULES.length} coming soon`;
+  }
+}
+
+// ---- Mobile Resources Hub, Shared Verses Page & Traditional Christmas Carols ----
+function formatShortDate(ts) {
+  if (!ts) return '';
+  try {
+    return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch {
+    return '';
+  }
+}
+
+function updateResourcesTiles() {
+  if (!isMobileView()) return;
+  ensureUserCollections();
+  const dayRot = dayOfYearIndex();
+  const sharedList = listSharedVerses(syncStore);
+  const highlights = listActiveHighlights(syncStore);
+  const carolTotal = carolsData?.stats?.total || 108;
+  const soonCount = ECOSYSTEM_MODULES.length;
+
+  const carolsPhoto = getRotatedTilePhoto(dayRot + 1);
+  const sharedPhoto = getRotatedTilePhoto(dayRot + 9);
+  if ($('tileResCarolsBg')) $('tileResCarolsBg').style.backgroundImage = `url('${carolsPhoto.file}')`;
+  if ($('tileResSharedBg')) $('tileResSharedBg').style.backgroundImage = `url('${sharedPhoto.file}')`;
+  if ($('tileResCarolsCount')) $('tileResCarolsCount').textContent = String(carolTotal);
+
+  if ($('hubResourcesAvail')) $('hubResourcesAvail').textContent = 'Resources available: 3';
+  if ($('hubResourcesStats')) {
+    $('hubResourcesStats').textContent = `${carolTotal} public-domain carols • ${sharedList.length} shared verse${sharedList.length === 1 ? '' : 's'} • ${soonCount} coming soon`;
+  }
+
+  if ($('tileResSharedCount')) $('tileResSharedCount').textContent = String(sharedList.length);
+  if ($('tileResSharedPreview')) {
+    $('tileResSharedPreview').textContent = sharedList.length > 0
+      ? `Latest: ${sharedList[0].ref}${sharedList.length > 1 ? ` (+${sharedList.length - 1} more)` : ''}`
+      : 'Every verse you have shared';
+  }
+  if ($('tileResSharedBackPreview')) {
+    $('tileResSharedBackPreview').textContent = sharedList.length > 0
+      ? `${sharedList[0].ref} — tap to view or re-share`
+      : 'Share any verse to build your personal history';
+  }
+
+  const savedPlusHl = settings.savedVerses.length + highlights.length;
+  if ($('tileResSavedCount')) $('tileResSavedCount').textContent = String(savedPlusHl);
+  if ($('tileResSavedSub')) {
+    $('tileResSavedSub').textContent = `${settings.savedVerses.length} saved • ${highlights.length} highlighted`;
+  }
+}
+
+function setResourcesView(view) {
+  resourcesSubView = view === 'shared' || view === 'carols' ? view : 'hub';
+  $('resourcesHubView')?.classList.toggle('hidden', resourcesSubView !== 'hub');
+  $('sharedVersesView')?.classList.toggle('hidden', resourcesSubView !== 'shared');
+  $('carolsView')?.classList.toggle('hidden', resourcesSubView !== 'carols');
+  if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+
+  if (resourcesSubView === 'hub') {
+    updateResourcesTiles();
+  } else if (resourcesSubView === 'shared') {
+    renderSharedVersesView();
+  } else if (resourcesSubView === 'carols') {
+    activeCarolId = null;
+    $('carolsListPane')?.classList.remove('hidden');
+    $('carolReaderPane')?.classList.add('hidden');
+    if ($('btnCarolsBack')) $('btnCarolsBack').innerHTML = '&larr; resources';
+    if ($('carolsHeaderTitle')) $('carolsHeaderTitle').textContent = 'christmas carols';
+    openCarolsCollection();
+  }
+}
+
+function logCurrentVerseShare(action = 'share') {
+  if (!curDetail) return;
+  const code = (_shareMod && typeof _shareMod.encodeShareCode === 'function')
+    ? _shareMod.encodeShareCode(shareState)
+    : '';
+  const photoLabel = _shareMod
+    ? (_shareMod.getSharePhotoById(shareState.photoId)?.label || '')
+    : '';
+  recordSharedVerse(syncStore, {
+    ref: curDetail.ref,
+    verseIndex: curVerse,
+    text: curDetail.text,
+    code,
+    photoLabel,
+    action
+  });
+  updateStartScreenTiles();
+  updateResourcesTiles();
+  if (document.body.dataset.pivot === 'resources' && resourcesSubView === 'shared') {
+    renderSharedVersesView();
+  }
+}
+
+function buildUrlForSharedRecord(rec) {
+  const base = `${window.location.origin}${window.location.pathname}`;
+  const m = /^(.+?)\s+(\d+):(\d+)$/.exec(String(rec?.ref || '').trim());
+  if (!m) return base;
+  const hash = `#/${bookSlug(m[1])}/${m[2]}/${m[3]}`;
+  return rec.code ? `${base}${hash}?s=${encodeURIComponent(rec.code)}` : `${base}${hash}`;
+}
+
+function renderSharedVersesView() {
+  const listEl = $('sharedVersesList');
+  if (!listEl) return;
+  const items = listSharedVerses(syncStore);
+  const totalShares = items.reduce((sum, x) => sum + (Number(x.shareCount) || 1), 0);
+  if ($('sharedVersesSummary')) {
+    $('sharedVersesSummary').textContent = items.length > 0
+      ? `${items.length} verse${items.length === 1 ? '' : 's'} (${totalShares} share${totalShares === 1 ? '' : 's'})`
+      : '0 shared';
+  }
+  $('btnClearSharedVerses')?.classList.toggle('hidden', items.length === 0);
+
+  if (items.length === 0) {
+    listEl.innerHTML = `
+      <div class="hub-empty-card">
+        <div class="hub-empty-title">No shared verses yet</div>
+        <p class="hub-empty-sub">Tap any verse while reading and choose <strong>share</strong> or <strong>image</strong> to build your personal list of shared verses here.</p>
+        <button class="btn btn-accent" id="btnSharedGoRead" type="button">Open Bible Reader</button>
+      </div>`;
+    $('btnSharedGoRead')?.addEventListener('click', () => setMetroPivot('read'));
+    return;
+  }
+
+  listEl.innerHTML = items.map(item => {
+    const dt = formatShortDate(item.sharedAt);
+    const timesBadge = (item.shareCount || 1) > 1 ? `Shared ${item.shareCount}&times;` : 'Shared';
+    const photoBadge = item.photoLabel ? `<span class="sv-pill">${escapeHtml(item.photoLabel)}</span>` : '';
+    const quote = item.text ? `<div class="sv-quote">&ldquo;${escapeHtml(item.text)}&rdquo;</div>` : '';
+    return `
+      <article class="sv-card" data-svref="${escapeHtml(item.ref)}">
+        <div class="sv-card-top">
+          <div class="sv-ref">${escapeHtml(item.ref)}</div>
+          <div class="sv-meta">${timesBadge}${dt ? ` &bull; ${escapeHtml(dt)}` : ''}</div>
+        </div>
+        ${quote}
+        <div class="sv-card-foot">
+          <div class="sv-pills">${photoBadge}</div>
+          <div class="sv-actions">
+            <button class="btn btn-sm" data-svact="read" type="button">Read</button>
+            <button class="btn btn-sm btn-accent" data-svact="reshare" type="button">Share</button>
+            <button class="btn btn-sm" data-svact="copy" type="button">Copy Link</button>
+            <button class="btn btn-sm sv-del" data-svact="remove" type="button" title="Remove from history">&times;</button>
+          </div>
+        </div>
+      </article>`;
+  }).join('');
+
+  listEl.querySelectorAll('.sv-card').forEach(card => {
+    const ref = card.dataset.svref;
+    const rec = items.find(x => x.ref === ref);
+    if (!rec) return;
+    card.querySelectorAll('[data-svact]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const act = btn.dataset.svact;
+        if (act === 'remove') {
+          removeSharedVerse(syncStore, ref);
+          renderSharedVersesView();
+          updateResourcesTiles();
+          updateStartScreenTiles();
+          return;
+        }
+        if (act === 'copy') {
+          await copyTextSafe(buildUrlForSharedRecord(rec));
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy Link'; }, 1400);
+          return;
+        }
+        let targetIdx = Number.isInteger(rec.verseIndex) && rec.verseIndex >= 0 ? rec.verseIndex : -1;
+        if (targetIdx < 0 && bibleMeta) {
+          const parsed = await callWorker('parseRef', { ref: rec.ref });
+          targetIdx = parsed.verseIndex;
+        }
+        if (targetIdx >= 0) {
+          await selectVerse(targetIdx, true);
+          if (act === 'read') {
+            setMetroPivot('read');
+          } else if (act === 'reshare') {
+            openShareVerseModal(rec.code ? { s: rec.code } : null);
+          }
+        }
+      });
+    });
+  });
+}
+
+async function loadCarolsData() {
+  if (carolsData) return carolsData;
+  if (!carolsPromise) {
+    const url = new URL('../data/carols.json', import.meta.url).href;
+    carolsPromise = fetch(url, { credentials: 'same-origin' })
+      .then(res => {
+        if (!res.ok) throw new Error(`Could not load carols (${res.status})`);
+        return res.json();
+      })
+      .then(data => {
+        carolsData = data;
+        return data;
+      })
+      .catch(err => {
+        carolsPromise = null;
+        throw err;
+      });
+  }
+  return carolsPromise;
+}
+
+async function openCarolsCollection() {
+  const listEl = $('carolsList');
+  if (listEl && !carolsData) {
+    listEl.innerHTML = '<div class="hub-empty-card"><div class="hub-empty-title">Loading verified public-domain carols&hellip;</div></div>';
+  }
+  try {
+    await loadCarolsData();
+    updateResourcesTiles();
+    renderCarolsList();
+  } catch (err) {
+    if (listEl) {
+      listEl.innerHTML = `<div class="hub-empty-card"><div class="hub-empty-title">Unable to load carols</div><p class="hub-empty-sub">${escapeHtml(err?.message || 'Offline and not yet cached.')}</p></div>`;
+    }
+  }
+}
+
+function renderCarolsList() {
+  const listEl = $('carolsList');
+  if (!listEl || !carolsData) return;
+  const q = ($('edtCarolSearch')?.value || '').trim().toLowerCase();
+  const all = carolsData.carols || [];
+  carolFilteredList = all.filter(c => {
+    if (carolSourceFilter !== 'all' && c.sourceId !== carolSourceFilter) return false;
+    if (!q) return true;
+    if (c.title.toLowerCase().includes(q)) return true;
+    if (c.subtitle && c.subtitle.toLowerCase().includes(q)) return true;
+    return c.stanzas.some(st => st.some(ln => ln.toLowerCase().includes(q)));
+  });
+
+  if ($('carolsSummary')) {
+    $('carolsSummary').textContent = carolFilteredList.length === all.length
+      ? `${all.length} carols`
+      : `${carolFilteredList.length} of ${all.length}`;
+  }
+
+  if (carolFilteredList.length === 0) {
+    listEl.innerHTML = '<div class="hub-empty-card"><div class="hub-empty-title">No matching carols</div><p class="hub-empty-sub">Try clearing the filter or searching another title or lyric.</p></div>';
+    return;
+  }
+
+  listEl.innerHTML = carolFilteredList.map(c => {
+    const st0 = (c.stanzas?.[0] || []).map(l => l.trim()).filter(l => l && !/^\d+\.?$/.test(l));
+    let preview = st0[0] || '';
+    if (st0.length > 1 && preview.toLowerCase().replace(/[^a-z0-9]+/g, '') === c.title.toLowerCase().replace(/[^a-z0-9]+/g, '')) {
+      preview = st0[1];
+    }
+    const srcShort = c.sourceId === 'pg72492' ? 'Old English 1922' : '88 Favourite';
+    const bothBadge = (c.alsoIn && c.alsoIn.length > 0) ? '<span class="carol-badge-both">deduped</span>' : '';
+    return `
+      <button class="carol-row" data-cid="${escapeHtml(c.id)}" type="button">
+        <div class="carol-row-main">
+          <div class="carol-row-title">${escapeHtml(c.title)}</div>
+          <div class="carol-row-preview">${escapeHtml(preview)}</div>
+        </div>
+        <div class="carol-row-side">
+          <span class="carol-src-tag">${escapeHtml(srcShort)}</span>
+          ${bothBadge}
+          <span class="carol-stanza-cnt">${c.stanzas.length} st.</span>
+        </div>
+      </button>`;
+  }).join('');
+
+  listEl.querySelectorAll('.carol-row').forEach(btn => {
+    btn.addEventListener('click', () => openCarolReader(btn.dataset.cid));
+  });
+}
+
+function openCarolReader(carolId) {
+  if (!carolsData) return;
+  const list = carolFilteredList.length > 0 ? carolFilteredList : (carolsData.carols || []);
+  const idx = list.findIndex(c => c.id === carolId);
+  const carol = idx >= 0 ? list[idx] : (carolsData.carols || []).find(c => c.id === carolId);
+  if (!carol) return;
+
+  activeCarolId = carol.id;
+  $('carolsListPane')?.classList.add('hidden');
+  $('carolReaderPane')?.classList.remove('hidden');
+  if ($('btnCarolsBack')) $('btnCarolsBack').innerHTML = '&larr; carols';
+  if ($('carolsHeaderTitle')) $('carolsHeaderTitle').textContent = 'carol reader';
+  if ($('carolsSummary')) $('carolsSummary').textContent = `${carol.stanzas.length} stanzas`;
+  if ($('carolCopyFeedback')) $('carolCopyFeedback').textContent = '';
+
+  if ($('carolReaderTitle')) $('carolReaderTitle').textContent = carol.title;
+  if ($('carolReaderSubtitle')) {
+    $('carolReaderSubtitle').textContent = carol.subtitle || '';
+    $('carolReaderSubtitle').classList.toggle('hidden', !carol.subtitle);
+  }
+  const srcObj = (carolsData.sources || []).find(s => s.id === carol.sourceId);
+  if ($('carolReaderMeta')) {
+    $('carolReaderMeta').textContent = `${carol.stanzas.length} stanzas • ${srcObj ? `${srcObj.year} Print Edition` : 'Public Domain'}`;
+  }
+  if ($('carolReaderBody')) {
+    $('carolReaderBody').innerHTML = carol.stanzas.map(st =>
+      `<p class="carol-stanza">${st.map(ln => escapeHtml(ln)).join('<br>')}</p>`
+    ).join('');
+  }
+  if ($('carolReaderNote')) {
+    $('carolReaderNote').textContent = carol.note ? `Historical note: ${carol.note}` : '';
+    $('carolReaderNote').classList.toggle('hidden', !carol.note);
+  }
+  if ($('carolReaderSource')) {
+    const alsoLine = (carol.alsoIn && carol.alsoIn.length > 0)
+      ? `<div class="carol-src-also">Also verified in: ${escapeHtml(carol.alsoIn.join('; '))}</div>`
+      : '';
+    $('carolReaderSource').innerHTML = `
+      <div><strong>Source:</strong> ${escapeHtml(carol.sourceRef)}</div>
+      ${srcObj ? `<div>${escapeHtml(srcObj.title)} &mdash; ${escapeHtml(srcObj.publisher)} (${escapeHtml(srcObj.year)})</div>` : ''}
+      ${alsoLine}
+      <div class="carol-src-pd">100% Public Domain &bull; Verbatim scan-backed print transcription</div>`;
+  }
+  if ($('btnCarolPrev')) $('btnCarolPrev').disabled = idx <= 0;
+  if ($('btnCarolNext')) $('btnCarolNext').disabled = idx < 0 || idx >= list.length - 1;
+  if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
 }
 
 async function openSavedVersesModal(initialTab = null) {
@@ -1584,8 +1948,12 @@ function currentShareUrl() {
 
 async function copyTextSafe(text) {
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    await navigator.clipboard.writeText(text);
-    return true;
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall back to textarea selection copy when Clipboard API is restricted
+    }
   }
   const ta = document.createElement('textarea');
   ta.value = text;
@@ -1593,7 +1961,8 @@ async function copyTextSafe(text) {
   ta.style.opacity = '0';
   document.body.appendChild(ta);
   ta.select();
-  const ok = document.execCommand('copy');
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
   ta.remove();
   return ok;
 }
@@ -1612,10 +1981,12 @@ async function performNativeShare(canvasEl, feedbackEl) {
       const payloadWithFile = { title: shareTitle, text: `${shareText}\n${shareUrl}`, files: [file] };
       if (navigator.canShare && navigator.canShare(payloadWithFile)) {
         await navigator.share(payloadWithFile);
+        logCurrentVerseShare('native-image');
         if (feedbackEl) feedbackEl.textContent = 'Shared verse image & link.';
         return;
       }
       await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+      logCurrentVerseShare('native-link');
       if (feedbackEl) feedbackEl.textContent = 'Shared verse link.';
       return;
     } catch (err) {
@@ -1625,6 +1996,7 @@ async function performNativeShare(canvasEl, feedbackEl) {
 
   try {
     await copyTextSafe(`${shareText}\n${shareUrl}`);
+    logCurrentVerseShare('copy-share');
     if (feedbackEl) feedbackEl.textContent = 'Copied verse & image link to clipboard (use Download PNG to save image).';
     $('statusMain').textContent = `Copied share link for ${curDetail.ref}`;
   } catch {
@@ -2498,7 +2870,66 @@ function wireUI() {
     else setStatsTab('numbers');
   });
   wireTile('tileTheme', () => openThemeModal());
+  wireTile('tileResources', () => {
+    if (isMobileView()) setMetroPivot('resources');
+  });
   wireTile('tileAbout', () => actions.openAbout());
+  wireTile('tileResCarols', () => setResourcesView('carols'));
+  wireTile('tileResShared', () => setResourcesView('shared'));
+  wireTile('tileResSaved', () => openSavedVersesModal());
+
+  $('btnSharedBack')?.addEventListener('click', () => setResourcesView('hub'));
+  $('btnClearSharedVerses')?.addEventListener('click', () => {
+    clearSharedVerses(syncStore);
+    renderSharedVersesView();
+    updateResourcesTiles();
+    updateStartScreenTiles();
+  });
+  $('btnCarolsBack')?.addEventListener('click', () => {
+    if (activeCarolId) {
+      activeCarolId = null;
+      $('carolReaderPane')?.classList.add('hidden');
+      $('carolsListPane')?.classList.remove('hidden');
+      if ($('btnCarolsBack')) $('btnCarolsBack').innerHTML = '&larr; resources';
+      if ($('carolsHeaderTitle')) $('carolsHeaderTitle').textContent = 'christmas carols';
+      renderCarolsList();
+      if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+    } else {
+      setResourcesView('hub');
+    }
+  });
+  $('edtCarolSearch')?.addEventListener('input', () => renderCarolsList());
+  $('carolSourceFilters')?.querySelectorAll('[data-csrc]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      carolSourceFilter = btn.dataset.csrc || 'all';
+      $('carolSourceFilters').querySelectorAll('[data-csrc]').forEach(b =>
+        b.classList.toggle('active', b.dataset.csrc === carolSourceFilter)
+      );
+      renderCarolsList();
+    });
+  });
+  $('btnCarolPrev')?.addEventListener('click', () => {
+    if (!activeCarolId || !carolFilteredList.length) return;
+    const i = carolFilteredList.findIndex(c => c.id === activeCarolId);
+    if (i > 0) openCarolReader(carolFilteredList[i - 1].id);
+  });
+  $('btnCarolNext')?.addEventListener('click', () => {
+    if (!activeCarolId || !carolFilteredList.length) return;
+    const i = carolFilteredList.findIndex(c => c.id === activeCarolId);
+    if (i >= 0 && i < carolFilteredList.length - 1) openCarolReader(carolFilteredList[i + 1].id);
+  });
+  $('btnCarolCopy')?.addEventListener('click', async () => {
+    if (!activeCarolId || !carolsData) return;
+    const carol = (carolsData.carols || []).find(c => c.id === activeCarolId);
+    if (!carol) return;
+    const fullText = `${carol.title}\n\n${carol.stanzas.map(st => st.join('\n')).join('\n\n')}\n\n— Source: ${carol.sourceRef} (Public Domain via kjvtruth.org)`;
+    try {
+      await copyTextSafe(fullText);
+      if ($('carolCopyFeedback')) $('carolCopyFeedback').textContent = 'Copied full carol text to clipboard.';
+    } catch {
+      if ($('carolCopyFeedback')) $('carolCopyFeedback').textContent = 'Could not access clipboard.';
+    }
+  });
   $('btnFooterAbout')?.addEventListener('click', () => openAboutView('overview'));
   $('btnFooterIntegrity')?.addEventListener('click', () => openAboutView('integrity'));
   $('aboutModalTabs')?.querySelectorAll('.tab').forEach(b => {
@@ -2736,12 +3167,14 @@ function wireUI() {
   $('btnShareVerseCopyUrl')?.addEventListener('click', async () => {
     const url = currentShareUrl();
     await copyTextSafe(url);
+    logCurrentVerseShare('copy-link');
     if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = 'Share link copied!';
     $('statusMain').textContent = `Copied share link for ${curDetail?.ref || ''}`;
   });
   $('btnShareVerseCopyText')?.addEventListener('click', async () => {
     if (!curDetail) return;
     await copyTextSafe(`“${curDetail.text}” — ${curDetail.ref} (KJV)\n${currentShareUrl()}`);
+    logCurrentVerseShare('copy-text');
     if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = 'Verse text & share link copied!';
   });
   $('btnShareVerseNative')?.addEventListener('click', () => {
@@ -2752,6 +3185,7 @@ function wireUI() {
     try {
       const sm = await loadShareModule();
       const fn = await sm.downloadCanvasPng($('shareVerseCanvas'), curDetail.ref);
+      logCurrentVerseShare('download-png');
       if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = `Saved ${fn}`;
     } catch (err) {
       if ($('shareVerseFeedback')) $('shareVerseFeedback').textContent = err.message;
@@ -2798,6 +3232,7 @@ function wireUI() {
   $('btnVerseImageCopyUrl')?.addEventListener('click', async () => {
     const url = currentShareUrl();
     await copyTextSafe(url);
+    logCurrentVerseShare('copy-image-link');
     if ($('verseImageFeedback')) $('verseImageFeedback').textContent = 'Share link copied!';
     $('statusMain').textContent = `Copied share image link for ${curDetail?.ref || ''}`;
   });
@@ -2809,6 +3244,7 @@ function wireUI() {
     try {
       const sm = await loadShareModule();
       const fn = await sm.downloadCanvasPng($('verseImageCanvas'), curDetail.ref);
+      logCurrentVerseShare('download-png');
       if ($('verseImageFeedback')) $('verseImageFeedback').textContent = `Saved ${fn}`;
     } catch (err) {
       if ($('verseImageFeedback')) $('verseImageFeedback').textContent = err.message;

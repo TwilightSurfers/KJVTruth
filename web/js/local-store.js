@@ -29,7 +29,8 @@ function emptyStore() {
       updatedAt: 0
     },
     bookmarks: {},        // { "John 3:16": { ref, updatedAt, deleted?: true } }
-    highlights: {}        // { "John 3:16": { ref, color, updatedAt, deleted?: true } }
+    highlights: {},       // { "John 3:16": { ref, color, updatedAt, deleted?: true } }
+    sharedVerses: {}      // { "John 3:16": { ref, verseIndex, text, code, photoLabel, action, sharedAt, shareCount, updatedAt, deleted?: true } }
   };
 }
 
@@ -51,7 +52,8 @@ export function loadSyncStore(legacySettings = null) {
             chaptersRead: { ...((parsed.progress && parsed.progress.chaptersRead) || {}) }
           },
           bookmarks: { ...(parsed.bookmarks || {}) },
-          highlights: { ...(parsed.highlights || {}) }
+          highlights: { ...(parsed.highlights || {}) },
+          sharedVerses: { ...(parsed.sharedVerses || {}) }
         };
       }
     }
@@ -186,6 +188,59 @@ export function updateLastPosition(store, book, chapter, verse) {
   saveSyncStore(store);
 }
 
+export function recordSharedVerse(store, entry = {}) {
+  if (!store || !entry || typeof entry.ref !== 'string' || !entry.ref.trim()) return null;
+  if (!store.sharedVerses || typeof store.sharedVerses !== 'object') store.sharedVerses = {};
+  const ref = entry.ref.trim().slice(0, 60);
+  const now = Date.now();
+  const prev = store.sharedVerses[ref];
+  const prevCount = prev && !prev.deleted ? (Number(prev.shareCount) || 1) : 0;
+  const cleanCode = typeof entry.code === 'string' && /^[0-9a-z]{2}$/i.test(entry.code.trim())
+    ? entry.code.trim().toLowerCase()
+    : (prev && !prev.deleted && prev.code ? prev.code : '');
+  const rec = {
+    ref,
+    verseIndex: Number.isInteger(entry.verseIndex) ? entry.verseIndex : (prev?.verseIndex ?? -1),
+    text: typeof entry.text === 'string' ? entry.text.trim().slice(0, 800) : (prev?.text || ''),
+    code: cleanCode,
+    photoLabel: typeof entry.photoLabel === 'string' ? entry.photoLabel.trim().slice(0, 60) : (prev?.photoLabel || ''),
+    action: typeof entry.action === 'string' ? entry.action.trim().slice(0, 32) : 'share',
+    sharedAt: now,
+    updatedAt: now,
+    shareCount: prevCount + 1
+  };
+  store.sharedVerses[ref] = rec;
+  store.dirty = true;
+  saveSyncStore(store);
+  return rec;
+}
+
+export function removeSharedVerse(store, ref) {
+  if (!store || !ref || !store.sharedVerses) return false;
+  const now = Date.now();
+  store.sharedVerses[ref] = { ref, deleted: true, updatedAt: now };
+  store.dirty = true;
+  saveSyncStore(store);
+  return true;
+}
+
+export function clearSharedVerses(store) {
+  if (!store || !store.sharedVerses) return;
+  const now = Date.now();
+  for (const ref of Object.keys(store.sharedVerses)) {
+    store.sharedVerses[ref] = { ref, deleted: true, updatedAt: now };
+  }
+  store.dirty = true;
+  saveSyncStore(store);
+}
+
+export function listSharedVerses(store) {
+  if (!store || !store.sharedVerses) return [];
+  return Object.values(store.sharedVerses)
+    .filter(r => r && !r.deleted && typeof r.ref === 'string' && r.ref.trim())
+    .sort((a, b) => (b.sharedAt || b.updatedAt || 0) - (a.sharedAt || a.updatedAt || 0));
+}
+
 export function touchSettings(store) {
   if (!store) return;
   store.settingsUpdatedAt = Date.now();
@@ -210,6 +265,7 @@ export function exportSyncSnapshot(store, settings = null) {
     },
     bookmarks: { ...store.bookmarks },
     highlights: { ...store.highlights },
+    sharedVerses: { ...(store.sharedVerses || {}) },
     ...(settings ? { settings } : {})
   };
 }
@@ -265,6 +321,36 @@ export function mergeSyncSnapshot(store, remote) {
       store.highlights[ref] = rec.deleted
         ? { ref, color: null, updatedAt: rec.updatedAt || Date.now(), deleted: true }
         : { ref, color: VALID_COLORS.has(rec.color) ? rec.color : 'gold', updatedAt: rec.updatedAt || Date.now() };
+      changed = true;
+    }
+  }
+
+  // 5. Shared Verses (per-ref last-write-wins with tombstones)
+  if (!store.sharedVerses || typeof store.sharedVerses !== 'object') store.sharedVerses = {};
+  for (const [ref, rec] of Object.entries(remote.sharedVerses || {})) {
+    if (!rec || typeof rec !== 'object' || typeof ref !== 'string' || !ref.trim()) continue;
+    const localRec = store.sharedVerses[ref];
+    const incomingTs = Number(rec.updatedAt || rec.sharedAt) || 0;
+    const localTs = Number(localRec?.updatedAt || localRec?.sharedAt) || 0;
+    if (!localRec || incomingTs > localTs) {
+      if (rec.deleted) {
+        store.sharedVerses[ref] = { ref: ref.slice(0, 60), deleted: true, updatedAt: incomingTs || Date.now() };
+      } else {
+        const cleanCode = typeof rec.code === 'string' && /^[0-9a-z]{2}$/i.test(rec.code.trim())
+          ? rec.code.trim().toLowerCase()
+          : '';
+        store.sharedVerses[ref] = {
+          ref: ref.slice(0, 60),
+          verseIndex: Number.isInteger(rec.verseIndex) ? rec.verseIndex : -1,
+          text: typeof rec.text === 'string' ? rec.text.slice(0, 800) : '',
+          code: cleanCode,
+          photoLabel: typeof rec.photoLabel === 'string' ? rec.photoLabel.slice(0, 60) : '',
+          action: typeof rec.action === 'string' ? rec.action.slice(0, 32) : 'share',
+          sharedAt: Number(rec.sharedAt) || incomingTs || Date.now(),
+          updatedAt: incomingTs || Date.now(),
+          shareCount: Math.max(1, Math.min(9999, Number(rec.shareCount) || 1))
+        };
+      }
       changed = true;
     }
   }
