@@ -1865,7 +1865,7 @@ html, body {
     min-width: 0;
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     align-content: center;
     justify-content: flex-start;
     text-align: left;
@@ -1896,6 +1896,7 @@ html, body {
   #resultTabs .tab .badge,
   #statsTabs .tab .badge {
     flex: 0 0 auto;
+    align-self: center;
     border-radius: 0;
     background: transparent;
     padding: 0;
