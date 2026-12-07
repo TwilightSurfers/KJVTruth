@@ -1,0 +1,4 @@
+Contact: https://github.com/TwilightSurfers/KJVTruth/issues
+Expires: 2027-12-07T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://kjvtruth.org/.well-known/security.txt
