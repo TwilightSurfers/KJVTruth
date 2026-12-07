@@ -2,6 +2,23 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.6.0] - 2026-12-07
+
+### Added (Historical Reference Pipeline & Mobile Study Wiring)
+- **Deterministic Historical Reference Pipeline (`scripts/fetch_sources.py`, `scripts/build_db.py`, `scripts/export_web_ref.py`, `tests/test_integrity.py`):** Added a pure-Python reproducible ingestion pipeline and `pytest` integrity suite (16/16 checks) unifying four verified public-domain / open-licensed datasets with zero LLM-generated text and zero alterations: KJV + Strong's USFX XML (`31,102` verses, `349,308` Strong's tags), Strong's 1890/1894 Hebrew (`8,021`), Aramaic (`653`) & Greek (`5,523`) lexicons (`openscriptures/strongs`), Noah Webster's 1828 Dictionary (`71,254` entries / `61,200` headwords), and the canonical First Mentions index (`30,240` rows) cross-linked to Easton's 1897 Bible Dictionary (`3,962` entries, CCEL). Outputs `build/biblical_reference.db`, `build/json/` + `LICENSE.md`, and compact lazy-loaded shards in `web/data/ref/`.
+- **Mobile Strong's Concordance, Webster's 1828 & First Mentions (`web/js/reference.js`, `web/js/app.js`, `web/index.html`, `web/css/theme.css`, `web/sw.js`):** Wired all three reference tools into the mobile Resources Hub (`Resources available: 6`, flush 2-column Metro grid) with lazy-loaded offline-cached sub-pages, A–Z dictionary sharding, archaic KJV spelling fallbacks, Easton 1897 summaries, and one-tap jump-to-verse cross-links. Added a **`Lexicon`** button to the mobile Verse Action Drawer and a **Strong's Interlinear & Webster 1828** bar in the mobile `words` pivot for instant per-word Hebrew/Aramaic/Greek & 1828 study on any verse.
+- **About Page Statement (`web/index.html`):** Added the grounding statement on keeping KJV Truth anchored in primary objective reference tools (Noah Webster's 1828 Dictionary, Strong's Exhaustive Concordance, and the First Mentions index) alongside full source & CC-BY-SA / Public Domain attributions.
+
+## [2.5.4] - 2026-12-05
+
+### Fixed
+- **Mobile Compare & Counts Tab Badge Alignment (`web/css/theme.css`, `web/index.html`):** Vertically centered count badges in `#resultTabs .tab` and `#statsTabs .tab` on mobile when tab labels wrap to two lines (`align-items: center` + `align-self: center`).
+
+## [2.5.3] - 2026-12-05
+
+### Fixed
+- **Unified Modal Footer Alignment, Gaps & Mobile Tap Targets (`web/css/theme.css`, `web/index.html`):** Standardized `.modal-footer` (`8px` gaps via `.modal-actions`, `44px` mobile tap targets, uniform `65px` mobile / `49px` desktop footers), clean two-row narrow-phone wrapping on Verse Image (`360px`/`320px`), non-clipping Settings tabs, and centered `44px`/`36px` in-card action buttons across Carol Reader, Shared Verses, Saved/Highlights, and About Integrity.
+
 ## [2.5.2] - 2026-12-05
 
 ### Fixed

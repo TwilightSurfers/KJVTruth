@@ -2,24 +2,25 @@
 // Caches the immutable Bible corpus (KJV.txt + xrefs.bin) separately from the app shell
 // so updates never re-download 7.2 MB, and bypasses /api/* for future auth & D1 sync.
 
-const SHELL_CACHE = 'kjvtruth-shell-v249';
+const SHELL_CACHE = 'kjvtruth-shell-v252';
 const DATA_CACHE = 'kjvtruth-data-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/theme.css?v=249',
-  './js/boot-theme.js?v=249',
-  './js/app.js?v=249',
-  './js/settings.js?v=249',
-  './js/local-store.js?v=249',
-  './js/highlighter.js?v=249',
-  './js/verseofday.js?v=249',
-  './js/tiles.js?v=249',
-  './js/engine.worker.js?v=249',
-  './js/pdf-export.js?v=249',
-  './js/share-image.js?v=249'
+  './css/theme.css?v=252',
+  './js/boot-theme.js?v=252',
+  './js/app.js?v=252',
+  './js/settings.js?v=252',
+  './js/local-store.js?v=252',
+  './js/highlighter.js?v=252',
+  './js/verseofday.js?v=252',
+  './js/tiles.js?v=252',
+  './js/engine.worker.js?v=252',
+  './js/pdf-export.js?v=252',
+  './js/share-image.js?v=252',
+  './js/reference.js?v=252'
 ];
 
 const IMMUTABLE_DATA_ASSETS = [

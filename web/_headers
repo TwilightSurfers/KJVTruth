@@ -12,6 +12,9 @@
 /data/xrefs.bin
   Cache-Control: public, max-age=31536000, immutable
 
+/data/ref/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /icons/*
   Cache-Control: public, max-age=31536000, immutable
 

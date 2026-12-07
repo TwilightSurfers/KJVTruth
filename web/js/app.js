@@ -3,22 +3,22 @@
 import {
   loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=249';
+} from './settings.js?v=252';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   recordSharedVerse, removeSharedVerse, clearSharedVerses, listSharedVerses,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=249';
-import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=249';
-import { verseOfDayEntry } from './verseofday.js?v=249';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=249';
+} from './local-store.js?v=252';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=252';
+import { verseOfDayEntry } from './verseofday.js?v=252';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=252';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=249');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=252');
   return _pdfModPromise;
 }
 
@@ -26,9 +26,38 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=249');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=252');
   _shareMod = await _shareModPromise;
   return _shareMod;
+}
+
+let _refModPromise = null;
+let _refMod = null;
+async function loadReferenceModule() {
+  if (_refMod) return _refMod;
+  if (!_refModPromise) _refModPromise = import('./reference.js?v=252');
+  _refMod = await _refModPromise;
+  _refMod.initReferenceUI({
+    getCurrentVerse: () => curDetail,
+    onBackToHub: () => setResourcesView('hub'),
+    onJumpToVerse: async (vIdx) => {
+      await selectVerse(vIdx, true);
+      if (isMobileView()) setMetroPivot('read');
+    },
+    openStrongs: (opts = {}) => {
+      if (isMobileView()) setMetroPivot('resources', { keepSubView: true });
+      setResourcesView('strongs', opts);
+    },
+    openWebster: (word = '') => {
+      if (isMobileView()) setMetroPivot('resources', { keepSubView: true });
+      setResourcesView('webster', { word });
+    },
+    openFirstMentions: (opts = {}) => {
+      if (isMobileView()) setMetroPivot('resources', { keepSubView: true });
+      setResourcesView('firstMentions', opts);
+    }
+  });
+  return _refMod;
 }
 
 const $ = id => document.getElementById(id);
@@ -44,7 +73,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=249', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=252', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -538,9 +567,11 @@ function startLiveTileLoop() {
     { id: 'tileCompare',   delay: 5600, interval: 8500, mode: 'flip',   pivot: 'start' },
     { id: 'tileSearch',    delay: 7500, interval: 9600, mode: 'flip',   pivot: 'start' },
     { id: 'tileNumbers',   delay: 4000, interval: 8800, mode: 'flip',   pivot: 'start' },
-    { id: 'tileResources', delay: 5100, interval: 8300, mode: 'flip',   pivot: 'start' },
-    { id: 'tileResCarols', delay: 3600, interval: 7800, mode: 'flip',   pivot: 'resources' },
-    { id: 'tileResShared', delay: 5200, interval: 8600, mode: 'shared', pivot: 'resources' }
+    { id: 'tileResources',  delay: 5100, interval: 8300, mode: 'flip',   pivot: 'start' },
+    { id: 'tileResStrongs', delay: 2800, interval: 7600, mode: 'flip',   pivot: 'resources' },
+    { id: 'tileResWebster', delay: 4400, interval: 8400, mode: 'flip',   pivot: 'resources' },
+    { id: 'tileResCarols',  delay: 6100, interval: 8900, mode: 'flip',   pivot: 'resources' },
+    { id: 'tileResShared',  delay: 5200, interval: 8600, mode: 'shared', pivot: 'resources' }
   ];
 
   const triggerTile = item => {
@@ -689,14 +720,12 @@ function updateStartScreenTiles() {
   const sharedList = listSharedVerses(syncStore);
   const carolTotal = carolsData?.stats?.total || 108;
   if ($('tileResourcesBg')) $('tileResourcesBg').style.backgroundImage = `url('${resPhoto.file}')`;
-  if ($('tileResourcesCount')) $('tileResourcesCount').textContent = '3';
+  if ($('tileResourcesCount')) $('tileResourcesCount').textContent = '6';
   if ($('tileResourcesSub')) {
-    $('tileResourcesSub').textContent = sharedList.length > 0
-      ? `${carolTotal} carols • ${sharedList.length} shared verse${sharedList.length === 1 ? '' : 's'}`
-      : `${carolTotal} public-domain carols & shortcuts`;
+    $('tileResourcesSub').textContent = "Strong's 1890 • Webster 1828 • First Mentions & Carols";
   }
   if ($('tileResourcesBackSub')) {
-    $('tileResourcesBackSub').textContent = `${carolTotal} verified carols, ${sharedList.length} shared • ${ECOSYSTEM_MODULES.length} coming soon`;
+    $('tileResourcesBackSub').textContent = `14k Strong's, 61k Webster 1828, 30k First Mentions & ${carolTotal} carols`;
   }
 }
 
@@ -719,15 +748,22 @@ function updateResourcesTiles() {
   const carolTotal = carolsData?.stats?.total || 108;
   const soonCount = ECOSYSTEM_MODULES.length;
 
+  const strongsPhoto = getRotatedTilePhoto(dayRot + 3);
+  const websterPhoto = getRotatedTilePhoto(dayRot + 6);
   const carolsPhoto = getRotatedTilePhoto(dayRot + 1);
   const sharedPhoto = getRotatedTilePhoto(dayRot + 9);
+  if ($('tileResStrongsBg')) $('tileResStrongsBg').style.backgroundImage = `url('${strongsPhoto.file}')`;
+  if ($('tileResWebsterBg')) $('tileResWebsterBg').style.backgroundImage = `url('${websterPhoto.file}')`;
   if ($('tileResCarolsBg')) $('tileResCarolsBg').style.backgroundImage = `url('${carolsPhoto.file}')`;
   if ($('tileResSharedBg')) $('tileResSharedBg').style.backgroundImage = `url('${sharedPhoto.file}')`;
   if ($('tileResCarolsCount')) $('tileResCarolsCount').textContent = String(carolTotal);
+  if (curDetail) {
+    if ($('tileResStrongsBackRef')) $('tileResStrongsBackRef').textContent = curDetail.ref;
+  }
 
-  if ($('hubResourcesAvail')) $('hubResourcesAvail').textContent = 'Resources available: 3';
+  if ($('hubResourcesAvail')) $('hubResourcesAvail').textContent = 'Resources available: 6';
   if ($('hubResourcesStats')) {
-    $('hubResourcesStats').textContent = `${carolTotal} public-domain carols • ${sharedList.length} shared verse${sharedList.length === 1 ? '' : 's'} • ${soonCount} coming soon`;
+    $('hubResourcesStats').textContent = `Strong's 1890 • Webster 1828 • First Mentions • ${carolTotal} carols • ${soonCount} soon`;
   }
 
   if ($('tileResSharedCount')) $('tileResSharedCount').textContent = String(sharedList.length);
@@ -749,11 +785,15 @@ function updateResourcesTiles() {
   }
 }
 
-function setResourcesView(view) {
-  resourcesSubView = view === 'shared' || view === 'carols' ? view : 'hub';
+async function setResourcesView(view, opts = {}) {
+  const valid = new Set(['hub', 'shared', 'carols', 'strongs', 'webster', 'firstMentions']);
+  resourcesSubView = valid.has(view) ? view : 'hub';
   $('resourcesHubView')?.classList.toggle('hidden', resourcesSubView !== 'hub');
   $('sharedVersesView')?.classList.toggle('hidden', resourcesSubView !== 'shared');
   $('carolsView')?.classList.toggle('hidden', resourcesSubView !== 'carols');
+  $('strongsView')?.classList.toggle('hidden', resourcesSubView !== 'strongs');
+  $('websterView')?.classList.toggle('hidden', resourcesSubView !== 'webster');
+  $('firstMentionsView')?.classList.toggle('hidden', resourcesSubView !== 'firstMentions');
   if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
 
   if (resourcesSubView === 'hub') {
@@ -767,6 +807,24 @@ function setResourcesView(view) {
     if ($('btnCarolsBack')) $('btnCarolsBack').innerHTML = '&larr; resources';
     if ($('carolsHeaderTitle')) $('carolsHeaderTitle').textContent = 'christmas carols';
     openCarolsCollection();
+  } else if (resourcesSubView === 'strongs') {
+    const refMod = await loadReferenceModule();
+    await refMod.openStrongsView(opts);
+  } else if (resourcesSubView === 'webster') {
+    const refMod = await loadReferenceModule();
+    await refMod.openWebsterView(opts);
+  } else if (resourcesSubView === 'firstMentions') {
+    const refMod = await loadReferenceModule();
+    await refMod.openFirstMentionsView(opts);
+  }
+}
+
+async function openVerseLexiconStudy() {
+  await ensureCurrentVerseSynced();
+  if (!curDetail) return;
+  if (isMobileView()) {
+    setMetroPivot('resources', { keepSubView: true });
+    await setResourcesView('strongs', { filter: 'verse', query: '' });
   }
 }
 
@@ -1760,19 +1818,24 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
         ${swatchesHtml}
         <button class="vhl-clear-btn${curVhl ? '' : ' hidden'}" id="btnVerseDrawerClearHl" type="button" title="Clear highlight">clear</button>
       </div>
-      <div class="verse-share-drawer-actions">
+      <div class="verse-share-drawer-actions${isMobileView() ? ' verse-share-drawer-actions-4' : ''}">
         <button class="verse-drawer-btn" data-dact="shareVerse" type="button">
           <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.9l7.4-4.6M8.3 13.1l7.4 4.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-          <span class="verse-drawer-lbl">Share Verse</span>
+          <span class="verse-drawer-lbl">${isMobileView() ? 'Share' : 'Share Verse'}</span>
         </button>
         <button class="verse-drawer-btn verse-drawer-btn-primary" data-dact="shareImage" type="button">
           <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/><path d="M4 17l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
-          <span class="verse-drawer-lbl">Share Image</span>
+          <span class="verse-drawer-lbl">${isMobileView() ? 'Image' : 'Share Image'}</span>
         </button>
         <button class="verse-drawer-btn" data-dact="compare" type="button">
           <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
           <span class="verse-drawer-lbl">Compare</span>
         </button>
+        ${isMobileView() ? `
+        <button class="verse-drawer-btn" data-dact="lexicon" type="button">
+          <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5a2.5 2.5 0 0 1 2.5 2.5v11a2 2 0 0 0-2-2H4V5.5zm16 0h-6.5A2.5 2.5 0 0 0 11 8v11a2 2 0 0 1 2-2h7V5.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></svg>
+          <span class="verse-drawer-lbl">Lexicon</span>
+        </button>` : ''}
       </div>
     </div>`;
 
@@ -1806,6 +1869,7 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
       if (act === 'shareVerse') openShareVerseModal();
       else if (act === 'shareImage') openVerseImageModal();
       else if (act === 'compare') openCompareForCurrentVerse();
+      else if (act === 'lexicon') openVerseLexiconStudy();
     });
   });
 
@@ -2960,9 +3024,13 @@ function wireUI() {
     if (isMobileView()) setMetroPivot('resources');
   });
   wireTile('tileAbout', () => actions.openAbout());
+  wireTile('tileResStrongs', () => setResourcesView('strongs', { filter: 'verse', query: '' }));
+  wireTile('tileResWebster', () => setResourcesView('webster'));
+  wireTile('tileResFirstMentions', () => setResourcesView('firstMentions'));
   wireTile('tileResCarols', () => setResourcesView('carols'));
   wireTile('tileResShared', () => setResourcesView('shared'));
   wireTile('tileResSaved', () => openSavedVersesModal());
+  $('btnWordsOpenLexicon')?.addEventListener('click', () => openVerseLexiconStudy());
 
   $('btnSharedBack')?.addEventListener('click', () => setResourcesView('hub'));
   $('btnClearSharedVerses')?.addEventListener('click', () => {
