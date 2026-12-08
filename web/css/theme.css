@@ -1194,6 +1194,71 @@ html, body {
 #savedModalTabs .tab.active .badge {
   color: var(--text-on-accent);
 }
+.modal-resources {
+  width: min(920px, 94vw);
+  height: min(82vh, 760px);
+  max-height: 88vh;
+}
+#desktopResTabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--dialog-bg);
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+  overflow: visible;
+  flex-shrink: 0;
+}
+#desktopResTabs .tab {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  margin-bottom: 0;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  top: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+#desktopResTabs .tab.active {
+  background: var(--accent);
+  color: var(--text-on-accent);
+  border-color: var(--accent);
+  top: 0;
+  padding: 0 10px;
+}
+.resources-modal-body {
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--bg-surface);
+}
+#resourcesModalBody .hub-subpage {
+  min-height: 100%;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+#resourcesModalBody .hub-subbar {
+  background: var(--dialog-bg);
+  padding: 8px 16px;
+}
+#resourcesModalBody .hub-subpage-body {
+  padding: 14px 16px 24px;
+  max-width: none;
+}
+#resourcesModalBody .hub-subpage .hub-back-btn {
+  display: none;
+}
+#resourcesModalBody #carolsView:has(#carolReaderPane:not(.hidden)) #btnCarolsBack,
+#resourcesModalBody #strongsView:has(#strongsDetailPane:not(.hidden)) #btnStrongsBack,
+#resourcesModalBody #websterView:has(#websterDetailPane:not(.hidden)) #btnWebsterBack {
+  display: inline-flex;
+  align-items: center;
+}
 .hl-card-badge {
   display: inline-flex;
   align-items: center;
@@ -1654,7 +1719,7 @@ html, body {
     text-transform: lowercase;
   }
   .btn-save-verse.saved { color: var(--metro-accent); }
-  .reader-body { font-family: "Segoe UI", Georgia, serif; font-size: 16px; line-height: 1.62; padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
+  .reader-body { font-family: "Segoe UI", Georgia, serif; font-size: var(--reader-font, 16px); line-height: 1.62; padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px)); }
   .reader-verse { padding: 8px 10px; margin: 0 -4px; border-radius: 0; }
   .vnum {
     font-family: "Segoe UI Light", "Segoe UI Semilight", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -2295,7 +2360,7 @@ body.dark .hub-status-bar {
   flex-shrink: 0;
 }
 .hub-subpage-body {
-  padding: 12px 14px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 12px 14px calc(48px + env(safe-area-inset-bottom, 0px));
   max-width: 900px;
   width: 100%;
   margin: 0 auto;
@@ -2513,7 +2578,7 @@ body.dark .hub-status-bar {
 }
 
 .carol-article {
-  padding: 4px 2px 12px;
+  padding: 4px 2px 24px;
 }
 .carol-reader-title {
   margin: 0 0 4px;
@@ -2577,6 +2642,7 @@ body.dark .hub-status-bar {
   justify-content: space-between;
   gap: 8px;
   margin-top: 16px;
+  margin-bottom: 10px;
 }
 .carol-reader-actions .btn {
   flex: 1;
@@ -3839,6 +3905,86 @@ body.dark .hub-status-bar {
   .share-select {
     border-radius: 0;
     height: 36px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .metro-header {
+    padding: 8px 20px 0;
+  }
+  .metro-pivots-wrap {
+    margin: 0;
+    overflow: visible;
+  }
+  .metro-pivots-wrap::before,
+  .metro-pivots-wrap::after {
+    display: none;
+  }
+  .metro-pivots {
+    padding: 4px 0 6px;
+    gap: clamp(8px, 1.5vw, 18px);
+    justify-content: space-between;
+    overflow-x: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .metro-pivot {
+    font-size: clamp(14.5px, 2.2vw, 20px);
+    letter-spacing: -0.2px;
+    padding: 0 0 5px;
+  }
+
+  /* 4-column flush Metro Start & Resources tile grids */
+  .start-inner {
+    max-width: 860px;
+    padding: 16px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .metro-tile-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(156px, auto);
+    gap: 12px;
+  }
+  .m-tile {
+    min-height: 156px;
+  }
+  #tileVotd,
+  #tileBible,
+  #tileResStrongs,
+  #tileResCarols {
+    min-height: 184px;
+  }
+  #resourcesTileGrid .m-tile-eco {
+    grid-column: span 2;
+  }
+
+  /* Centered readable study column while keeping scrollbars flush to viewport edge */
+  .reader-body {
+    padding: 14px max(24px, calc((100% - 760px) / 2)) calc(28px + env(safe-area-inset-bottom, 0px));
+  }
+  .verse-share-drawer {
+    width: 100%;
+    margin: 6px 0;
+  }
+  .tab-content,
+  .tree-scroll,
+  .summary-pre {
+    padding-left: max(20px, calc((100% - 760px) / 2));
+    padding-right: max(20px, calc((100% - 760px) / 2));
+  }
+  .hub-subpage-body {
+    max-width: 780px;
+    padding: 16px 20px calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+  .tabbar {
+    padding: 8px 20px;
+    gap: 8px;
+  }
+  .top-panel {
+    padding: 12px 20px 14px;
+  }
+  .metro-appbar {
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }
 

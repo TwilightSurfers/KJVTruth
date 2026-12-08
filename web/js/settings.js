@@ -106,7 +106,7 @@ export function defaultSettings() {
     treeWidth: 280,
     wordsPanelWidth: 320,
     bottomHeight: 240,
-    readerHeight: 230,
+    readerHeight: 340,
     activeResultTab: 'similar',
     activeStatsTab: 'summary',
     // Reading state & personal journey

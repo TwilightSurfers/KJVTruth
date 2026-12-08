@@ -33,14 +33,14 @@
   <meta name="apple-mobile-web-app-title" content="KJV Truth">
   <link rel="apple-touch-icon" href="icons/pwa-192.png">
   <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin>
-  <link rel="modulepreload" href="js/app.js?v=252">
-  <link rel="modulepreload" href="js/settings.js?v=252">
-  <link rel="modulepreload" href="js/local-store.js?v=252">
-  <link rel="modulepreload" href="js/highlighter.js?v=252">
-  <link rel="modulepreload" href="js/verseofday.js?v=252">
-  <link rel="modulepreload" href="js/tiles.js?v=252">
-  <script src="js/boot-theme.js?v=252"></script>
-  <link rel="stylesheet" href="css/theme.css?v=252">
+  <link rel="modulepreload" href="js/app.js?v=253">
+  <link rel="modulepreload" href="js/settings.js?v=253">
+  <link rel="modulepreload" href="js/local-store.js?v=253">
+  <link rel="modulepreload" href="js/highlighter.js?v=253">
+  <link rel="modulepreload" href="js/verseofday.js?v=253">
+  <link rel="modulepreload" href="js/tiles.js?v=253">
+  <script src="js/boot-theme.js?v=253"></script>
+  <link rel="stylesheet" href="css/theme.css?v=253">
 </head>
 <body>
   <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
@@ -127,6 +127,17 @@
           <button data-toggle="cmpOtherTestament"><span class="chk"></span><span>Other Testament Only</span></button>
           <div class="menu-sep"></div>
           <button data-action="refreshCompare"><span>Refresh Comparison</span></button>
+        </div>
+      </div>
+      <div class="menu-group" data-menu="resources">
+        <button class="menu-trigger" type="button">Resources</button>
+        <div class="menu-dropdown">
+          <button data-action="openResStrongs"><span>Strong&rsquo;s Concordance &amp; Verse Lexicon...</span></button>
+          <button data-action="openResWebster"><span>Noah Webster&rsquo;s 1828 Dictionary...</span></button>
+          <button data-action="openResFirstMentions"><span>First Mentions &amp; Easton&rsquo;s 1897...</span></button>
+          <div class="menu-sep"></div>
+          <button data-action="openResCarols"><span>Traditional Christmas Carols (108)...</span></button>
+          <button data-action="openResShared"><span>Shared Verses History...</span></button>
         </div>
       </div>
       <div class="menu-group" data-menu="view">
@@ -1370,7 +1381,29 @@
     </div>
   </div>
 
+  <!-- Desktop Resources Modal (matches Settings / About / Saved Verses; hosts Strong's, Webster 1828, First Mentions, Carols & Shared Verses) -->
+  <div class="modal-backdrop hidden" id="resourcesModal">
+    <div class="modal modal-resources" role="dialog" aria-labelledby="resourcesModalTitle">
+      <div class="modal-titlebar">
+        <span id="resourcesModalTitle">KJV Truth &mdash; Reference Library &amp; Resources</span>
+        <button class="modal-close" id="btnCloseResources" type="button">&times;</button>
+      </div>
+      <div class="tabbar" id="desktopResTabs" role="tablist">
+        <button class="tab active" data-restab="strongs" type="button">Strong&rsquo;s 1890</button>
+        <button class="tab" data-restab="webster" type="button">Webster 1828</button>
+        <button class="tab" data-restab="firstMentions" type="button">First Mentions</button>
+        <button class="tab" data-restab="carols" type="button">Christmas Carols</button>
+        <button class="tab" data-restab="shared" type="button">Shared Verses</button>
+      </div>
+      <div class="modal-body resources-modal-body" id="resourcesModalBody"></div>
+      <div class="modal-footer">
+        <span class="muted">Primary public-domain &amp; CC-BY-SA reference sources &mdash; zero alterations</span>
+        <button class="btn btn-accent" id="btnResourcesOk" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js?v=252"></script>
+  <script type="module" src="js/app.js?v=253"></script>
 </body>
 </html>

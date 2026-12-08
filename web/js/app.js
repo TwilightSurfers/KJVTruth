@@ -3,22 +3,22 @@
 import {
   loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=252';
+} from './settings.js?v=253';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   recordSharedVerse, removeSharedVerse, clearSharedVerses, listSharedVerses,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=252';
-import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=252';
-import { verseOfDayEntry } from './verseofday.js?v=252';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=252';
+} from './local-store.js?v=253';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=253';
+import { verseOfDayEntry } from './verseofday.js?v=253';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=253';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=252');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=253');
   return _pdfModPromise;
 }
 
@@ -26,7 +26,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=252');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=253');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -35,26 +35,39 @@ let _refModPromise = null;
 let _refMod = null;
 async function loadReferenceModule() {
   if (_refMod) return _refMod;
-  if (!_refModPromise) _refModPromise = import('./reference.js?v=252');
+  if (!_refModPromise) _refModPromise = import('./reference.js?v=253');
   _refMod = await _refModPromise;
   _refMod.initReferenceUI({
     getCurrentVerse: () => curDetail,
     onBackToHub: () => setResourcesView('hub'),
     onJumpToVerse: async (vIdx) => {
+      closeDesktopResourcesModal();
       await selectVerse(vIdx, true);
       if (isMobileView()) setMetroPivot('read');
     },
     openStrongs: (opts = {}) => {
-      if (isMobileView()) setMetroPivot('resources', { keepSubView: true });
-      setResourcesView('strongs', opts);
+      if (isMobileView()) {
+        setMetroPivot('resources', { keepSubView: true });
+        setResourcesView('strongs', opts);
+      } else {
+        openDesktopResourcesModal('strongs', opts);
+      }
     },
     openWebster: (word = '') => {
-      if (isMobileView()) setMetroPivot('resources', { keepSubView: true });
-      setResourcesView('webster', { word });
+      if (isMobileView()) {
+        setMetroPivot('resources', { keepSubView: true });
+        setResourcesView('webster', { word });
+      } else {
+        openDesktopResourcesModal('webster', { word });
+      }
     },
     openFirstMentions: (opts = {}) => {
-      if (isMobileView()) setMetroPivot('resources', { keepSubView: true });
-      setResourcesView('firstMentions', opts);
+      if (isMobileView()) {
+        setMetroPivot('resources', { keepSubView: true });
+        setResourcesView('firstMentions', opts);
+      } else {
+        openDesktopResourcesModal('firstMentions', opts);
+      }
     }
   });
   return _refMod;
@@ -73,7 +86,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=252', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=253', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -280,6 +293,46 @@ async function resolveHashVerse(hashStr) {
   return res.verseIndex;
 }
 
+function describeInvalidHashRef(hashStr, fallbackRef = '') {
+  const { pathPart } = parseHashRoute(hashStr);
+  if (!pathPart) return '';
+  const parts = pathPart.split('/').filter(Boolean);
+  let rawDisplay = hashToRefString(hashStr);
+  if (!rawDisplay) {
+    try { rawDisplay = decodeURIComponent(pathPart); } catch { rawDisplay = pathPart; }
+  }
+  const fallbackNote = fallbackRef ? ` Showing ${fallbackRef} instead.` : '';
+  if (parts.length >= 2 && bibleMeta?.books) {
+    let bookRaw = parts[0];
+    try { bookRaw = decodeURIComponent(bookRaw); } catch {}
+    const bookNorm = bookRaw.replace(/-/g, ' ').trim().toLowerCase();
+    const chapNum = parseInt(parts[1], 10);
+    const verseNum = parts[2] ? parseInt(parts[2], 10) : 1;
+    const bk = bibleMeta.books.find(b =>
+      b.name.toLowerCase() === bookNorm ||
+      bookDisplayName(b.name).toLowerCase() === bookNorm ||
+      bookSlug(b.name) === parts[0].toLowerCase()
+    );
+    if (bk) {
+      const label = `${bookDisplayName(bk.name)} ${parts[1]}${parts[2] ? ':' + parts[2] : ''}`;
+      if (!Number.isFinite(chapNum) || chapNum < 1 || chapNum > bk.chapterCount) {
+        return `"${label}" is not a verse in the King James Bible (${bookDisplayName(bk.name)} has ${bk.chapterCount} chapter${bk.chapterCount === 1 ? '' : 's'}).${fallbackNote}`;
+      }
+      const ch = bibleMeta.chapters[bk.firstChapterIndex + chapNum - 1];
+      const vCount = ch ? (ch.verseCount || (ch.lastVerse - ch.firstVerse + 1)) : 0;
+      if (ch && (!Number.isFinite(verseNum) || verseNum < 1 || verseNum > vCount)) {
+        return `"${label}" is not a verse in the King James Bible (${bookDisplayName(bk.name)} ${chapNum} has ${vCount} verse${vCount === 1 ? '' : 's'}).${fallbackNote}`;
+      }
+    }
+  }
+  return `"${rawDisplay}" is not a valid verse link in the King James Bible.${fallbackNote}`;
+}
+
+function clampFontSize(val) {
+  const n = Math.round(Number(val));
+  return Number.isFinite(n) ? Math.max(11, Math.min(28, n)) : 15;
+}
+
 function openBookPicker() {
   if (!bibleMeta) return;
   const curBook = curDetail ? curDetail.book : 0;
@@ -342,8 +395,9 @@ const sortState = {
 const METRO_PIVOTS = ['start', 'read', 'bible', 'compare', 'words', 'search', 'counts', 'numbers', 'resources'];
 const MODAL_IDS = [
   'settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal',
-  'shareVerseModal', 'verseImageModal', 'infoModal', 'aboutModal'
+  'shareVerseModal', 'verseImageModal', 'infoModal', 'aboutModal', 'resourcesModal'
 ];
+const RESOURCE_SUBPAGE_IDS = ['sharedVersesView', 'carolsView', 'strongsView', 'websterView', 'firstMentionsView'];
 
 function isMobileView() {
   return window.matchMedia('(max-width: 900px)').matches;
@@ -479,7 +533,8 @@ function applyTheme() {
   rootStyle.setProperty('--metro-accent-alt', accentObj.alt);
   rootStyle.setProperty('--metro-accent-soft', accentObj.soft);
   rootStyle.setProperty('--metro-accent-tint', accentObj.tint);
-  rootStyle.setProperty('--reader-font', `${settings.fontSize || 15}px`);
+  settings.fontSize = clampFontSize(settings.fontSize);
+  rootStyle.setProperty('--reader-font', `${settings.fontSize}px`);
 
   document.documentElement.classList.toggle('dark', !!settings.darkMode);
   document.body.classList.toggle('dark', !!settings.darkMode);
@@ -785,9 +840,55 @@ function updateResourcesTiles() {
   }
 }
 
+function mountResourcesSubpages(intoModal) {
+  const target = intoModal ? $('resourcesModalBody') : $('resourcesScreen');
+  if (!target) return;
+  for (const id of RESOURCE_SUBPAGE_IDS) {
+    const el = $(id);
+    if (el && el.parentElement !== target) target.appendChild(el);
+  }
+}
+
+function syncDesktopResourcesTabs(view) {
+  $('desktopResTabs')?.querySelectorAll('.tab').forEach(btn => {
+    const active = btn.dataset.restab === view;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+}
+
+function closeDesktopResourcesModal() {
+  $('resourcesModal')?.classList.add('hidden');
+}
+
+async function openDesktopResourcesModal(view = 'strongs', opts = {}) {
+  const validDesktop = new Set(['strongs', 'webster', 'firstMentions', 'carols', 'shared']);
+  const targetView = validDesktop.has(view) ? view : 'strongs';
+  mountResourcesSubpages(true);
+  syncDesktopResourcesTabs(targetView);
+  showModal('resourcesModal');
+  await setResourcesView(targetView, opts);
+  if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
+}
+
 async function setResourcesView(view, opts = {}) {
   const valid = new Set(['hub', 'shared', 'carols', 'strongs', 'webster', 'firstMentions']);
   resourcesSubView = valid.has(view) ? view : 'hub';
+
+  if (!isMobileView()) {
+    if (resourcesSubView === 'hub') {
+      closeDesktopResourcesModal();
+      return;
+    }
+    mountResourcesSubpages(true);
+    syncDesktopResourcesTabs(resourcesSubView);
+    if ($('resourcesModal')?.classList.contains('hidden')) {
+      showModal('resourcesModal');
+    }
+  } else {
+    mountResourcesSubpages(false);
+  }
+
   $('resourcesHubView')?.classList.toggle('hidden', resourcesSubView !== 'hub');
   $('sharedVersesView')?.classList.toggle('hidden', resourcesSubView !== 'shared');
   $('carolsView')?.classList.toggle('hidden', resourcesSubView !== 'carols');
@@ -795,6 +896,7 @@ async function setResourcesView(view, opts = {}) {
   $('websterView')?.classList.toggle('hidden', resourcesSubView !== 'webster');
   $('firstMentionsView')?.classList.toggle('hidden', resourcesSubView !== 'firstMentions');
   if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+  if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
 
   if (resourcesSubView === 'hub') {
     updateResourcesTiles();
@@ -825,6 +927,8 @@ async function openVerseLexiconStudy() {
   if (isMobileView()) {
     setMetroPivot('resources', { keepSubView: true });
     await setResourcesView('strongs', { filter: 'verse', query: '' });
+  } else {
+    await openDesktopResourcesModal('strongs', { filter: 'verse', query: '' });
   }
 }
 
@@ -1078,6 +1182,7 @@ function openCarolReader(carolId) {
   if ($('btnCarolPrev')) $('btnCarolPrev').disabled = idx <= 0;
   if ($('btnCarolNext')) $('btnCarolNext').disabled = idx < 0 || idx >= list.length - 1;
   if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+  if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
 }
 
 async function openSavedVersesModal(initialTab = null) {
@@ -1244,10 +1349,15 @@ function openThemeModal() {
 function applyLayout() {
   const maxSide = Math.max(220, Math.floor(window.innerWidth * 0.38));
   const maxBot = Math.max(180, Math.floor(window.innerHeight * 0.48));
+  const maxReader = Math.max(260, Math.floor(window.innerHeight * 0.46));
+  let readerH = settings.readerHeight;
+  if (!isMobileView() && window.innerHeight >= 800 && readerH === 230) {
+    readerH = 340;
+  }
   $('paneTree').style.width = `${Math.max(160, Math.min(settings.treeWidth, maxSide))}px`;
   $('paneWords').style.width = `${Math.max(180, Math.min(settings.wordsPanelWidth, maxSide))}px`;
   $('paneBottom').style.height = `${Math.max(140, Math.min(settings.bottomHeight, maxBot))}px`;
-  $('paneReader').style.height = `${Math.max(110, Math.min(settings.readerHeight, 480))}px`;
+  $('paneReader').style.height = `${Math.max(140, Math.min(readerH, maxReader))}px`;
   setResultTab(settings.activeResultTab || 'similar', false);
   setStatsTab(settings.activeStatsTab || 'summary', false);
 }
@@ -1818,7 +1928,7 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
         ${swatchesHtml}
         <button class="vhl-clear-btn${curVhl ? '' : ' hidden'}" id="btnVerseDrawerClearHl" type="button" title="Clear highlight">clear</button>
       </div>
-      <div class="verse-share-drawer-actions${isMobileView() ? ' verse-share-drawer-actions-4' : ''}">
+      <div class="verse-share-drawer-actions verse-share-drawer-actions-4">
         <button class="verse-drawer-btn" data-dact="shareVerse" type="button">
           <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.9l7.4-4.6M8.3 13.1l7.4 4.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
           <span class="verse-drawer-lbl">${isMobileView() ? 'Share' : 'Share Verse'}</span>
@@ -1831,11 +1941,10 @@ async function openVerseShareDrawerForVerse(vIdx, opts = {}) {
           <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M12 4l3 3-3 3M20 17H9M12 14l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
           <span class="verse-drawer-lbl">Compare</span>
         </button>
-        ${isMobileView() ? `
         <button class="verse-drawer-btn" data-dact="lexicon" type="button">
           <svg class="verse-drawer-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h6.5a2.5 2.5 0 0 1 2.5 2.5v11a2 2 0 0 0-2-2H4V5.5zm16 0h-6.5A2.5 2.5 0 0 0 11 8v11a2 2 0 0 1 2-2h7V5.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></svg>
           <span class="verse-drawer-lbl">Lexicon</span>
-        </button>` : ''}
+        </button>
       </div>
     </div>`;
 
@@ -2307,7 +2416,7 @@ function renderReader() {
   const activeEl = body.querySelector('.reader-verse.active');
   if (activeEl) {
     readerScrollFollowMuteUntil = Date.now() + 350;
-    activeEl.scrollIntoView({ block: 'nearest' });
+    activeEl.scrollIntoView({ block: 'center' });
   }
 }
 
@@ -2517,9 +2626,13 @@ async function runSearch() {
     hlReader.setSearch([], true, false);
     hlSearch.setSearch([], true, false);
   } else {
-    const modeLabel = { all: 'All words', any: 'Any word', phrase: 'Exact phrase' }[settings.mode];
+    const modeLabel = activeSearch.isReferenceSearch
+      ? `Reference: ${activeSearch.refLabel || q}`
+      : { all: 'All words', any: 'Any word', phrase: 'Exact phrase' }[settings.mode];
     const scopeLabel = { bible: 'Whole Bible', ot: 'Old Testament', nt: 'New Testament', book: 'Current book', chapter: 'Current chapter' }[settings.scope];
-    $('lblSearchInfo').textContent = `${fmtNum(activeSearch.matchCount)} verses, ${fmtNum(activeSearch.totalOccurrences)} hits | ${modeLabel} | ${scopeLabel}${activeSearch.ignoredStopWords ? ' | ignored: ' + activeSearch.ignoredStopWords : ''}`;
+    $('lblSearchInfo').textContent = activeSearch.isReferenceSearch
+      ? `${fmtNum(activeSearch.matchCount)} verse${activeSearch.matchCount === 1 ? '' : 's'} | ${modeLabel} | ${scopeLabel}`
+      : `${fmtNum(activeSearch.matchCount)} verses, ${fmtNum(activeSearch.totalOccurrences)} hits | ${modeLabel} | ${scopeLabel}${activeSearch.ignoredStopWords ? ' | ignored: ' + activeSearch.ignoredStopWords : ''}`;
     $('cntSearch').textContent = fmtNum(activeSearch.matchCount);
     $('statusSearch').textContent = `${fmtNum(activeSearch.matchCount)} verses / ${fmtNum(activeSearch.totalOccurrences)} hits (${activeSearch.elapsedMs} ms)`;
     hlReader.setSearch(activeSearch.highlightWords, settings.wholeWords, settings.caseSensitive);
@@ -2761,6 +2874,11 @@ const actions = {
   openStartScreen: () => openStartScreen(),
   openThemeModal: () => openThemeModal(),
   openBookPicker: () => openBookPicker(),
+  openResStrongs: () => openDesktopResourcesModal('strongs', { filter: 'verse', query: '' }),
+  openResWebster: () => openDesktopResourcesModal('webster'),
+  openResFirstMentions: () => openDesktopResourcesModal('firstMentions'),
+  openResCarols: () => openDesktopResourcesModal('carols'),
+  openResShared: () => openDesktopResourcesModal('shared'),
   goTo: () => {
     $('edtGoto').value = curDetail ? curDetail.ref : 'Genesis 1:1';
     $('gotoError').textContent = '';
@@ -2955,7 +3073,10 @@ function wireUI() {
     syncMetroHeaderHeight();
     if (!e.matches) {
       closeStartScreen();
+      applyLayout();
     } else {
+      closeDesktopResourcesModal();
+      mountResourcesSubpages(false);
       renderEcosystemTiles();
       updateStartScreenTiles();
     }
@@ -3048,6 +3169,7 @@ function wireUI() {
       if ($('carolsHeaderTitle')) $('carolsHeaderTitle').textContent = 'christmas carols';
       renderCarolsList();
       if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+      if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
     } else {
       setResourcesView('hub');
     }
@@ -3266,14 +3388,15 @@ function wireUI() {
   $('btnSettingsOk').addEventListener('click', async () => {
     settings.highlightRules = cloneRules(draftRules);
     settings.stopWords = Array.from(new Set($('memStops').value.split(/\r?\n/).map(s => s.trim().toLowerCase()).filter(Boolean)));
-    settings.minSearchChars = Math.max(1, parseInt($('numMinChars').value, 10) || 2);
-    settings.debounceMs = Math.max(0, parseInt($('numDebounce').value, 10) || 250);
-    settings.maxDisplay = Math.max(10, parseInt($('numMaxDisplay').value, 10) || 300);
-    settings.fontSize = Math.max(11, parseInt($('numFontSize').value, 10) || 15);
-    settings.cmpMinShared = Math.max(1, parseInt($('numMinShared').value, 10) || 4);
-    settings.cmpMinPhrase = Math.max(2, parseInt($('numMinPhrase').value, 10) || 4);
-    settings.cmpMaxResults = Math.max(5, parseInt($('numMaxResults').value, 10) || 50);
-    settings.cmpMinVotes = parseInt($('numMinVotes').value, 10) || 0;
+    settings.minSearchChars = Math.max(1, Math.min(20, parseInt($('numMinChars').value, 10) || 2));
+    settings.debounceMs = Math.max(0, Math.min(3000, parseInt($('numDebounce').value, 10) || 250));
+    settings.maxDisplay = Math.max(10, Math.min(5000, parseInt($('numMaxDisplay').value, 10) || 300));
+    settings.fontSize = clampFontSize(parseInt($('numFontSize').value, 10) || 15);
+    settings.cmpMinShared = Math.max(1, Math.min(50, parseInt($('numMinShared').value, 10) || 4));
+    settings.cmpMinPhrase = Math.max(2, Math.min(20, parseInt($('numMinPhrase').value, 10) || 4));
+    settings.cmpMaxResults = Math.max(5, Math.min(500, parseInt($('numMaxResults').value, 10) || 50));
+    settings.cmpMinVotes = Math.max(-100, Math.min(1000, parseInt($('numMinVotes').value, 10) || 0));
+    $('numFontSize').value = settings.fontSize;
     saveSettings(settings);
     await callWorker('setStopWords', { stopWords: settings.stopWords });
     closeSettings();
@@ -3308,6 +3431,20 @@ function wireUI() {
   $('btnCloseAbout').addEventListener('click', () => $('aboutModal').classList.add('hidden'));
   $('aboutModal')?.addEventListener('click', e => {
     if (e.target === $('aboutModal')) $('aboutModal').classList.add('hidden');
+  });
+
+  // Desktop Resources Modal (Strong's 1890, Webster 1828, First Mentions, Carols, Shared Verses)
+  $('btnCloseResources')?.addEventListener('click', closeDesktopResourcesModal);
+  $('btnResourcesOk')?.addEventListener('click', closeDesktopResourcesModal);
+  $('resourcesModal')?.addEventListener('click', e => {
+    if (e.target === $('resourcesModal')) closeDesktopResourcesModal();
+  });
+  $('desktopResTabs')?.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.restab;
+      if (tab === 'strongs') openDesktopResourcesModal('strongs', { filter: 'verse', query: '' });
+      else openDesktopResourcesModal(tab);
+    });
   });
 
   // Share Verse Modal
@@ -3434,10 +3571,22 @@ function wireUI() {
 
   // Global keyboard shortcuts
   window.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && $('aboutModal') && !$('aboutModal').classList.contains('hidden')) {
-      e.preventDefault();
-      $('aboutModal').classList.add('hidden');
-      return;
+    if (e.key === 'Escape') {
+      if ($('resourcesModal') && !$('resourcesModal').classList.contains('hidden')) {
+        e.preventDefault();
+        closeDesktopResourcesModal();
+        return;
+      }
+      if ($('aboutModal') && !$('aboutModal').classList.contains('hidden')) {
+        e.preventDefault();
+        $('aboutModal').classList.add('hidden');
+        return;
+      }
+      if ($('infoModal') && !$('infoModal').classList.contains('hidden')) {
+        e.preventDefault();
+        $('infoModal').classList.add('hidden');
+        return;
+      }
     }
     if (e.ctrlKey && e.key.toLowerCase() === 'f') { e.preventDefault(); closeStartScreen(); actions.focusSearch(); }
     else if (e.ctrlKey && e.key.toLowerCase() === 'b') { e.preventDefault(); actions.toggleSaveVerse(); }
@@ -3455,8 +3604,10 @@ function wireUI() {
   // Browser Back / Forward support for /#/book/chapter/verse(?img=...) hash URLs
   window.addEventListener('hashchange', async () => {
     if (!bibleMeta) return;
-    const route = parseHashRoute(window.location.hash);
-    const vIdx = await resolveHashVerse(window.location.hash);
+    const rawHash = window.location.hash;
+    const route = parseHashRoute(rawHash);
+    if (!route.pathPart) return;
+    const vIdx = await resolveHashVerse(rawHash);
     if (vIdx >= 0) {
       if (vIdx !== curVerse) {
         suppressHashSync = true;
@@ -3472,6 +3623,14 @@ function wireUI() {
         const sm = await loadShareModule();
         const resolved = resolveShareRoute(sm, route);
         if (resolved) openShareVerseModal(resolved);
+      }
+    } else {
+      const msg = describeInvalidHashRef(rawHash, curDetail?.ref || '');
+      const goodHash = buildVerseHash(curDetail);
+      if (goodHash) history.replaceState(null, '', goodHash);
+      if (msg) {
+        $('statusMain').textContent = msg;
+        showInfoModal('Verse Not Found', msg);
       }
     }
   });
@@ -3526,8 +3685,9 @@ async function boot() {
     if (isMobileView()) setMetroPivot('start', { instant: true });
     else setMetroPivot('read', { instant: true });
 
-    const initialRoute = parseHashRoute(window.location.hash);
-    const hashRef = hashToRefString(window.location.hash);
+    const rawInitialHash = window.location.hash;
+    const initialRoute = parseHashRoute(rawInitialHash);
+    const hashRef = hashToRefString(rawInitialHash);
     const kjvBuffer = await kjvBufPromise;
 
     // Phase 1: Single worker round-trip parses KJV.txt (zero-copy ArrayBuffer), resolves VOTD & start verse,
@@ -3598,6 +3758,14 @@ async function boot() {
       const sm = await loadShareModule();
       const resolved = resolveShareRoute(sm, initialRoute);
       if (resolved) openShareVerseModal(resolved);
+    } else if (initialRoute.pathPart && !fromHash) {
+      const msg = describeInvalidHashRef(rawInitialHash, curDetail?.ref || 'Genesis 1:1');
+      const goodHash = buildVerseHash(curDetail);
+      if (goodHash) history.replaceState(null, '', goodHash);
+      if (msg) {
+        $('statusMain').textContent = msg;
+        showInfoModal('Verse Not Found', msg);
+      }
     }
   } catch (err) {
     dismissBootSplash();

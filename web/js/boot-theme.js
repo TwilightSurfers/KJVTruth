@@ -24,7 +24,13 @@
       root.style.setProperty('--metro-accent-alt', acc.alt);
       root.style.setProperty('--metro-accent-soft', acc.soft);
       root.style.setProperty('--metro-accent-tint', acc.tint);
-      if (s && s.fontSize) root.style.setProperty('--reader-font', s.fontSize + 'px');
+      if (s && s.fontSize) {
+        var fs = Number(s.fontSize);
+        if (isFinite(fs)) {
+          fs = Math.max(11, Math.min(28, Math.round(fs)));
+          root.style.setProperty('--reader-font', fs + 'px');
+        }
+      }
     }
   } catch (e) {
     // Ignore private-mode storage errors; default Light Cobalt tokens apply

@@ -4,7 +4,7 @@
 //   2. Strong's Exhaustive Concordance (1890) Hebrew, Aramaic & Greek Lexicons + per-book KJV Strong's tags
 //   3. First Mentions Index (English KJV words, Strong's lemmas & Easton's 1897 Bible Dictionary)
 
-import { escapeHtml } from './highlighter.js?v=252';
+import { escapeHtml } from './highlighter.js?v=253';
 
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString('en-US');
@@ -587,6 +587,7 @@ export async function showStrongsDetail(rawId, hintWord = '') {
     });
     wireRefCardActions(pane);
     if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+    if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
   } catch (err) {
     pane.innerHTML = `<div class="hub-empty-card"><div class="hub-empty-title">Unable to load ${escapeHtml(rawId)}</div><p class="hub-empty-sub">${escapeHtml(err?.message || '')}</p></div>`;
   }
@@ -711,6 +712,7 @@ async function showWebsterDetail(headword, entries) {
     </article>`;
 
   if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+  if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
 
   // Populate KJV First Mention cross-link asynchronously so 1828 definitions paint in 0ms
   try {

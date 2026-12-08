@@ -483,21 +483,29 @@ class KJVEngine {
     return idx;
   }
 
-  parseReference(str) {
+  parseReferenceParts(str) {
     const t = (str || '').trim();
-    if (!t) return -1;
+    if (!t) return null;
     let i = t.length - 1;
     while (i >= 0 && /[0-9:. ]/.test(t[i])) i--;
-    if (i < 0) return -1;
-    const bookPart = t.slice(0, i + 1);
-    const numPart = t.slice(i + 1).trim().replace(/\./g, ':');
+    if (i < 0) return null;
+    const bookPart = t.slice(0, i + 1).trim();
+    const numPart = t.slice(i + 1).trim();
     const b = this.findBook(bookPart);
-    if (b < 0) return -1;
-    if (!numPart) return this.findVerse(b, 1, 1);
-    const colon = numPart.indexOf(':');
-    const c = colon > 0 ? parseInt(numPart.slice(0, colon), 10) : parseInt(numPart, 10);
-    const v = colon > 0 ? parseInt(numPart.slice(colon + 1), 10) : 1;
-    return this.findVerse(b, c || 1, v || 1);
+    if (b < 0) return null;
+    if (!numPart) return { book: b, chapter: 1, verse: 1, hasVerse: false, hasChapter: false };
+    const nums = numPart.split(/[:.\s]+/).filter(Boolean);
+    if (nums.length === 0 || nums.length > 2 || nums.some(n => !/^\d+$/.test(n))) return null;
+    const c = parseInt(nums[0], 10);
+    const hasVerse = nums.length === 2;
+    const v = hasVerse ? parseInt(nums[1], 10) : 1;
+    return { book: b, chapter: c, verse: v, hasVerse, hasChapter: true };
+  }
+
+  parseReference(str) {
+    const p = this.parseReferenceParts(str);
+    if (!p) return -1;
+    return this.findVerse(p.book, p.chapter, p.verse);
   }
 
   nextStamp() {
@@ -621,8 +629,173 @@ class KJVEngine {
     return { terms, ignoredStopWords, message: '' };
   }
 
+  executeReferenceSearch(query, opt, t0) {
+    const q = (query || '').trim();
+    if (!q || !/\d/.test(q)) return null;
+
+    const NB = this.books.length;
+    const NC = this.chapters.length;
+    const NV = this.verseTexts.length;
+    const scope = opt.scope || 'bible';
+    const inScope = (v) => {
+      const b = this.verseBook[v];
+      if (scope === 'ot') return b < FIRST_NT_BOOK;
+      if (scope === 'nt') return b >= FIRST_NT_BOOK;
+      if (scope === 'book') return b === (opt.scopeBook || 0);
+      if (scope === 'chapter') return this.verseChapIdx[v] === (opt.scopeChapterIndex || 0);
+      return true;
+    };
+
+    const matchedVerses = [];
+    let refLabel = '';
+
+    // Case 1: Bare chapter:verse (e.g. "3:16" -> all 3:16 verses in scope)
+    const bareCv = /^(\d{1,3})\s*:\s*(\d{1,3})$/.exec(q);
+    if (bareCv) {
+      const chap = parseInt(bareCv[1], 10);
+      const ver = parseInt(bareCv[2], 10);
+      refLabel = `Chapter ${chap}, Verse ${ver} (${chap}:${ver})`;
+      for (let v = 0; v < NV; v++) {
+        if (!inScope(v)) continue;
+        if (this.verseChapter[v] === chap && this.verseNum[v] === ver) {
+          matchedVerses.push(v);
+        }
+      }
+    } else {
+      // Case 2: Book + chapter[:verse] (e.g. "John 3:16", "john 3 16", "Ps 23")
+      const parts = this.parseReferenceParts(q);
+      if (!parts || !parts.hasChapter) return null;
+      const vIdx = this.findVerse(parts.book, parts.chapter, parts.verse);
+      if (vIdx < 0) {
+        const bk = this.books[parts.book];
+        return {
+          query,
+          options: opt,
+          message: `"${q}" is not a verse in the King James Bible (${bk.name} has ${bk.chapterCount} chapter${bk.chapterCount === 1 ? '' : 's'}).`,
+          ignoredStopWords: '',
+          matchCount: 0,
+          totalOccurrences: 0,
+          elapsedMs: Math.round(performance.now() - t0)
+        };
+      }
+      if (parts.hasVerse) {
+        refLabel = this.verseRef(vIdx);
+        matchedVerses.push(vIdx);
+      } else {
+        const ci = this.verseChapIdx[vIdx];
+        refLabel = this.chapterRef(ci);
+        for (let v = this.chapters[ci].firstVerse; v <= this.chapters[ci].lastVerse; v++) {
+          matchedVerses.push(v);
+        }
+      }
+    }
+
+    const bookVerses = new Int32Array(NB);
+    const bookOcc = new Int32Array(NB);
+    const chapterVerses = new Int32Array(NC);
+    const chapterOcc = new Int32Array(NC);
+    let scopeTokens = 0;
+    for (let v = 0; v < NV; v++) {
+      if (inScope(v)) scopeTokens += this.verseTokCount[v];
+    }
+    for (const v of matchedVerses) {
+      const b = this.verseBook[v];
+      const ci = this.verseChapIdx[v];
+      bookVerses[b]++;
+      bookOcc[b]++;
+      chapterVerses[ci]++;
+      chapterOcc[ci]++;
+    }
+
+    const totalOccurrences = matchedVerses.length;
+    const bookRows = [];
+    for (let b = 0; b < NB; b++) {
+      if (bookOcc[b] === 0) continue;
+      bookRows.push({
+        book: b,
+        name: this.books[b].name === 'Psalm' ? 'Psalms' : this.books[b].name,
+        verses: bookVerses[b],
+        occ: bookOcc[b],
+        pct: pct(bookOcc[b], totalOccurrences),
+        per1000: ((bookOcc[b] * 1000) / Math.max(1, this.books[b].tokenCount)).toFixed(2),
+        isTotal: false
+      });
+    }
+    bookRows.push({
+      book: 100000,
+      name: 'TOTAL',
+      verses: matchedVerses.length,
+      occ: totalOccurrences,
+      pct: pct(totalOccurrences, totalOccurrences),
+      per1000: ((totalOccurrences * 1000) / Math.max(1, scopeTokens)).toFixed(2),
+      isTotal: true
+    });
+
+    const chapterRows = [];
+    for (let ci = 0; ci < NC; ci++) {
+      if (chapterOcc[ci] === 0) continue;
+      chapterRows.push({
+        chapterIndex: ci,
+        firstVerse: this.chapters[ci].firstVerse,
+        name: this.chapterRef(ci),
+        verses: chapterVerses[ci],
+        occ: chapterOcc[ci],
+        pct: pct(chapterOcc[ci], totalOccurrences),
+        per1000: ((chapterOcc[ci] * 1000) / Math.max(1, this.chapters[ci].tokenCount)).toFixed(2)
+      });
+    }
+
+    const maxDisplay = opt.maxDisplay || 300;
+    const displayVerses = matchedVerses.slice(0, maxDisplay).map(v => ({
+      verse: v,
+      ref: this.verseRef(v),
+      occ: 1,
+      text: this.verseTexts[v]
+    }));
+
+    const elapsedMs = Math.round(performance.now() - t0);
+    const scopeNames = {
+      bible: 'Whole Bible',
+      ot: 'Old Testament',
+      nt: 'New Testament',
+      book: this.books[opt.scopeBook || 0]?.name || 'Current Book',
+      chapter: this.chapterRef(opt.scopeChapterIndex || 0)
+    };
+    const summaryText = [
+      `REFERENCE LOOKUP: ${refLabel}`,
+      `Scope: ${scopeNames[scope] || 'Whole Bible'}`,
+      `Matching verses: ${fmtNum(matchedVerses.length)} (${elapsedMs} ms)`
+    ].join('\n');
+
+    return {
+      query,
+      options: opt,
+      isReferenceSearch: true,
+      refLabel,
+      message: matchedVerses.length === 0 ? `No verses match reference "${q}" in ${scopeNames[scope] || 'Whole Bible'}.` : '',
+      ignoredStopWords: '',
+      matchCount: matchedVerses.length,
+      totalOccurrences,
+      firstMatchVerse: matchedVerses.length > 0 ? matchedVerses[0] : -1,
+      firstMatchOcc: matchedVerses.length > 0 ? 1 : 0,
+      elapsedMs,
+      highlightWords: [],
+      summaryText,
+      bookRows,
+      chapterRows,
+      displayVerses,
+      bookOccMap: Array.from(bookOcc),
+      bookVersesMap: Array.from(bookVerses),
+      chapterOccMap: Array.from(chapterOcc),
+      chapterVersesMap: Array.from(chapterVerses),
+      termsSummary: []
+    };
+  }
+
   executeSearch(query, opt) {
     const t0 = performance.now();
+    const refRes = this.executeReferenceSearch(query, opt, t0);
+    if (refRes) return refRes;
     const parsed = this.parseQuery(query, opt);
     if (parsed.message) {
       return {

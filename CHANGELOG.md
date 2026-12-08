@@ -2,6 +2,19 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.6.1] - 2026-12-08
+
+### Added & Improved
+- **Desktop Resources Modal & Lexicon Access (`web/index.html`, `web/js/app.js`, `web/css/theme.css`, `web/js/reference.js`):** Added a top-level **Resources** menu in `#menubar` (`Strong's 1890`, `Webster 1828`, `First Mentions`, `Christmas Carols`, `Shared Verses`) opening `#resourcesModal` styled to match Settings, About, and Saved Verses (`#desktopResTabs`, full light/dark theme tokens, Escape/backdrop close, and smart detail-pane back navigation). Also enabled the **Lexicon** button inside the desktop Verse Action Drawer for one-click Strong's study on any verse.
+- **3-Tier Responsive Tablet Layout (`641px–900px`, `web/css/theme.css`):** Added a dedicated tablet tier with a full-fit single-row 9-tab pivot strip (all pivots including `resources` visible with zero blur/mask clipping), flush 4-column Metro Start (`2+2`, `1+1+1+1`, `1+1+1+1`) and Resources (`2+1+1`, `2+1+1`, `2+2`) tile grids, and centered study-column reading widths with edge-flush scrollbars.
+- **Desktop Reader Height & Centered Verse Scroll (`web/js/settings.js`, `web/js/app.js`):** Raised default `readerHeight` from `230px` to `340px` (auto-upgrading legacy untouched `230px` heights on tall desktop viewports so `#readerBody` expands from `204px` to `312px` at `1440×900`) and switched `renderReader()` scroll alignment to `block: 'center'` so linked verses land centered instead of pinned at the bottom edge.
+- **Reference Search & Flexible Reference Parsing (`web/js/engine.worker.js`, `web/js/app.js`):** Added `parseReferenceParts()` so Go to Verse and Search parse space-separated references like `"john 3 16"` as `John 3:16` (and `"1 cor 13 4"` as `1 Corinthians 13:4`), and added `executeReferenceSearch()` so searching `"3:16"` returns all matching `chapter:verse` references across the active scope (e.g., all 49 `3:16` verses Bible-wide).
+
+### Fixed
+- **Reader Font Size Clamping & Mobile/Tablet Support (`web/js/boot-theme.js`, `web/js/app.js`, `web/css/theme.css`):** Clamped `fontSize` to `11–28px` pre-paint, on Settings save, and in `applyTheme()` (preventing invalid entries like `999` from blanking the reader across reloads), and replaced the hard-coded `16px` mobile/tablet `.reader-body` font size with `var(--reader-font, 16px)`.
+- **Invalid Hash Verse Links (`web/js/app.js`):** Replaced silent ignoring of invalid hash URLs (e.g., `#/john/99/1`, `#/genesis/1/999`) on both boot and `hashchange` with a clear `Verse Not Found` modal citing the book's valid chapter or verse count, updating `#statusMain`, and restoring the active verse hash.
+- **Carols Bottom Button Clearance (`web/css/theme.css`):** Increased bottom clearance under `.carol-reader-actions` (`Prev / Copy Carol / Next`) and `.hub-subpage-body` so action buttons never touch the bottom viewport edge on mobile.
+
 ## [2.6.0] - 2026-12-07
 
 ### Added (Historical Reference Pipeline & Mobile Study Wiring)
