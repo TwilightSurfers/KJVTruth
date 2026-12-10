@@ -87,12 +87,16 @@ KJVTruth-Bible/
 ├── functions/
 │   └── v/[[path]].js         # Cloudflare Pages Function for dynamic verse Open Graph previews
 ├── scripts/
-│   └── build_carols.py       # Reproducible builder for web/data/carols.json (PG #72492 & #59263)
-├── web/                      # Web Edition + Mobile Metro PWA (Cloudflare Pages)
-│   ├── index.html            # Desktop classic shell & Mobile Metro shell
-│   ├── css/theme.css         # Desktop & Mobile Light/Dark themes
-│   ├── js/                   # Web Worker engine, highlighter, settings, local-store, share-image, UI
-│   ├── data/                 # KJV.txt, packed xrefs.bin (~0.9 MB Brotli), & public-domain carols.json
+│   ├── build_carols.py       # Reproducible builder for web/data/carols.json (PG #72492 & #59263)
+│   ├── build_prayers.py      # Deterministic KJV biblical prayers builder (web/data/prayers.json)
+│   ├── fetch_sources.py      # Fetches Strong's 1890, Webster 1828, KJV USFX & Easton 1897
+│   ├── build_db.py           # Builds build/biblical_reference.db & First Mentions index
+│   └── export_web_ref.py     # Exports lazy-loaded reference shards to web/data/ref/
+├── web/                      # Web Edition + Mobile/Tablet Metro PWA (Cloudflare Pages)
+│   ├── index.html            # Desktop classic shell & Mobile/Tablet Metro shell
+│   ├── css/theme.css         # Desktop, Tablet & Mobile Light/Dark themes
+│   ├── js/                   # Web Worker engine, highlighter, reference, settings, local-store, share-image, UI
+│   ├── data/                 # KJV.txt, xrefs.bin, ref/ lexicons, prayers.json (76 KJV prayers), & carols.json (108)
 │   ├── icons/                # PWA icons + favicon.ico
 │   ├── manifest.webmanifest  # Installable PWA manifest
 │   ├── sw.js                 # Offline-first Service Worker
@@ -109,6 +113,12 @@ KJVTruth-Bible/
 The `web/` directory contains a complete, zero-database, retro-modern Windows-desktop-style web edition of **KJV Truth** with full feature parity:
 - **Near-native speed (~15 ms average search):** Runs the exact same tokenizer, inverted index, IDF verse similarity, shared-phrase detector, bidirectional cross-references, and Number 3 & 7 engine inside a `TypedArray` **Web Worker** (`web/js/engine.worker.js`).
 - **Verified 100% accuracy:** `node tests/verify_web_engine.js` verifies **40 checks, 0 mismatches** against the Free Pascal engine.
+- **Primary Reference Library & Resources (Desktop, Tablet & Mobile):** Accessible via the Desktop **Resources** menu/modal (`#resourcesModal`) and the Mobile/Tablet **Resources** hub, completely lazy-loaded and offline-cached:
+  - **Strong's Exhaustive Concordance (1890)** (`14,197` Hebrew, Aramaic & Greek entries + verse-by-verse interlinear word tags).
+  - **Noah Webster's 1828 Dictionary** (`71,254` verbatim entries / `61,200` headwords with archaic KJV spelling fallbacks).
+  - **First Mentions & Easton's 1897 Bible Dictionary** (`30,240` canonical first-occurrence entries).
+  - **Prayers of the King James Bible** (`76` recorded biblical prayers / `356` verbatim Pure Cambridge KJV verses across 7 categories: Prayers of Jesus, Apostles & Church, Women of Faith, Psalms, Patriarchs & Kings, Prophets, and Humble Cries — with one-tap **Read in Bible** and **Study in Strong's** links).
+  - **Traditional Christmas Carols** (`108` verbatim pre-1929 public-domain carols) and **Shared Verses** history.
 - **Deploy to Cloudflare Pages:** Connect this repository in Cloudflare Pages, leave **Build command** blank, and set **Build output directory** to `web`. Cloudflare Pages automatically deploys `functions/v/[[path]].js` from the repository root.
 - **Dynamic Verse Share Links (Cloudflare Pages Function):** Copied verse share links use `https://kjvtruth.org/v/<book>/<chapter>/<verse>?s=XX`. Because social/messaging crawlers strip URL `#` fragments, `functions/v/[[path]].js` intercepts `/v/...` at the Cloudflare edge, validates the verse against `/data/KJV.txt` and the `?s=XX` token against the pre-approved share-photo allowlist, returns dynamic Open Graph tags (`og:title`, verbatim `og:description`, and the matching `og:image` photo instead of the root `og-share.jpg`), and redirects browsers straight into `/#/<book>/<chapter>/<verse>?s=XX`. See [docs/SHARE_LINKS.md](docs/SHARE_LINKS.md) for full details and maintenance notes.
 - **Run locally:** Serve `web/` with any static server (e.g., `npx serve web` or `python -m http.server --directory web 8080`), or run `npx wrangler pages dev web` to also execute the `/v/...` Cloudflare Pages Function locally.
@@ -135,5 +145,6 @@ See [docs/BUILD_LOG.txt](docs/BUILD_LOG.txt) for the full build and test transcr
 
 ## Data Attributions
 
-- **Bible Text:** *King James Bible: Pure Cambridge Edition*, courtesy of [www.BibleProtector.com](https://www.BibleProtector.com).
+- **Bible Text:** *King James Bible: Pure Cambridge Edition*, courtesy of [www.BibleProtector.com](https://www.BibleProtector.com), & KJV Strong's USFX ([eBible.org](https://ebible.org/)).
+- **Reference Lexicons:** Strong's Exhaustive Concordance (1890, Open Scriptures CC-BY-SA), Noah Webster's 1828 Dictionary (Public Domain), and Easton's 1897 Bible Dictionary (CCEL, Public Domain).
 - **Cross-References:** [OpenBible.info](https://www.openbible.info/labs/cross-references/) (CC-BY).

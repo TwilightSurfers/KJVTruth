@@ -2,6 +2,12 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.6.3] - 2026-12-10
+
+### Added
+- **Prayers of the King James Bible (`scripts/build_prayers.py`, `web/data/prayers.json`, `web/index.html`, `web/js/app.js`, `web/css/theme.css`, `web/sw.js`):** Added a deterministic, 100% Pure Cambridge KJV biblical prayer library containing **76 recorded prayers (356 unaltered verses)** extracted verbatim from `web/data/KJV.txt` (SHA-256 verified, zero edits or added doctrine) across 7 categories: **Prayers of Jesus (9)**, **Apostles & Church (16)**, **Women of Faith (7)**, **Psalms (8)**, **Patriarchs & Kings (19)**, **Prophets (9)**, and **Humble Cries (8)**.
+- **Mobile, Tablet & Desktop Integration:** Added a live **Prayers of the Bible** tile to the Mobile/Tablet Resources Hub (`Resources available: 7`, maintaining 100% flush 2-column phone and 4-column tablet grids with zero orphan cells) and a **Bible Prayers** tab & menu item in the Desktop `#resourcesModal`. Includes live keyword/theme/speaker search, category filter chips, full KJV prayer reader, **Copy Prayer**, and one-tap **Read in Bible** and **Study in Strong's** cross-links, cached automatically for offline use.
+
 ## [2.6.2] - 2026-12-10
 
 ### Improved

@@ -1226,9 +1226,9 @@ html, body {
 }
 #desktopResTabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   align-items: stretch;
-  gap: 8px;
+  gap: 6px;
   padding: 8px 12px;
   background: var(--dialog-bg);
   border-bottom: 1px solid var(--border);
@@ -1279,6 +1279,7 @@ html, body {
   display: none;
 }
 #resourcesModalBody #carolsView:has(#carolReaderPane:not(.hidden)) #btnCarolsBack,
+#resourcesModalBody #prayersView:has(#prayerReaderPane:not(.hidden)) #btnPrayersBack,
 #resourcesModalBody #strongsView:has(#strongsDetailPane:not(.hidden)) #btnStrongsBack,
 #resourcesModalBody #websterView:has(#websterDetailPane:not(.hidden)) #btnWebsterBack {
   display: inline-flex;
@@ -2296,6 +2297,7 @@ body.shell-photo .start-bg { opacity: 1; }
 }
 #tileVotd,
 #tileResCarols,
+#tileResPrayers,
 #tileResStrongs { min-height: 176px; }
 
 /* ---- Mobile Resources Hub Status Strip & Sub-Pages (Shared Verses + Carols) ---- */
@@ -2698,6 +2700,55 @@ body.dark .hub-status-bar {
   font-size: 12px;
   color: var(--metro-accent);
   text-align: center;
+}
+.prayer-reader-verses {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prayer-verse-line {
+  margin: 0;
+  line-height: 1.66;
+}
+.prayer-vnum {
+  display: inline-block;
+  min-width: 24px;
+  margin-right: 4px;
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--metro-accent);
+  font-variant-numeric: tabular-nums;
+}
+.prayer-theme-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.prayer-theme-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  background: var(--metro-accent-soft);
+  color: var(--metro-accent);
+}
+.prayer-study-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.prayer-study-actions .btn {
+  flex: 1 1 140px;
+  border-radius: 0;
+  height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  font-weight: 600;
 }
 
 /* Historical Reference Tools (Strong's 1890, Webster's 1828 & First Mentions / Easton's 1897) */
@@ -3987,11 +4038,9 @@ body.dark .hub-status-bar {
   #tileVotd,
   #tileBible,
   #tileResStrongs,
+  #tileResPrayers,
   #tileResCarols {
     min-height: 184px;
-  }
-  #resourcesTileGrid .m-tile-eco {
-    grid-column: span 2;
   }
 
   /* Centered readable study column while keeping scrollbars flush to viewport edge */

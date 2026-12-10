@@ -33,14 +33,14 @@
   <meta name="apple-mobile-web-app-title" content="KJV Truth">
   <link rel="apple-touch-icon" href="icons/pwa-192.png">
   <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin>
-  <link rel="modulepreload" href="js/app.js?v=254">
-  <link rel="modulepreload" href="js/settings.js?v=254">
-  <link rel="modulepreload" href="js/local-store.js?v=254">
-  <link rel="modulepreload" href="js/highlighter.js?v=254">
-  <link rel="modulepreload" href="js/verseofday.js?v=254">
-  <link rel="modulepreload" href="js/tiles.js?v=254">
-  <script src="js/boot-theme.js?v=254"></script>
-  <link rel="stylesheet" href="css/theme.css?v=254">
+  <link rel="modulepreload" href="js/app.js?v=255">
+  <link rel="modulepreload" href="js/settings.js?v=255">
+  <link rel="modulepreload" href="js/local-store.js?v=255">
+  <link rel="modulepreload" href="js/highlighter.js?v=255">
+  <link rel="modulepreload" href="js/verseofday.js?v=255">
+  <link rel="modulepreload" href="js/tiles.js?v=255">
+  <script src="js/boot-theme.js?v=255"></script>
+  <link rel="stylesheet" href="css/theme.css?v=255">
 </head>
 <body>
   <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
@@ -136,6 +136,7 @@
           <button data-action="openResWebster"><span>Noah Webster&rsquo;s 1828 Dictionary...</span></button>
           <button data-action="openResFirstMentions"><span>First Mentions &amp; Easton&rsquo;s 1897...</span></button>
           <div class="menu-sep"></div>
+          <button data-action="openResPrayers"><span>Prayers of the KJV Bible (76)...</span></button>
           <button data-action="openResCarols"><span>Traditional Christmas Carols (108)...</span></button>
           <button data-action="openResShared"><span>Shared Verses History...</span></button>
         </div>
@@ -469,9 +470,9 @@
         <div class="hub-status-bar" aria-label="Resources overview">
           <div class="hub-status-head">
             <span class="hub-status-kicker">KJV TRUTH LIBRARY &amp; SHORTCUTS</span>
-            <span class="hub-status-pill" id="hubResourcesAvail">Resources available: 6</span>
+            <span class="hub-status-pill" id="hubResourcesAvail">Resources available: 7</span>
           </div>
-          <div class="hub-status-stats" id="hubResourcesStats">Strong's 1890 &bull; Webster 1828 &bull; First Mentions &bull; 108 carols</div>
+          <div class="hub-status-stats" id="hubResourcesStats">Strong's 1890 &bull; Webster 1828 &bull; First Mentions &bull; 76 Bible prayers &bull; 108 carols</div>
         </div>
 
         <div class="metro-tile-grid" id="resourcesTileGrid">
@@ -549,7 +550,38 @@
             </div>
           </div>
 
-          <!-- 4. Traditional Christmas Carols (Wide 2x1 Live Photo Tile) -->
+          <!-- 4. Prayers of the King James Bible (Wide 2x1 Live Photo Tile) -->
+          <div class="m-tile m-tile-wide m-tile-live m-tile-anim-up m-tile-photo" id="tileResPrayers" role="button" tabindex="0" aria-label="Prayers of the King James Bible">
+            <div class="m-tile-bg" id="tileResPrayersBg"></div>
+            <div class="m-tile-scrim"></div>
+            <div class="m-tile-face m-tile-front">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">PURE CAMBRIDGE KJV SCRIPTURE</span>
+                <span class="m-tile-badge" id="tileResPrayersCount">76</span>
+              </div>
+              <div class="m-tile-mid">
+                <div class="m-tile-big">Prayers of the Bible</div>
+                <div class="m-tile-sub">Prayers of Jesus &bull; Apostles &bull; Women of Faith &bull; Psalms &amp; Prophets</div>
+              </div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">bible prayers</span>
+                <span class="m-tile-hint">read &rarr;</span>
+              </div>
+            </div>
+            <div class="m-tile-face m-tile-back">
+              <div class="m-tile-top">
+                <span class="m-tile-tag">100% VERBATIM KJV</span>
+              </div>
+              <div class="m-tile-back-ref">76 Recorded Biblical Prayers</div>
+              <div class="m-tile-back-sub">356 unaltered verses across 7 categories with one-tap Bible Reader &amp; Strong&rsquo;s lexicon study</div>
+              <div class="m-tile-foot">
+                <span class="m-tile-label">bible prayers</span>
+                <span class="m-tile-hint">open &rarr;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Traditional Christmas Carols (Wide 2x1 Live Photo Tile) -->
           <div class="m-tile m-tile-wide m-tile-live m-tile-anim-up m-tile-photo" id="tileResCarols" role="button" tabindex="0" aria-label="Traditional Christmas Carols">
             <div class="m-tile-bg" id="tileResCarolsBg"></div>
             <div class="m-tile-scrim"></div>
@@ -684,6 +716,60 @@
               <button class="btn" id="btnCarolNext" type="button">Next &rarr;</button>
             </div>
             <div class="carol-copy-feedback" id="carolCopyFeedback" aria-live="polite"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- 3b. Sub-Page: Prayers of the King James Bible -->
+      <div class="hub-subpage hidden" id="prayersView" aria-label="Prayers of the King James Bible">
+        <div class="hub-subbar">
+          <button class="hub-back-btn" id="btnPrayersBack" type="button">&larr; resources</button>
+          <div class="hub-subbar-meta">
+            <span class="hub-subbar-title" id="prayersHeaderTitle">prayers of the bible</span>
+            <span class="hub-subbar-count" id="prayersSummary">76 prayers</span>
+          </div>
+        </div>
+
+        <!-- Prayers Directory / Filter List -->
+        <div class="hub-subpage-body" id="prayersListPane">
+          <div class="carol-search-row">
+            <input id="edtPrayerSearch" type="search" class="carol-search-input" placeholder="Search by prayer, speaker, theme (healing, faith, peace) or KJV text..." autocomplete="off">
+          </div>
+          <div class="carol-filter-chips" id="prayerCategoryFilters" role="group" aria-label="Filter by prayer category">
+            <button class="carol-chip active" data-pcat="all" type="button">All (76)</button>
+            <button class="carol-chip" data-pcat="jesus" type="button">Prayers of Jesus (9)</button>
+            <button class="carol-chip" data-pcat="apostles" type="button">Apostles &amp; Church (16)</button>
+            <button class="carol-chip" data-pcat="women" type="button">Women of Faith (7)</button>
+            <button class="carol-chip" data-pcat="psalms" type="button">Psalms (8)</button>
+            <button class="carol-chip" data-pcat="ot-leaders" type="button">Patriarchs &amp; Kings (19)</button>
+            <button class="carol-chip" data-pcat="prophets" type="button">Prophets (9)</button>
+            <button class="carol-chip" data-pcat="seekers" type="button">Humble Cries (8)</button>
+          </div>
+          <div class="carol-provenance-box" id="prayerProvenanceBox">
+            <strong>100% Pure Cambridge KJV Scripture</strong> &mdash; 76 recorded biblical prayers (356 verses) extracted verbatim from <code>data/KJV.txt</code> with zero edits or added doctrine. Tap any prayer to read, copy, jump into the Bible Reader, or study in Strong&rsquo;s.
+          </div>
+          <div class="carols-list" id="prayersList"></div>
+        </div>
+
+        <!-- Single Prayer Reader -->
+        <div class="hub-subpage-body hidden" id="prayerReaderPane">
+          <article class="carol-article">
+            <h2 class="carol-reader-title" id="prayerReaderTitle"></h2>
+            <div class="carol-reader-subtitle" id="prayerReaderSubtitle"></div>
+            <div class="carol-reader-meta" id="prayerReaderMeta"></div>
+            <div class="carol-reader-stanzas prayer-reader-verses" id="prayerReaderBody"></div>
+            <div class="prayer-theme-tags" id="prayerReaderThemes"></div>
+            <div class="carol-reader-source" id="prayerReaderSource"></div>
+            <div class="prayer-study-actions">
+              <button class="btn btn-accent" id="btnPrayerOpenBible" type="button">Read in Bible &rarr;</button>
+              <button class="btn" id="btnPrayerOpenStrongs" type="button">Study in Strong&rsquo;s</button>
+            </div>
+            <div class="carol-reader-actions">
+              <button class="btn" id="btnPrayerPrev" type="button">&larr; Prev</button>
+              <button class="btn btn-accent" id="btnPrayerCopy" type="button">Copy Prayer</button>
+              <button class="btn" id="btnPrayerNext" type="button">Next &rarr;</button>
+            </div>
+            <div class="carol-copy-feedback" id="prayerCopyFeedback" aria-live="polite"></div>
           </article>
         </div>
       </div>
@@ -1392,6 +1478,7 @@
         <button class="tab active" data-restab="strongs" type="button">Strong&rsquo;s 1890</button>
         <button class="tab" data-restab="webster" type="button">Webster 1828</button>
         <button class="tab" data-restab="firstMentions" type="button">First Mentions</button>
+        <button class="tab" data-restab="prayers" type="button">Bible Prayers</button>
         <button class="tab" data-restab="carols" type="button">Christmas Carols</button>
         <button class="tab" data-restab="shared" type="button">Shared Verses</button>
       </div>
@@ -1404,6 +1491,6 @@
   </div>
 
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js?v=254"></script>
+  <script type="module" src="js/app.js?v=255"></script>
 </body>
 </html>

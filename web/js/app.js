@@ -3,22 +3,22 @@
 import {
   loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=254';
+} from './settings.js?v=255';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   recordSharedVerse, removeSharedVerse, clearSharedVerses, listSharedVerses,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=254';
-import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=254';
-import { verseOfDayEntry } from './verseofday.js?v=254';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=254';
+} from './local-store.js?v=255';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=255';
+import { verseOfDayEntry } from './verseofday.js?v=255';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=255';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=254');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=255');
   return _pdfModPromise;
 }
 
@@ -26,7 +26,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=254');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=255');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -35,7 +35,7 @@ let _refModPromise = null;
 let _refMod = null;
 async function loadReferenceModule() {
   if (_refMod) return _refMod;
-  if (!_refModPromise) _refModPromise = import('./reference.js?v=254');
+  if (!_refModPromise) _refModPromise = import('./reference.js?v=255');
   _refMod = await _refModPromise;
   _refMod.initReferenceUI({
     getCurrentVerse: () => curDetail,
@@ -86,7 +86,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=254', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=255', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -191,12 +191,17 @@ let liveTileTimers = [];
 let savedFlipIdx = 0;
 let sharedFlipIdx = 0;
 let suppressHashSync = false;
-let resourcesSubView = 'hub';       // 'hub' | 'shared' | 'carols'
+let resourcesSubView = 'hub';       // 'hub' | 'shared' | 'carols' | 'prayers' | 'strongs' | 'webster' | 'firstMentions'
 let carolsData = null;
 let carolsPromise = null;
 let carolSourceFilter = 'all';      // 'all' | 'pg72492' | 'pg59263'
 let carolFilteredList = [];
 let activeCarolId = null;
+let prayersData = null;
+let prayersPromise = null;
+let prayerCategoryFilter = 'all';
+let prayerFilteredList = [];
+let activePrayerId = null;
 
 function bookSlug(name) {
   return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -397,7 +402,7 @@ const MODAL_IDS = [
   'settingsModal', 'savedModal', 'themeModal', 'pickerModal', 'gotoModal',
   'shareVerseModal', 'verseImageModal', 'infoModal', 'aboutModal', 'resourcesModal'
 ];
-const RESOURCE_SUBPAGE_IDS = ['sharedVersesView', 'carolsView', 'strongsView', 'websterView', 'firstMentionsView'];
+const RESOURCE_SUBPAGE_IDS = ['sharedVersesView', 'carolsView', 'prayersView', 'strongsView', 'websterView', 'firstMentionsView'];
 
 function isMobileView() {
   return window.matchMedia('(max-width: 900px)').matches;
@@ -628,6 +633,7 @@ function startLiveTileLoop() {
     { id: 'tileResources',  delay: 5100, interval: 8300, mode: 'flip',   pivot: 'start' },
     { id: 'tileResStrongs', delay: 2800, interval: 7600, mode: 'flip',   pivot: 'resources' },
     { id: 'tileResWebster', delay: 4400, interval: 8400, mode: 'flip',   pivot: 'resources' },
+    { id: 'tileResPrayers', delay: 3600, interval: 8100, mode: 'flip',   pivot: 'resources' },
     { id: 'tileResCarols',  delay: 6100, interval: 8900, mode: 'flip',   pivot: 'resources' },
     { id: 'tileResShared',  delay: 5200, interval: 8600, mode: 'shared', pivot: 'resources' }
   ];
@@ -777,13 +783,14 @@ function updateStartScreenTiles() {
   const resPhoto = getRotatedTilePhoto(dayRot + 5);
   const sharedList = listSharedVerses(syncStore);
   const carolTotal = carolsData?.stats?.total || 108;
+  const prayerTotal = prayersData?.stats?.total || 76;
   if ($('tileResourcesBg')) $('tileResourcesBg').style.backgroundImage = `url('${resPhoto.file}')`;
-  if ($('tileResourcesCount')) $('tileResourcesCount').textContent = '6';
+  if ($('tileResourcesCount')) $('tileResourcesCount').textContent = '7';
   if ($('tileResourcesSub')) {
-    $('tileResourcesSub').textContent = "Strong's 1890 • Webster 1828 • First Mentions & Carols";
+    $('tileResourcesSub').textContent = "Strong's 1890 • Webster 1828 • Bible Prayers & Carols";
   }
   if ($('tileResourcesBackSub')) {
-    $('tileResourcesBackSub').textContent = `14k Strong's, 61k Webster 1828, 30k First Mentions & ${carolTotal} carols`;
+    $('tileResourcesBackSub').textContent = `14k Strong's, 61k Webster 1828, 30k First Mentions, ${prayerTotal} prayers & ${carolTotal} carols`;
   }
 }
 
@@ -804,24 +811,28 @@ function updateResourcesTiles() {
   const sharedList = listSharedVerses(syncStore);
   const highlights = listActiveHighlights(syncStore);
   const carolTotal = carolsData?.stats?.total || 108;
+  const prayerTotal = prayersData?.stats?.total || 76;
   const soonCount = ECOSYSTEM_MODULES.length;
 
   const strongsPhoto = getRotatedTilePhoto(dayRot + 3);
   const websterPhoto = getRotatedTilePhoto(dayRot + 6);
+  const prayersPhoto = getRotatedTilePhoto(dayRot + 4);
   const carolsPhoto = getRotatedTilePhoto(dayRot + 1);
   const sharedPhoto = getRotatedTilePhoto(dayRot + 9);
   if ($('tileResStrongsBg')) $('tileResStrongsBg').style.backgroundImage = `url('${strongsPhoto.file}')`;
   if ($('tileResWebsterBg')) $('tileResWebsterBg').style.backgroundImage = `url('${websterPhoto.file}')`;
+  if ($('tileResPrayersBg')) $('tileResPrayersBg').style.backgroundImage = `url('${prayersPhoto.file}')`;
   if ($('tileResCarolsBg')) $('tileResCarolsBg').style.backgroundImage = `url('${carolsPhoto.file}')`;
   if ($('tileResSharedBg')) $('tileResSharedBg').style.backgroundImage = `url('${sharedPhoto.file}')`;
+  if ($('tileResPrayersCount')) $('tileResPrayersCount').textContent = String(prayerTotal);
   if ($('tileResCarolsCount')) $('tileResCarolsCount').textContent = String(carolTotal);
   if (curDetail) {
     if ($('tileResStrongsBackRef')) $('tileResStrongsBackRef').textContent = curDetail.ref;
   }
 
-  if ($('hubResourcesAvail')) $('hubResourcesAvail').textContent = 'Resources available: 6';
+  if ($('hubResourcesAvail')) $('hubResourcesAvail').textContent = 'Resources available: 7';
   if ($('hubResourcesStats')) {
-    $('hubResourcesStats').textContent = `Strong's 1890 • Webster 1828 • First Mentions • ${carolTotal} carols • ${soonCount} soon`;
+    $('hubResourcesStats').textContent = `Strong's 1890 • Webster 1828 • First Mentions • ${prayerTotal} prayers • ${carolTotal} carols • ${soonCount} soon`;
   }
 
   if ($('tileResSharedCount')) $('tileResSharedCount').textContent = String(sharedList.length);
@@ -865,7 +876,7 @@ function closeDesktopResourcesModal() {
 }
 
 async function openDesktopResourcesModal(view = 'strongs', opts = {}) {
-  const validDesktop = new Set(['strongs', 'webster', 'firstMentions', 'carols', 'shared']);
+  const validDesktop = new Set(['strongs', 'webster', 'firstMentions', 'prayers', 'carols', 'shared']);
   const targetView = validDesktop.has(view) ? view : 'strongs';
   mountResourcesSubpages(true);
   syncDesktopResourcesTabs(targetView);
@@ -875,7 +886,7 @@ async function openDesktopResourcesModal(view = 'strongs', opts = {}) {
 }
 
 async function setResourcesView(view, opts = {}) {
-  const valid = new Set(['hub', 'shared', 'carols', 'strongs', 'webster', 'firstMentions']);
+  const valid = new Set(['hub', 'shared', 'carols', 'prayers', 'strongs', 'webster', 'firstMentions']);
   resourcesSubView = valid.has(view) ? view : 'hub';
 
   if (!isMobileView()) {
@@ -895,6 +906,7 @@ async function setResourcesView(view, opts = {}) {
   $('resourcesHubView')?.classList.toggle('hidden', resourcesSubView !== 'hub');
   $('sharedVersesView')?.classList.toggle('hidden', resourcesSubView !== 'shared');
   $('carolsView')?.classList.toggle('hidden', resourcesSubView !== 'carols');
+  $('prayersView')?.classList.toggle('hidden', resourcesSubView !== 'prayers');
   $('strongsView')?.classList.toggle('hidden', resourcesSubView !== 'strongs');
   $('websterView')?.classList.toggle('hidden', resourcesSubView !== 'webster');
   $('firstMentionsView')?.classList.toggle('hidden', resourcesSubView !== 'firstMentions');
@@ -912,6 +924,13 @@ async function setResourcesView(view, opts = {}) {
     if ($('btnCarolsBack')) $('btnCarolsBack').innerHTML = '&larr; resources';
     if ($('carolsHeaderTitle')) $('carolsHeaderTitle').textContent = 'christmas carols';
     openCarolsCollection();
+  } else if (resourcesSubView === 'prayers') {
+    activePrayerId = null;
+    $('prayersListPane')?.classList.remove('hidden');
+    $('prayerReaderPane')?.classList.add('hidden');
+    if ($('btnPrayersBack')) $('btnPrayersBack').innerHTML = '&larr; resources';
+    if ($('prayersHeaderTitle')) $('prayersHeaderTitle').textContent = 'prayers of the bible';
+    openPrayersCollection();
   } else if (resourcesSubView === 'strongs') {
     const refMod = await loadReferenceModule();
     await refMod.openStrongsView(opts);
@@ -1184,6 +1203,138 @@ function openCarolReader(carolId) {
   }
   if ($('btnCarolPrev')) $('btnCarolPrev').disabled = idx <= 0;
   if ($('btnCarolNext')) $('btnCarolNext').disabled = idx < 0 || idx >= list.length - 1;
+  if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+  if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
+}
+
+async function loadPrayersData() {
+  if (prayersData) return prayersData;
+  if (!prayersPromise) {
+    const url = new URL('../data/prayers.json', import.meta.url).href;
+    prayersPromise = fetch(url, { credentials: 'same-origin' })
+      .then(res => {
+        if (!res.ok) throw new Error(`Could not load prayers (${res.status})`);
+        return res.json();
+      })
+      .then(data => {
+        prayersData = data;
+        return data;
+      })
+      .catch(err => {
+        prayersPromise = null;
+        throw err;
+      });
+  }
+  return prayersPromise;
+}
+
+async function openPrayersCollection() {
+  const listEl = $('prayersList');
+  if (listEl && !prayersData) {
+    listEl.innerHTML = '<div class="hub-empty-card"><div class="hub-empty-title">Loading Prayers of the King James Bible&hellip;</div></div>';
+  }
+  try {
+    await loadPrayersData();
+    updateResourcesTiles();
+    renderPrayersList();
+  } catch (err) {
+    if (listEl) {
+      listEl.innerHTML = `<div class="hub-empty-card"><div class="hub-empty-title">Unable to load prayers</div><p class="hub-empty-sub">${escapeHtml(err?.message || 'Offline and not yet cached.')}</p></div>`;
+    }
+  }
+}
+
+function prayerCategoryLabel(catId) {
+  const found = (prayersData?.categories || []).find(c => c.id === catId);
+  return found ? found.label : catId;
+}
+
+function renderPrayersList() {
+  const listEl = $('prayersList');
+  if (!listEl || !prayersData) return;
+  const q = ($('edtPrayerSearch')?.value || '').trim().toLowerCase();
+  const all = prayersData.prayers || [];
+  prayerFilteredList = all.filter(p => {
+    if (prayerCategoryFilter !== 'all' && p.category !== prayerCategoryFilter) return false;
+    if (!q) return true;
+    if (p.title.toLowerCase().includes(q)) return true;
+    if (p.speaker.toLowerCase().includes(q)) return true;
+    if (p.ref.toLowerCase().includes(q)) return true;
+    if ((p.themes || []).some(t => t.toLowerCase().includes(q))) return true;
+    return (p.verses || []).some(v => v.text.toLowerCase().includes(q));
+  });
+
+  if ($('prayersSummary')) {
+    $('prayersSummary').textContent = prayerFilteredList.length === all.length
+      ? `${all.length} prayers`
+      : `${prayerFilteredList.length} of ${all.length}`;
+  }
+
+  if (prayerFilteredList.length === 0) {
+    listEl.innerHTML = '<div class="hub-empty-card"><div class="hub-empty-title">No matching prayers</div><p class="hub-empty-sub">Try clearing the filter or searching another speaker, theme (healing, guidance, peace), or Bible verse.</p></div>';
+    return;
+  }
+
+  listEl.innerHTML = prayerFilteredList.map(p => {
+    const preview = p.verses?.[0]?.text || '';
+    const vCount = p.verses?.length || 1;
+    const catLbl = prayerCategoryLabel(p.category);
+    return `
+      <button class="carol-row" data-pid="${escapeHtml(p.id)}" type="button">
+        <div class="carol-row-main">
+          <div class="carol-row-title">${escapeHtml(p.title)}</div>
+          <div class="carol-row-preview">${escapeHtml(preview)}</div>
+        </div>
+        <div class="carol-row-side">
+          <span class="carol-src-tag">${escapeHtml(p.ref)}</span>
+          <span class="carol-stanza-cnt">${escapeHtml(catLbl)} &bull; ${vCount}v</span>
+        </div>
+      </button>`;
+  }).join('');
+
+  listEl.querySelectorAll('.carol-row').forEach(btn => {
+    btn.addEventListener('click', () => openPrayerReader(btn.dataset.pid));
+  });
+}
+
+function openPrayerReader(prayerId) {
+  if (!prayersData) return;
+  const list = prayerFilteredList.length > 0 ? prayerFilteredList : (prayersData.prayers || []);
+  const idx = list.findIndex(p => p.id === prayerId);
+  const prayer = idx >= 0 ? list[idx] : (prayersData.prayers || []).find(p => p.id === prayerId);
+  if (!prayer) return;
+
+  activePrayerId = prayer.id;
+  $('prayersListPane')?.classList.add('hidden');
+  $('prayerReaderPane')?.classList.remove('hidden');
+  if ($('btnPrayersBack')) $('btnPrayersBack').innerHTML = '&larr; prayers';
+  if ($('prayersHeaderTitle')) $('prayersHeaderTitle').textContent = 'prayer reader';
+  const vCount = prayer.verses?.length || 1;
+  if ($('prayersSummary')) $('prayersSummary').textContent = `${prayer.ref} (${vCount} verse${vCount === 1 ? '' : 's'})`;
+  if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = '';
+
+  if ($('prayerReaderTitle')) $('prayerReaderTitle').textContent = prayer.title;
+  if ($('prayerReaderSubtitle')) $('prayerReaderSubtitle').textContent = `${prayer.speaker} • ${prayer.ref} (KJV)`;
+  if ($('prayerReaderMeta')) {
+    $('prayerReaderMeta').textContent = `${prayerCategoryLabel(prayer.category)} • ${vCount} verse${vCount === 1 ? '' : 's'} • Pure Cambridge Edition`;
+  }
+  if ($('prayerReaderBody')) {
+    $('prayerReaderBody').innerHTML = (prayer.verses || []).map(v =>
+      `<p class="prayer-verse-line"><span class="prayer-vnum">${v.v}</span>${hlReader.highlightText(v.text)}</p>`
+    ).join('');
+  }
+  if ($('prayerReaderThemes')) {
+    $('prayerReaderThemes').innerHTML = (prayer.themes || []).map(t =>
+      `<span class="prayer-theme-tag">${escapeHtml(t)}</span>`
+    ).join('');
+  }
+  if ($('prayerReaderSource')) {
+    $('prayerReaderSource').innerHTML = `
+      <div><strong>Scripture:</strong> ${escapeHtml(prayer.ref)} &mdash; King James Bible (Pure Cambridge Edition)</div>
+      <div class="carol-src-pd">100% Public Domain &bull; Extracted verbatim from data/KJV.txt with zero edits</div>`;
+  }
+  if ($('btnPrayerPrev')) $('btnPrayerPrev').disabled = idx <= 0;
+  if ($('btnPrayerNext')) $('btnPrayerNext').disabled = idx < 0 || idx >= list.length - 1;
   if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
   if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
 }
@@ -2880,6 +3031,7 @@ const actions = {
   openResStrongs: () => openDesktopResourcesModal('strongs', { filter: 'verse', query: '' }),
   openResWebster: () => openDesktopResourcesModal('webster'),
   openResFirstMentions: () => openDesktopResourcesModal('firstMentions'),
+  openResPrayers: () => openDesktopResourcesModal('prayers'),
   openResCarols: () => openDesktopResourcesModal('carols'),
   openResShared: () => openDesktopResourcesModal('shared'),
   goTo: () => {
@@ -3151,6 +3303,7 @@ function wireUI() {
   wireTile('tileResStrongs', () => setResourcesView('strongs', { filter: 'verse', query: '' }));
   wireTile('tileResWebster', () => setResourcesView('webster'));
   wireTile('tileResFirstMentions', () => setResourcesView('firstMentions'));
+  wireTile('tileResPrayers', () => setResourcesView('prayers'));
   wireTile('tileResCarols', () => setResourcesView('carols'));
   wireTile('tileResShared', () => setResourcesView('shared'));
   wireTile('tileResSaved', () => openSavedVersesModal());
@@ -3207,6 +3360,73 @@ function wireUI() {
       if ($('carolCopyFeedback')) $('carolCopyFeedback').textContent = 'Copied full carol text to clipboard.';
     } catch {
       if ($('carolCopyFeedback')) $('carolCopyFeedback').textContent = 'Could not access clipboard.';
+    }
+  });
+  $('btnPrayersBack')?.addEventListener('click', () => {
+    if (activePrayerId) {
+      activePrayerId = null;
+      $('prayerReaderPane')?.classList.add('hidden');
+      $('prayersListPane')?.classList.remove('hidden');
+      if ($('btnPrayersBack')) $('btnPrayersBack').innerHTML = '&larr; resources';
+      if ($('prayersHeaderTitle')) $('prayersHeaderTitle').textContent = 'prayers of the bible';
+      renderPrayersList();
+      if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+      if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
+    } else {
+      setResourcesView('hub');
+    }
+  });
+  $('edtPrayerSearch')?.addEventListener('input', () => renderPrayersList());
+  $('prayerCategoryFilters')?.querySelectorAll('[data-pcat]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      prayerCategoryFilter = btn.dataset.pcat || 'all';
+      $('prayerCategoryFilters').querySelectorAll('[data-pcat]').forEach(b =>
+        b.classList.toggle('active', b.dataset.pcat === prayerCategoryFilter)
+      );
+      renderPrayersList();
+    });
+  });
+  $('btnPrayerPrev')?.addEventListener('click', () => {
+    if (!activePrayerId || !prayerFilteredList.length) return;
+    const i = prayerFilteredList.findIndex(p => p.id === activePrayerId);
+    if (i > 0) openPrayerReader(prayerFilteredList[i - 1].id);
+  });
+  $('btnPrayerNext')?.addEventListener('click', () => {
+    if (!activePrayerId || !prayerFilteredList.length) return;
+    const i = prayerFilteredList.findIndex(p => p.id === activePrayerId);
+    if (i >= 0 && i < prayerFilteredList.length - 1) openPrayerReader(prayerFilteredList[i + 1].id);
+  });
+  $('btnPrayerCopy')?.addEventListener('click', async () => {
+    if (!activePrayerId || !prayersData) return;
+    const prayer = (prayersData.prayers || []).find(p => p.id === activePrayerId);
+    if (!prayer) return;
+    const body = (prayer.verses || []).map(v => `${v.v} ${v.text}`).join('\n');
+    const fullText = `${prayer.title} — ${prayer.ref} (KJV)\n\n${body}\n\n— King James Bible, Pure Cambridge Edition (kjvtruth.org)`;
+    try {
+      await copyTextSafe(fullText);
+      if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Copied prayer text to clipboard.';
+    } catch {
+      if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Could not access clipboard.';
+    }
+  });
+  $('btnPrayerOpenBible')?.addEventListener('click', async () => {
+    if (!activePrayerId || !prayersData) return;
+    const prayer = (prayersData.prayers || []).find(p => p.id === activePrayerId);
+    if (!prayer || !Number.isInteger(prayer.firstVerseIndex)) return;
+    await selectVerse(prayer.firstVerseIndex, true);
+    closeDesktopResourcesModal();
+    if (isMobileView()) setMetroPivot('read');
+  });
+  $('btnPrayerOpenStrongs')?.addEventListener('click', async () => {
+    if (!activePrayerId || !prayersData) return;
+    const prayer = (prayersData.prayers || []).find(p => p.id === activePrayerId);
+    if (!prayer || !Number.isInteger(prayer.firstVerseIndex)) return;
+    await selectVerse(prayer.firstVerseIndex, true);
+    if (isMobileView()) {
+      setMetroPivot('resources', { keepSubView: true });
+      await setResourcesView('strongs', { filter: 'verse', query: '' });
+    } else {
+      await openDesktopResourcesModal('strongs', { filter: 'verse', query: '' });
     }
   });
   $('btnFooterAbout')?.addEventListener('click', () => openAboutView('overview'));
