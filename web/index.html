@@ -33,14 +33,14 @@
   <meta name="apple-mobile-web-app-title" content="KJV Truth">
   <link rel="apple-touch-icon" href="icons/pwa-192.png">
   <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin>
-  <link rel="modulepreload" href="js/app.js?v=253">
-  <link rel="modulepreload" href="js/settings.js?v=253">
-  <link rel="modulepreload" href="js/local-store.js?v=253">
-  <link rel="modulepreload" href="js/highlighter.js?v=253">
-  <link rel="modulepreload" href="js/verseofday.js?v=253">
-  <link rel="modulepreload" href="js/tiles.js?v=253">
-  <script src="js/boot-theme.js?v=253"></script>
-  <link rel="stylesheet" href="css/theme.css?v=253">
+  <link rel="modulepreload" href="js/app.js?v=254">
+  <link rel="modulepreload" href="js/settings.js?v=254">
+  <link rel="modulepreload" href="js/local-store.js?v=254">
+  <link rel="modulepreload" href="js/highlighter.js?v=254">
+  <link rel="modulepreload" href="js/verseofday.js?v=254">
+  <link rel="modulepreload" href="js/tiles.js?v=254">
+  <script src="js/boot-theme.js?v=254"></script>
+  <link rel="stylesheet" href="css/theme.css?v=254">
 </head>
 <body>
   <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
@@ -805,7 +805,7 @@
               <div class="reader-header-actions">
                 <button id="btnPrevChapTop" class="btn-hdr-nav" type="button" title="Previous Chapter (Ctrl+Left)" aria-label="Previous Chapter"><svg class="hdr-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
                 <button id="btnNextChapTop" class="btn-hdr-nav" type="button" title="Next Chapter (Ctrl+Right)" aria-label="Next Chapter"><svg class="hdr-nav-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg></button>
-                <button id="btnSaveVerse" class="btn-save-verse" type="button" title="Save or unsave current verse (Ctrl+B)">&#9734; Save</button>
+                <button id="btnSaveVerse" class="btn-save-verse" type="button" title="Save or unsave current verse (Ctrl+B)" aria-pressed="false"><svg class="save-star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.12 6.5L12 17.3l-5.85 3.07 1.12-6.5-4.72-4.6 6.53-.95L12 2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="save-verse-lbl">Save</span></button>
               </div>
             </div>
             <div class="reader-body" id="readerBody">
@@ -1404,6 +1404,6 @@
   </div>
 
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js?v=253"></script>
+  <script type="module" src="js/app.js?v=254"></script>
 </body>
 </html>

@@ -2,6 +2,13 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.6.2] - 2026-12-10
+
+### Improved
+- **Main Toolbar Sizing (`web/css/theme.css`):** Gently enlarged desktop `.menubar` (`32px → 36px`) and `#panelTop` search/navigation toolbar controls (`28px → 34px`, `13.5–14px` text) as well as the mobile `#metroAppBar` bottom toolbar (`58px → 66px`, `24px` icons, `12px` labels) and reader header chapter chevrons (`16px` desktop / `18px` mobile), while preserving desktop `#readerBody` height (`312px`) and modal button sizing.
+- **Save Star Icon & Alignment (`web/index.html`, `web/js/app.js`, `web/css/theme.css`):** Replaced the small text `☆`/`★` glyph in `#btnSaveVerse` with a larger crisp inline SVG star (`18px` desktop / `20px` mobile, filled when saved) vertically centered (`0px` midline offset) alongside its `Save`/`Saved` label.
+- **Sliding Pivot Menu Scroll Guard (`web/css/theme.css`):** Adjusted `.metro-pivots` right padding from `92vw` to `calc(100vw - 68px)` without altering the fade gradients, mask, blur, font, shape, or style, preventing the menu from scrolling past the last 2–3 visible/faded characters of `resources` across all phone widths.
+
 ## [2.6.1] - 2026-12-08
 
 ### Added & Improved

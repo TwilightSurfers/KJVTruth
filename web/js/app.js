@@ -3,22 +3,22 @@
 import {
   loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=253';
+} from './settings.js?v=254';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   recordSharedVerse, removeSharedVerse, clearSharedVerses, listSharedVerses,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=253';
-import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=253';
-import { verseOfDayEntry } from './verseofday.js?v=253';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=253';
+} from './local-store.js?v=254';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=254';
+import { verseOfDayEntry } from './verseofday.js?v=254';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=254';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=253');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=254');
   return _pdfModPromise;
 }
 
@@ -26,7 +26,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=253');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=254');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -35,7 +35,7 @@ let _refModPromise = null;
 let _refMod = null;
 async function loadReferenceModule() {
   if (_refMod) return _refMod;
-  if (!_refModPromise) _refModPromise = import('./reference.js?v=253');
+  if (!_refModPromise) _refModPromise = import('./reference.js?v=254');
   _refMod = await _refModPromise;
   _refMod.initReferenceUI({
     getCurrentVerse: () => curDetail,
@@ -86,7 +86,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=253', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=254', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -572,8 +572,11 @@ function updateSaveVerseButton() {
   const btn = $('btnSaveVerse');
   if (!btn || !curDetail) return;
   const saved = isVerseSaved(curDetail.ref);
-  btn.textContent = saved ? '★ Saved' : '☆ Save';
+  const lbl = btn.querySelector('.save-verse-lbl');
+  if (lbl) lbl.textContent = saved ? 'Saved' : 'Save';
+  else btn.textContent = saved ? '★ Saved' : '☆ Save';
   btn.classList.toggle('saved', saved);
+  btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
 }
 
 function markChapterRead(chapterIndex) {

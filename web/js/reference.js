@@ -4,7 +4,7 @@
 //   2. Strong's Exhaustive Concordance (1890) Hebrew, Aramaic & Greek Lexicons + per-book KJV Strong's tags
 //   3. First Mentions Index (English KJV words, Strong's lemmas & Easton's 1897 Bible Dictionary)
 
-import { escapeHtml } from './highlighter.js?v=253';
+import { escapeHtml } from './highlighter.js?v=254';
 
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString('en-US');
