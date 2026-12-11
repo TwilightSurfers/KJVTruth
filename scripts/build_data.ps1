@@ -10,8 +10,9 @@
 #>
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$dataDir = Join-Path $PSScriptRoot 'data'
-$iconDir = Join-Path $PSScriptRoot 'icons'
+$webDir = Join-Path $root 'web'
+$dataDir = Join-Path $webDir 'data'
+$iconDir = Join-Path $webDir 'icons'
 New-Item -ItemType Directory -Force $dataDir, $iconDir | Out-Null
 
 # 1. Copy KJV.txt
@@ -108,5 +109,5 @@ Write-Host ("Packed {0} cross-references ({1} skipped) -> {2} ({3:N0} bytes)" -f
 
 # 4. Copy icons & favicon
 Copy-Item (Join-Path $root 'assets\icons\*.png') $iconDir -Force
-Copy-Item (Join-Path $root 'KJVTruth.ico') (Join-Path $PSScriptRoot 'favicon.ico') -Force
+Copy-Item (Join-Path $root 'KJVTruth.ico') (Join-Path $webDir 'favicon.ico') -Force
 Write-Host ("Copied {0} icons + favicon.ico." -f (Get-ChildItem $iconDir -Filter *.png).Count)

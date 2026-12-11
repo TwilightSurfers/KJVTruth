@@ -30,12 +30,55 @@ const SHARE_PHOTOS = [
   { id: 'twilight-dusk',   file: '/img/share/twilight-dusk.jpg',   label: 'Twilight Dusk',   w: 1200, h: 896  }
 ];
 
-const SHARE_FONT_COUNT = 9;
+const SHARE_FONT_IDS = new Set([
+  'cormorant', 'cormorant-i', 'dancing', 'great-vibes',
+  'allura', 'alex-brush', 'parisienne', 'sacramento', 'segoe'
+]);
+
+const SHARE_FONT_COUNT = SHARE_FONT_IDS.size;
 const SHARE_SIZE_COUNT = 3;
 const SHARE_SCRIM_COUNT = 2;
 const SHARE_CODE_MOD = 1296;
 const SHARE_CODE_INV = 1115;
 const SHARE_CODE_ADD = 277;
+
+const SECURITY_HEADERS = Object.freeze({
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'self'; frame-ancestors 'none'"
+});
+
+function redirectRoot(origin) {
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: `${origin}/`,
+      'Cache-Control': 'no-store',
+      ...SECURITY_HEADERS
+    }
+  });
+}
+
+function methodNotAllowed() {
+  return new Response('Method Not Allowed', {
+    status: 405,
+    headers: {
+      Allow: 'GET, HEAD',
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...SECURITY_HEADERS
+    }
+  });
+}
+
+function parseStrictPositiveInt(raw, max) {
+  if (typeof raw !== 'string' || !/^[1-9]\d{0,2}$/.test(raw)) return null;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= max ? n : null;
+}
 
 const KJV_BOOKS = [
   'Genesis', 'Exodus', 'Leviticus', 'Numbers', 'Deuteronomy', 'Joshua', 'Judges', 'Ruth',
@@ -115,24 +158,40 @@ function lookupVerseText(kjvText, ref) {
   return raw.replace(/\r$/, '').trim();
 }
 
-export async function onRequestGet(context) {
+export async function onRequest(context) {
   const { request, env, params } = context;
+  const method = (request.method || 'GET').toUpperCase();
+  if (method !== 'GET' && method !== 'HEAD') {
+    return methodNotAllowed();
+  }
+
   const url = new URL(request.url);
   const origin = url.origin;
   const segs = Array.isArray(params.path) ? params.path : (params.path ? [params.path] : []);
 
-  // Validate /v/<book-slug>/<chapter>/<verse>
-  if (segs.length < 2 || segs.length > 3) {
-    return Response.redirect(`${origin}/`, 302);
+  // Validate /v/<book-slug>/<chapter>/<verse> with strict length & integer bounds
+  if (segs.length < 2 || segs.length > 3 || url.search.length > 512) {
+    return redirectRoot(origin);
   }
-  const bookSlugRaw = decodeURIComponent(String(segs[0] || '')).toLowerCase().trim();
-  const bookName = BOOK_BY_SLUG.get(bookSlugRaw);
-  const chapNum = parseInt(segs[1], 10);
-  const verseNum = segs[2] ? parseInt(segs[2], 10) : 1;
+  const rawSeg0 = String(segs[0] || '');
+  const rawSeg1 = String(segs[1] || '');
+  const rawSeg2 = segs.length === 3 ? String(segs[2] || '') : '1';
+  if (rawSeg0.length === 0 || rawSeg0.length > 64 || rawSeg1.length > 4 || rawSeg2.length > 4) {
+    return redirectRoot(origin);
+  }
 
-  if (!bookName || !Number.isInteger(chapNum) || chapNum < 1 || chapNum > 150 ||
-      !Number.isInteger(verseNum) || verseNum < 1 || verseNum > 176) {
-    return Response.redirect(`${origin}/`, 302);
+  let bookSlugRaw = '';
+  try {
+    bookSlugRaw = decodeURIComponent(rawSeg0).toLowerCase().trim();
+  } catch {
+    return redirectRoot(origin);
+  }
+  const bookName = BOOK_BY_SLUG.get(bookSlugRaw);
+  const chapNum = parseStrictPositiveInt(rawSeg1, 150);
+  const verseNum = parseStrictPositiveInt(rawSeg2, 176);
+
+  if (!bookName || chapNum === null || verseNum === null) {
+    return redirectRoot(origin);
   }
 
   const canonicalSlug = slugifyBook(bookName);
@@ -149,10 +208,10 @@ export async function onRequestGet(context) {
 
   // Invalid chapter/verse combination for this book -> clean redirect to root
   if (!verseText) {
-    return Response.redirect(`${origin}/`, 302);
+    return redirectRoot(origin);
   }
 
-  // Strictly resolve optional ?s=XX (or legacy ?img=...) against pre-approved allowlist
+  // Strictly resolve optional ?s=XX (or legacy ?img=...) against pre-approved allowlists
   const sCode = (url.searchParams.get('s') || '').trim().toLowerCase();
   const legacyImg = (url.searchParams.get('img') || '').trim();
   let photo = null;
@@ -165,10 +224,10 @@ export async function onRequestGet(context) {
     photo = PHOTO_BY_ID.get(legacyImg);
     const qp = new URLSearchParams();
     qp.set('img', photo.id);
-    const font = url.searchParams.get('font');
-    const size = url.searchParams.get('size');
-    const scrim = url.searchParams.get('scrim');
-    if (font && /^[a-z0-9-]+$/i.test(font)) qp.set('font', font);
+    const font = (url.searchParams.get('font') || '').trim().toLowerCase();
+    const size = (url.searchParams.get('size') || '').trim().toLowerCase();
+    const scrim = (url.searchParams.get('scrim') || '').trim().toLowerCase();
+    if (font && SHARE_FONT_IDS.has(font)) qp.set('font', font);
     if (size && /^(square|story|wide)$/.test(size)) qp.set('size', size);
     if (scrim && /^(dark|light)$/.test(scrim)) qp.set('scrim', scrim);
     cleanQuery = `?${qp.toString()}`;
@@ -186,6 +245,16 @@ export async function onRequestGet(context) {
 
   const title = `${ref} — KJV Truth`;
   const description = `“${verseText}” — ${ref} (King James Version, Pure Cambridge Edition)`;
+
+  const headers = {
+    'Content-Type': 'text/html; charset=utf-8',
+    'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+    ...SECURITY_HEADERS
+  };
+
+  if (method === 'HEAD') {
+    return new Response(null, { status: 200, headers });
+  }
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -228,16 +297,8 @@ export async function onRequestGet(context) {
 </body>
 </html>`;
 
-  return new Response(html, {
-    status: 200,
-    headers: {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, s-maxage=86400',
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
-      'Referrer-Policy': 'strict-origin-when-cross-origin',
-      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
-      'Content-Security-Policy': "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'self'; frame-ancestors 'none'"
-    }
-  });
+  return new Response(html, { status: 200, headers });
 }
+
+export const onRequestGet = onRequest;
+export const onRequestHead = onRequest;

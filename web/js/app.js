@@ -3,22 +3,23 @@
 import {
   loadSettings, saveSettings, defaultSettings, sanitizeSettings, cloneRules,
   DEFAULT_STOP_WORDS, DEFAULT_HIGHLIGHT_RULES, parseWordsText, formatWordsText
-} from './settings.js?v=255';
+} from './settings.js?v=264';
 import {
   VERSE_HIGHLIGHT_COLORS, loadSyncStore, getVerseHighlight, setVerseHighlight,
   listActiveHighlights, isBookmarked, setBookmark, listActiveBookmarks,
+  isPrayerSaved, setPrayerSaved, listSavedPrayerIds,
   markChapterVisited, listChaptersRead, updateLastPosition, touchSettings,
   recordSharedVerse, removeSharedVerse, clearSharedVerses, listSharedVerses,
   exportSyncSnapshot, mergeSyncSnapshot
-} from './local-store.js?v=255';
-import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=255';
-import { verseOfDayEntry } from './verseofday.js?v=255';
-import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=255';
+} from './local-store.js?v=264';
+import { KJVHighlighter, escapeHtml, sanitizeHexColor } from './highlighter.js?v=264';
+import { verseOfDayEntry } from './verseofday.js?v=264';
+import { METRO_ACCENTS, ECOSYSTEM_MODULES, matchPhotoForVerse, getRotatedTilePhoto, getAccentTheme } from './tiles.js?v=264';
 
 // Lazy-loaded feature modules (kept off the critical initial boot path)
 let _pdfModPromise = null;
 function loadPdfModule() {
-  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=255');
+  if (!_pdfModPromise) _pdfModPromise = import('./pdf-export.js?v=264');
   return _pdfModPromise;
 }
 
@@ -26,7 +27,7 @@ let _shareModPromise = null;
 let _shareMod = null;
 async function loadShareModule() {
   if (_shareMod) return _shareMod;
-  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=255');
+  if (!_shareModPromise) _shareModPromise = import('./share-image.js?v=264');
   _shareMod = await _shareModPromise;
   return _shareMod;
 }
@@ -35,11 +36,19 @@ let _refModPromise = null;
 let _refMod = null;
 async function loadReferenceModule() {
   if (_refMod) return _refMod;
-  if (!_refModPromise) _refModPromise = import('./reference.js?v=255');
+  if (!_refModPromise) _refModPromise = import('./reference.js?v=264');
   _refMod = await _refModPromise;
   _refMod.initReferenceUI({
     getCurrentVerse: () => curDetail,
-    onBackToHub: () => setResourcesView('hub'),
+    onBackToHub: () => {
+      if (resourcesSubView === 'strongs' && returnToPrayerId) {
+        const pid = returnToPrayerId;
+        returnToPrayerId = null;
+        setResourcesView('prayers', { prayerId: pid });
+        return;
+      }
+      setResourcesView('hub');
+    },
     onJumpToVerse: async (vIdx) => {
       closeDesktopResourcesModal();
       await selectVerse(vIdx, true);
@@ -86,7 +95,7 @@ const SAMPLE_PREVIEW = [
 ].join('\n');
 
 // ---- Worker RPC wrapper (bulletproof error handling + async background events) ----
-const workerUrl = new URL('./engine.worker.js?v=255', import.meta.url);
+const workerUrl = new URL('./engine.worker.js?v=264', import.meta.url);
 const worker = new Worker(workerUrl);
 let rpcSeq = 1;
 const rpcPending = new Map();
@@ -202,6 +211,8 @@ let prayersPromise = null;
 let prayerCategoryFilter = 'all';
 let prayerFilteredList = [];
 let activePrayerId = null;
+let returnToPrayerId = null;
+let prayerShareFlashTimer = null;
 
 function bookSlug(name) {
   return String(name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -281,14 +292,21 @@ function buildShareUrl(detail, opts = {}) {
 
 function hashToRefString(hashStr) {
   const { pathPart } = parseHashRoute(hashStr);
-  if (!pathPart) return '';
+  if (!pathPart || pathPart.length > 120) return '';
   const parts = pathPart.split('/').filter(Boolean);
-  if (parts.length < 2) return '';
-  const bookPart = decodeURIComponent(parts[0]).replace(/-/g, ' ');
-  const chapNum = parseInt(parts[1], 10);
-  const verseNum = parts[2] ? parseInt(parts[2], 10) : 1;
-  if (!chapNum || chapNum < 1) return '';
-  return `${bookPart} ${chapNum}:${verseNum > 0 ? verseNum : 1}`;
+  if (parts.length < 2 || parts.length > 3) return '';
+  let decodedBook = '';
+  try {
+    decodedBook = decodeURIComponent(parts[0]);
+  } catch {
+    return '';
+  }
+  const bookPart = decodedBook.replace(/-/g, ' ').trim();
+  if (!bookPart || !/^[1-9]\d{0,2}$/.test(parts[1])) return '';
+  if (parts[2] && !/^[1-9]\d{0,2}$/.test(parts[2])) return '';
+  const chapNum = Number(parts[1]);
+  const verseNum = parts[2] ? Number(parts[2]) : 1;
+  return `${bookPart} ${chapNum}:${verseNum}`;
 }
 
 async function resolveHashVerse(hashStr) {
@@ -450,7 +468,27 @@ function bestCompareTab(detail, preferred = 'similar') {
   return pref;
 }
 
+function syncMetroAppBarMode() {
+  const isPrayerBar = isMobileView()
+    && document.body.dataset.pivot === 'resources'
+    && resourcesSubView === 'prayers'
+    && Boolean(activePrayerId);
+  const mode = isPrayerBar ? 'prayer' : 'bible';
+  document.body.dataset.appbarMode = mode;
+  const ab = $('metroAppBar');
+  if (ab) ab.dataset.mode = mode;
+  if (isPrayerBar) {
+    const list = prayerFilteredList.length > 0 ? prayerFilteredList : (prayersData?.prayers || []);
+    const idx = list.findIndex(p => p.id === activePrayerId);
+    if ($('btnAppBarPrayerPrev')) $('btnAppBarPrayerPrev').disabled = idx <= 0;
+    if ($('btnAppBarPrayerNext')) $('btnAppBarPrayerNext').disabled = idx < 0 || idx >= list.length - 1;
+    updatePrayerSavedUI();
+  }
+  syncMetroHeaderHeight();
+}
+
 function setMetroPivot(pivot, opts = {}) {
+  const prevPivot = document.body.dataset.pivot || '';
   if (!METRO_PIVOTS.includes(pivot)) pivot = isMobileView() ? 'start' : 'read';
   if (!isMobileView() && (pivot === 'start' || pivot === 'resources')) pivot = 'read';
   if (!opts.keepModals) closeAllModals();
@@ -466,7 +504,7 @@ function setMetroPivot(pivot, opts = {}) {
       pivotsEl.scrollTo({ left: Math.max(0, btn.offsetLeft - leftPad), behavior: opts.instant ? 'auto' : 'smooth' });
     }
   });
-  syncMetroHeaderHeight();
+  syncMetroAppBarMode();
   if (pivot === 'start') {
     updateStartScreenTiles();
     startLiveTileLoop();
@@ -476,7 +514,15 @@ function setMetroPivot(pivot, opts = {}) {
   } else if (pivot === 'resources') {
     renderEcosystemTiles();
     updateResourcesTiles();
-    if (!opts.keepSubView) setResourcesView('hub');
+    // Remember active subpage/prayer when returning from another pivot;
+    // return to the Resources Hub on a second tap while already on Resources.
+    if (opts.forceHub || (prevPivot === 'resources' && !opts.keepSubView && resourcesSubView !== 'hub')) {
+      setResourcesView('hub');
+    } else if (resourcesSubView === 'hub') {
+      setResourcesView('hub');
+    } else {
+      syncMetroAppBarMode();
+    }
     startLiveTileLoop();
   } else if (pivot === 'read') {
     readerScrollFollowMuteUntil = Date.now() + 350;
@@ -544,6 +590,8 @@ function applyTheme() {
   document.documentElement.classList.toggle('dark', !!settings.darkMode);
   document.body.classList.toggle('dark', !!settings.darkMode);
   document.body.classList.toggle('shell-photo', settings.shellBackdrop !== 'solid');
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', settings.darkMode ? '#000000' : '#FFFFFF');
 
   $('btnQuickTheme').textContent = settings.darkMode ? 'Light Mode' : 'Dark Mode';
   $('statusTheme').textContent = settings.darkMode ? 'DARK' : 'LIGHT';
@@ -913,6 +961,11 @@ async function setResourcesView(view, opts = {}) {
   if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
   if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
 
+  if (resourcesSubView !== 'strongs') {
+    returnToPrayerId = null;
+  }
+  syncMetroAppBarMode();
+
   if (resourcesSubView === 'hub') {
     updateResourcesTiles();
   } else if (resourcesSubView === 'shared') {
@@ -925,12 +978,18 @@ async function setResourcesView(view, opts = {}) {
     if ($('carolsHeaderTitle')) $('carolsHeaderTitle').textContent = 'christmas carols';
     openCarolsCollection();
   } else if (resourcesSubView === 'prayers') {
-    activePrayerId = null;
-    $('prayersListPane')?.classList.remove('hidden');
-    $('prayerReaderPane')?.classList.add('hidden');
-    if ($('btnPrayersBack')) $('btnPrayersBack').innerHTML = '&larr; resources';
-    if ($('prayersHeaderTitle')) $('prayersHeaderTitle').textContent = 'prayers of the bible';
-    openPrayersCollection();
+    if (opts.prayerId) {
+      await openPrayersCollection(opts.prayerId);
+    } else if (opts.keepPrayer && activePrayerId) {
+      $('prayersListPane')?.classList.add('hidden');
+      $('prayerReaderPane')?.classList.remove('hidden');
+      openPrayerReader(activePrayerId);
+    } else {
+      activePrayerId = null;
+      $('prayersListPane')?.classList.remove('hidden');
+      $('prayerReaderPane')?.classList.add('hidden');
+      await openPrayersCollection();
+    }
   } else if (resourcesSubView === 'strongs') {
     const refMod = await loadReferenceModule();
     await refMod.openStrongsView(opts);
@@ -941,6 +1000,7 @@ async function setResourcesView(view, opts = {}) {
     const refMod = await loadReferenceModule();
     await refMod.openFirstMentionsView(opts);
   }
+  syncMetroAppBarMode();
 }
 
 async function openVerseLexiconStudy() {
@@ -1010,7 +1070,8 @@ function renderSharedVersesView() {
 
   listEl.innerHTML = items.map(item => {
     const dt = formatShortDate(item.sharedAt);
-    const timesBadge = (item.shareCount || 1) > 1 ? `Shared ${item.shareCount}&times;` : 'Shared';
+    const shareCnt = Math.max(1, Math.min(9999, Number(item.shareCount) || 1));
+    const timesBadge = shareCnt > 1 ? `Shared ${shareCnt}&times;` : 'Shared';
     const photoBadge = item.photoLabel ? `<span class="sv-pill">${escapeHtml(item.photoLabel)}</span>` : '';
     const quote = item.text ? `<div class="sv-quote">&ldquo;${escapeHtml(item.text)}&rdquo;</div>` : '';
     return `
@@ -1228,7 +1289,7 @@ async function loadPrayersData() {
   return prayersPromise;
 }
 
-async function openPrayersCollection() {
+async function openPrayersCollection(openId = null) {
   const listEl = $('prayersList');
   if (listEl && !prayersData) {
     listEl.innerHTML = '<div class="hub-empty-card"><div class="hub-empty-title">Loading Prayers of the King James Bible&hellip;</div></div>';
@@ -1237,6 +1298,9 @@ async function openPrayersCollection() {
     await loadPrayersData();
     updateResourcesTiles();
     renderPrayersList();
+    if (openId) {
+      openPrayerReader(openId);
+    }
   } catch (err) {
     if (listEl) {
       listEl.innerHTML = `<div class="hub-empty-card"><div class="hub-empty-title">Unable to load prayers</div><p class="hub-empty-sub">${escapeHtml(err?.message || 'Offline and not yet cached.')}</p></div>`;
@@ -1245,8 +1309,107 @@ async function openPrayersCollection() {
 }
 
 function prayerCategoryLabel(catId) {
+  if (catId === 'saved') return 'Saved';
   const found = (prayersData?.categories || []).find(c => c.id === catId);
   return found ? found.label : catId;
+}
+
+function getActivePrayer() {
+  if (!activePrayerId || !prayersData) return null;
+  return (prayersData.prayers || []).find(p => p.id === activePrayerId) || null;
+}
+
+function buildPrayerShareUrl(prayer) {
+  const origin = window.location.origin;
+  if (!prayer) return `${origin}${window.location.pathname}`;
+  const slug = bookSlug(prayer.displayBook || prayer.book);
+  if (!slug || !prayer.chapter || !prayer.startVerse) return `${origin}${window.location.pathname}`;
+  return `${origin}/v/${slug}/${prayer.chapter}/${prayer.startVerse}`;
+}
+
+function formatPrayerPlainText(prayer, includeUrl = false) {
+  const body = (prayer.verses || []).map(v => `${v.v} ${v.text}`).join('\n');
+  const footer = includeUrl
+    ? `— King James Bible (Pure Cambridge Edition)\n${buildPrayerShareUrl(prayer)}`
+    : '— King James Bible, Pure Cambridge Edition (kjvtruth.org)';
+  return `${prayer.title} — ${prayer.ref} (KJV)\n\n${body}\n\n${footer}`;
+}
+
+function updatePrayerSavedUI() {
+  const savedIds = listSavedPrayerIds(syncStore);
+  const chip = $('chipPrayersSaved');
+  if (chip) chip.innerHTML = `&#9733; Saved (${savedIds.length})`;
+
+  const saved = activePrayerId ? isPrayerSaved(syncStore, activePrayerId) : false;
+  const deskBtn = $('btnPrayerSave');
+  if (deskBtn) {
+    deskBtn.classList.toggle('saved', saved);
+    deskBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    const lbl = deskBtn.querySelector('.save-prayer-lbl');
+    if (lbl) lbl.textContent = saved ? 'Saved' : 'Save';
+  }
+  const abBtn = $('btnAppBarPrayerSave');
+  if (abBtn) {
+    abBtn.classList.toggle('is-saved', saved);
+    abBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+    abBtn.title = saved ? 'Unsave prayer' : 'Save prayer';
+    const lbl = abBtn.querySelector('.metro-ab-lbl');
+    if (lbl) lbl.textContent = saved ? 'saved' : 'save';
+  }
+}
+
+function updatePrayersSubbar(prayer = null, idx = -1, total = 0) {
+  const titleEl = $('prayersHeaderTitle');
+  const sumEl = $('prayersSummary');
+  const backBtn = $('btnPrayersBack');
+  const resetBtn = $('btnPrayersResetFilter');
+  const all = prayersData?.prayers || [];
+
+  if (titleEl) titleEl.textContent = 'prayers of the bible';
+
+  if (prayer) {
+    if (backBtn) {
+      const backName = prayerCategoryFilter === 'all'
+        ? 'prayers'
+        : prayerCategoryLabel(prayerCategoryFilter);
+      backBtn.innerHTML = `&larr; ${escapeHtml(backName)}`;
+    }
+    if (sumEl) {
+      const posPrefix = idx >= 0 && total > 0 ? `${idx + 1} of ${total} • ` : '';
+      sumEl.textContent = `${posPrefix}${prayer.ref}`;
+      sumEl.classList.toggle('is-crumb', true);
+    }
+    resetBtn?.classList.add('hidden');
+    return;
+  }
+
+  if (backBtn) backBtn.innerHTML = '&larr; resources';
+  const q = ($('edtPrayerSearch')?.value || '').trim();
+  const isFiltered = prayerCategoryFilter !== 'all' || Boolean(q);
+  resetBtn?.classList.toggle('hidden', !isFiltered);
+
+  if (sumEl) {
+    if (prayerCategoryFilter === 'saved') {
+      const savedTotal = listSavedPrayerIds(syncStore).length;
+      sumEl.textContent = q
+        ? `Saved (${prayerFilteredList.length} of ${savedTotal})`
+        : `Saved (${savedTotal})`;
+      sumEl.classList.add('is-crumb');
+    } else if (prayerCategoryFilter !== 'all') {
+      const catLbl = prayerCategoryLabel(prayerCategoryFilter);
+      const catTotal = all.filter(p => p.category === prayerCategoryFilter).length;
+      sumEl.textContent = q
+        ? `${catLbl} (${prayerFilteredList.length} of ${catTotal})`
+        : `${catLbl} (${catTotal})`;
+      sumEl.classList.add('is-crumb');
+    } else if (q) {
+      sumEl.textContent = `${prayerFilteredList.length} of ${all.length} prayers`;
+      sumEl.classList.add('is-crumb');
+    } else {
+      sumEl.textContent = `${all.length} prayers`;
+      sumEl.classList.remove('is-crumb');
+    }
+  }
 }
 
 function renderPrayersList() {
@@ -1254,8 +1417,16 @@ function renderPrayersList() {
   if (!listEl || !prayersData) return;
   const q = ($('edtPrayerSearch')?.value || '').trim().toLowerCase();
   const all = prayersData.prayers || [];
+  const savedSet = new Set(listSavedPrayerIds(syncStore));
+
+  $('prayerCategoryFilters')?.querySelectorAll('[data-pcat]').forEach(b =>
+    b.classList.toggle('active', b.dataset.pcat === prayerCategoryFilter)
+  );
+  updatePrayerSavedUI();
+
   prayerFilteredList = all.filter(p => {
-    if (prayerCategoryFilter !== 'all' && p.category !== prayerCategoryFilter) return false;
+    if (prayerCategoryFilter === 'saved' && !savedSet.has(p.id)) return false;
+    if (prayerCategoryFilter !== 'all' && prayerCategoryFilter !== 'saved' && p.category !== prayerCategoryFilter) return false;
     if (!q) return true;
     if (p.title.toLowerCase().includes(q)) return true;
     if (p.speaker.toLowerCase().includes(q)) return true;
@@ -1264,14 +1435,16 @@ function renderPrayersList() {
     return (p.verses || []).some(v => v.text.toLowerCase().includes(q));
   });
 
-  if ($('prayersSummary')) {
-    $('prayersSummary').textContent = prayerFilteredList.length === all.length
-      ? `${all.length} prayers`
-      : `${prayerFilteredList.length} of ${all.length}`;
+  if (!activePrayerId) {
+    updatePrayersSubbar(null);
   }
 
   if (prayerFilteredList.length === 0) {
-    listEl.innerHTML = '<div class="hub-empty-card"><div class="hub-empty-title">No matching prayers</div><p class="hub-empty-sub">Try clearing the filter or searching another speaker, theme (healing, guidance, peace), or Bible verse.</p></div>';
+    if (prayerCategoryFilter === 'saved' && !q) {
+      listEl.innerHTML = '<div class="hub-empty-card"><div class="hub-empty-title">No saved prayers yet</div><p class="hub-empty-sub">Open any biblical prayer and tap <strong>Save</strong> to keep it here for quick return.</p></div>';
+    } else {
+      listEl.innerHTML = '<div class="hub-empty-card"><div class="hub-empty-title">No matching prayers</div><p class="hub-empty-sub">Try clearing the filter or searching another speaker, theme (healing, guidance, peace), or Bible verse.</p></div>';
+    }
     return;
   }
 
@@ -1279,10 +1452,11 @@ function renderPrayersList() {
     const preview = p.verses?.[0]?.text || '';
     const vCount = p.verses?.length || 1;
     const catLbl = prayerCategoryLabel(p.category);
+    const starHtml = savedSet.has(p.id) ? '<span class="prayer-row-star" aria-label="Saved">&#9733;</span>' : '';
     return `
       <button class="carol-row" data-pid="${escapeHtml(p.id)}" type="button">
         <div class="carol-row-main">
-          <div class="carol-row-title">${escapeHtml(p.title)}</div>
+          <div class="carol-row-title">${starHtml}${escapeHtml(p.title)}</div>
           <div class="carol-row-preview">${escapeHtml(preview)}</div>
         </div>
         <div class="carol-row-side">
@@ -1300,19 +1474,19 @@ function renderPrayersList() {
 function openPrayerReader(prayerId) {
   if (!prayersData) return;
   const list = prayerFilteredList.length > 0 ? prayerFilteredList : (prayersData.prayers || []);
-  const idx = list.findIndex(p => p.id === prayerId);
+  let idx = list.findIndex(p => p.id === prayerId);
   const prayer = idx >= 0 ? list[idx] : (prayersData.prayers || []).find(p => p.id === prayerId);
   if (!prayer) return;
+  const navList = idx >= 0 ? list : (prayersData.prayers || []);
+  if (idx < 0) idx = navList.findIndex(p => p.id === prayer.id);
 
   activePrayerId = prayer.id;
   $('prayersListPane')?.classList.add('hidden');
   $('prayerReaderPane')?.classList.remove('hidden');
-  if ($('btnPrayersBack')) $('btnPrayersBack').innerHTML = '&larr; prayers';
-  if ($('prayersHeaderTitle')) $('prayersHeaderTitle').textContent = 'prayer reader';
-  const vCount = prayer.verses?.length || 1;
-  if ($('prayersSummary')) $('prayersSummary').textContent = `${prayer.ref} (${vCount} verse${vCount === 1 ? '' : 's'})`;
+  updatePrayersSubbar(prayer, idx, navList.length);
   if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = '';
 
+  const vCount = prayer.verses?.length || 1;
   if ($('prayerReaderTitle')) $('prayerReaderTitle').textContent = prayer.title;
   if ($('prayerReaderSubtitle')) $('prayerReaderSubtitle').textContent = `${prayer.speaker} • ${prayer.ref} (KJV)`;
   if ($('prayerReaderMeta')) {
@@ -1334,9 +1508,112 @@ function openPrayerReader(prayerId) {
       <div class="carol-src-pd">100% Public Domain &bull; Extracted verbatim from data/KJV.txt with zero edits</div>`;
   }
   if ($('btnPrayerPrev')) $('btnPrayerPrev').disabled = idx <= 0;
-  if ($('btnPrayerNext')) $('btnPrayerNext').disabled = idx < 0 || idx >= list.length - 1;
+  if ($('btnPrayerNext')) $('btnPrayerNext').disabled = idx < 0 || idx >= navList.length - 1;
+  updatePrayerSavedUI();
+  syncMetroAppBarMode();
   if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
   if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
+}
+
+function stepActivePrayer(delta) {
+  if (!activePrayerId || !prayersData) return;
+  const list = prayerFilteredList.length > 0 ? prayerFilteredList : (prayersData.prayers || []);
+  const i = list.findIndex(p => p.id === activePrayerId);
+  const nextIdx = i + delta;
+  if (i >= 0 && nextIdx >= 0 && nextIdx < list.length) {
+    openPrayerReader(list[nextIdx].id);
+  }
+}
+
+function toggleSaveActivePrayer() {
+  const prayer = getActivePrayer();
+  if (!prayer) return;
+  const nextSaved = !isPrayerSaved(syncStore, prayer.id);
+  setPrayerSaved(syncStore, prayer.id, nextSaved);
+  updatePrayerSavedUI();
+  if ($('prayerCopyFeedback')) {
+    $('prayerCopyFeedback').textContent = nextSaved
+      ? 'Saved to your prayers.'
+      : 'Removed from saved prayers.';
+  }
+  if ($('statusMain')) {
+    $('statusMain').textContent = nextSaved
+      ? `Saved prayer: ${prayer.title}`
+      : `Removed saved prayer: ${prayer.title}`;
+  }
+}
+
+function flashAppBarShareLabel(tempLabel) {
+  const lbl = $('btnAppBarPrayerShare')?.querySelector('.metro-ab-lbl');
+  if (!lbl) return;
+  if (prayerShareFlashTimer) clearTimeout(prayerShareFlashTimer);
+  lbl.textContent = tempLabel;
+  prayerShareFlashTimer = setTimeout(() => {
+    lbl.textContent = 'share';
+    prayerShareFlashTimer = null;
+  }, 1600);
+}
+
+async function shareActivePrayer() {
+  const prayer = getActivePrayer();
+  if (!prayer) return;
+  const fullText = formatPrayerPlainText(prayer, true);
+  const shareTitle = `${prayer.title} (${prayer.ref}) — KJV Truth`;
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: shareTitle, text: fullText });
+      if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Prayer shared.';
+      if ($('statusMain')) $('statusMain').textContent = `Shared prayer: ${prayer.title}`;
+      flashAppBarShareLabel('shared');
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  try {
+    await copyTextSafe(fullText);
+    if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Copied full prayer & link to clipboard.';
+    if ($('statusMain')) $('statusMain').textContent = `Copied prayer & link: ${prayer.title}`;
+    flashAppBarShareLabel('copied');
+  } catch {
+    if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Could not access share or clipboard.';
+  }
+}
+
+async function copyActivePrayer() {
+  const prayer = getActivePrayer();
+  if (!prayer) return;
+  const fullText = formatPrayerPlainText(prayer, false);
+  try {
+    await copyTextSafe(fullText);
+    if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Copied prayer text to clipboard.';
+  } catch {
+    if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Could not access clipboard.';
+  }
+}
+
+async function openActivePrayerInBible() {
+  const prayer = getActivePrayer();
+  if (!prayer || !Number.isInteger(prayer.firstVerseIndex)) return;
+  await selectVerse(prayer.firstVerseIndex, true);
+  closeDesktopResourcesModal();
+  if (isMobileView()) setMetroPivot('read');
+}
+
+async function openActivePrayerInStrongs() {
+  const prayer = getActivePrayer();
+  if (!prayer || !Number.isInteger(prayer.firstVerseIndex)) return;
+  returnToPrayerId = prayer.id;
+  await selectVerse(prayer.firstVerseIndex, true);
+  const opts = { filter: 'verse', query: '', backLabel: '&larr; prayer' };
+  if (isMobileView()) {
+    setMetroPivot('resources', { keepSubView: true });
+    await setResourcesView('strongs', opts);
+  } else {
+    await openDesktopResourcesModal('strongs', opts);
+  }
 }
 
 async function openSavedVersesModal(initialTab = null) {
@@ -3095,7 +3372,13 @@ const actions = {
     const bundle = { ...settings, syncSnapshot: exportSyncSnapshot(syncStore) };
     exportTextFile('kjvtruth-settings.json', JSON.stringify(bundle, null, 2));
   },
-  importSettings: () => $('fileImportSettings').click()
+  importSettings: () => $('fileImportSettings').click(),
+  prayerPrev: () => stepActivePrayer(-1),
+  prayerNext: () => stepActivePrayer(1),
+  prayerSave: () => toggleSaveActivePrayer(),
+  prayerShare: () => shareActivePrayer(),
+  prayerBible: () => openActivePrayerInBible(),
+  prayerStrongs: () => openActivePrayerInStrongs()
 };
 
 // ---- Menus & Event Wiring ----
@@ -3225,7 +3508,7 @@ function wireUI() {
   });
   // Strictly keep desktop (> 900px) on the classic Windows/Lazarus shell even after resizing
   window.matchMedia('(max-width: 900px)').addEventListener('change', e => {
-    syncMetroHeaderHeight();
+    syncMetroAppBarMode();
     if (!e.matches) {
       closeStartScreen();
       applyLayout();
@@ -3234,6 +3517,7 @@ function wireUI() {
       mountResourcesSubpages(false);
       renderEcosystemTiles();
       updateStartScreenTiles();
+      syncMetroAppBarMode();
     }
   });
   window.addEventListener('resize', syncMetroHeaderHeight);
@@ -3367,68 +3651,35 @@ function wireUI() {
       activePrayerId = null;
       $('prayerReaderPane')?.classList.add('hidden');
       $('prayersListPane')?.classList.remove('hidden');
-      if ($('btnPrayersBack')) $('btnPrayersBack').innerHTML = '&larr; resources';
-      if ($('prayersHeaderTitle')) $('prayersHeaderTitle').textContent = 'prayers of the bible';
       renderPrayersList();
+      syncMetroAppBarMode();
       if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
       if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
     } else {
       setResourcesView('hub');
     }
   });
+  $('btnPrayersResetFilter')?.addEventListener('click', () => {
+    prayerCategoryFilter = 'all';
+    if ($('edtPrayerSearch')) $('edtPrayerSearch').value = '';
+    renderPrayersList();
+    if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
+    if ($('resourcesModalBody')) $('resourcesModalBody').scrollTop = 0;
+  });
   $('edtPrayerSearch')?.addEventListener('input', () => renderPrayersList());
   $('prayerCategoryFilters')?.querySelectorAll('[data-pcat]').forEach(btn => {
     btn.addEventListener('click', () => {
       prayerCategoryFilter = btn.dataset.pcat || 'all';
-      $('prayerCategoryFilters').querySelectorAll('[data-pcat]').forEach(b =>
-        b.classList.toggle('active', b.dataset.pcat === prayerCategoryFilter)
-      );
       renderPrayersList();
     });
   });
-  $('btnPrayerPrev')?.addEventListener('click', () => {
-    if (!activePrayerId || !prayerFilteredList.length) return;
-    const i = prayerFilteredList.findIndex(p => p.id === activePrayerId);
-    if (i > 0) openPrayerReader(prayerFilteredList[i - 1].id);
-  });
-  $('btnPrayerNext')?.addEventListener('click', () => {
-    if (!activePrayerId || !prayerFilteredList.length) return;
-    const i = prayerFilteredList.findIndex(p => p.id === activePrayerId);
-    if (i >= 0 && i < prayerFilteredList.length - 1) openPrayerReader(prayerFilteredList[i + 1].id);
-  });
-  $('btnPrayerCopy')?.addEventListener('click', async () => {
-    if (!activePrayerId || !prayersData) return;
-    const prayer = (prayersData.prayers || []).find(p => p.id === activePrayerId);
-    if (!prayer) return;
-    const body = (prayer.verses || []).map(v => `${v.v} ${v.text}`).join('\n');
-    const fullText = `${prayer.title} — ${prayer.ref} (KJV)\n\n${body}\n\n— King James Bible, Pure Cambridge Edition (kjvtruth.org)`;
-    try {
-      await copyTextSafe(fullText);
-      if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Copied prayer text to clipboard.';
-    } catch {
-      if ($('prayerCopyFeedback')) $('prayerCopyFeedback').textContent = 'Could not access clipboard.';
-    }
-  });
-  $('btnPrayerOpenBible')?.addEventListener('click', async () => {
-    if (!activePrayerId || !prayersData) return;
-    const prayer = (prayersData.prayers || []).find(p => p.id === activePrayerId);
-    if (!prayer || !Number.isInteger(prayer.firstVerseIndex)) return;
-    await selectVerse(prayer.firstVerseIndex, true);
-    closeDesktopResourcesModal();
-    if (isMobileView()) setMetroPivot('read');
-  });
-  $('btnPrayerOpenStrongs')?.addEventListener('click', async () => {
-    if (!activePrayerId || !prayersData) return;
-    const prayer = (prayersData.prayers || []).find(p => p.id === activePrayerId);
-    if (!prayer || !Number.isInteger(prayer.firstVerseIndex)) return;
-    await selectVerse(prayer.firstVerseIndex, true);
-    if (isMobileView()) {
-      setMetroPivot('resources', { keepSubView: true });
-      await setResourcesView('strongs', { filter: 'verse', query: '' });
-    } else {
-      await openDesktopResourcesModal('strongs', { filter: 'verse', query: '' });
-    }
-  });
+  $('btnPrayerPrev')?.addEventListener('click', () => stepActivePrayer(-1));
+  $('btnPrayerNext')?.addEventListener('click', () => stepActivePrayer(1));
+  $('btnPrayerSave')?.addEventListener('click', () => toggleSaveActivePrayer());
+  $('btnPrayerShare')?.addEventListener('click', () => shareActivePrayer());
+  $('btnPrayerCopy')?.addEventListener('click', () => copyActivePrayer());
+  $('btnPrayerOpenBible')?.addEventListener('click', () => openActivePrayerInBible());
+  $('btnPrayerOpenStrongs')?.addEventListener('click', () => openActivePrayerInStrongs());
   $('btnFooterAbout')?.addEventListener('click', () => openAboutView('overview'));
   $('btnFooterIntegrity')?.addEventListener('click', () => openAboutView('integrity'));
   $('aboutModalTabs')?.querySelectorAll('.tab').forEach(b => {
@@ -3770,6 +4021,10 @@ function wireUI() {
     const f = e.target.files?.[0];
     if (!f) return;
     try {
+      const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+      if (f.size > MAX_IMPORT_BYTES) {
+        throw new Error('Settings file is too large (maximum 2 MB).');
+      }
       const imported = JSON.parse(await f.text());
       if (!imported || typeof imported !== 'object' || Array.isArray(imported)) {
         throw new Error('Settings file must contain a JSON object.');
@@ -3777,6 +4032,7 @@ function wireUI() {
       const { syncSnapshot, ...restSettings } = imported;
       if (syncSnapshot && typeof syncSnapshot === 'object' && !Array.isArray(syncSnapshot)) {
         mergeSyncSnapshot(syncStore, syncSnapshot);
+        updatePrayerSavedUI();
       }
       settings = sanitizeSettings(restSettings);
       ensureUserCollections();

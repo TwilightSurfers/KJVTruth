@@ -149,6 +149,10 @@
   --reader-font: 15px;
   --metro-header-h: 82px;
   --metro-appbar-h: 0px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
   color-scheme: light;
 }
 
@@ -1281,6 +1285,7 @@ html, body {
 #resourcesModalBody #carolsView:has(#carolReaderPane:not(.hidden)) #btnCarolsBack,
 #resourcesModalBody #prayersView:has(#prayerReaderPane:not(.hidden)) #btnPrayersBack,
 #resourcesModalBody #strongsView:has(#strongsDetailPane:not(.hidden)) #btnStrongsBack,
+#resourcesModalBody #strongsView[data-has-return="true"] #btnStrongsBack,
 #resourcesModalBody #websterView:has(#websterDetailPane:not(.hidden)) #btnWebsterBack {
   display: inline-flex;
   align-items: center;
@@ -1395,10 +1400,10 @@ html, body {
     --scrollbar-track: #EFEFEF;
     --scrollbar-thumb: #BDBDBD;
     --scrollbar-thumb-hover: #8E8E8E;
-    --metro-appbar-h: calc(58px + env(safe-area-inset-bottom, 0px));
+    --metro-appbar-h: calc(66px + var(--sab));
   }
   body[data-pivot="start"],
-  body[data-pivot="resources"] {
+  body[data-pivot="resources"]:not([data-appbar-mode="prayer"]) {
     --metro-appbar-h: 0px;
   }
   html.dark, body.dark {
@@ -1435,6 +1440,7 @@ html, body {
   html, body {
     overflow: hidden;
     overflow-x: hidden;
+    overscroll-behavior: none;
     max-width: 100vw;
     background: var(--metro-bg);
     color: var(--metro-fg);
@@ -1459,7 +1465,7 @@ html, body {
     z-index: 2100;
     background: var(--metro-bg);
     border-bottom: 1px solid var(--border);
-    padding: max(10px, env(safe-area-inset-top, 10px)) 16px 6px;
+    padding: calc(8px + var(--sat)) max(16px, var(--sar)) 6px max(16px, var(--sal));
     flex-shrink: 0;
     width: 100%;
     max-width: 100vw;
@@ -1654,7 +1660,8 @@ html, body {
   body[data-pivot="start"] .metro-appbar,
   body[data-pivot="resources"] .workspace,
   body[data-pivot="resources"] .top-panel,
-  body[data-pivot="resources"] .metro-appbar { display: none !important; }
+  body[data-pivot="resources"]:not([data-appbar-mode="prayer"]) .metro-appbar { display: none !important; }
+  body[data-pivot="resources"][data-appbar-mode="prayer"] .metro-appbar { display: flex !important; }
 
   /* Top Search Panel: only shown on the 'search' pivot */
   .top-panel {
@@ -1665,7 +1672,11 @@ html, body {
   }
   body[data-pivot="search"] .top-panel { display: block; }
   .search-row { gap: 8px; }
-  .search-input { height: 40px; font-size: 15px; border-radius: 0; border-width: 2px; padding: 4px 10px; }
+  .search-input { height: 40px; font-size: 16px; border-radius: 0; border-width: 2px; padding: 4px 10px; }
+  .carol-search-input,
+  .modal input[type="text"],
+  .modal input[type="search"],
+  .modal input[type="number"] { font-size: 16px; }
   .top-panel .search-row .btn,
   .search-row .btn { height: 40px; border-radius: 0; padding: 0 14px; font-size: 13.5px; font-weight: 600; }
   .search-opts-row { padding-left: 0; gap: 10px 14px; margin-top: 10px; }
@@ -2088,15 +2099,24 @@ html, body {
 
   /* Flat Windows Phone Metro Bottom App Bar */
   .metro-appbar {
+    position: relative;
+    z-index: 10;
     display: flex;
     align-items: center;
     justify-content: space-around;
-    min-height: calc(66px + env(safe-area-inset-bottom, 0px));
+    min-height: calc(66px + var(--sab));
     height: auto;
     background: var(--metro-bar);
     border-top: 2px solid var(--metro-accent);
     flex-shrink: 0;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    padding: 6px max(6px, var(--sar)) calc(8px + var(--sab)) max(6px, var(--sal));
+  }
+  .metro-appbar-group {
+    display: none;
+  }
+  .metro-appbar[data-mode="bible"] .metro-appbar-group[data-bar-group="bible"],
+  .metro-appbar[data-mode="prayer"] .metro-appbar-group[data-bar-group="prayer"] {
+    display: contents;
   }
   .metro-ab-btn {
     flex: 1 1 0;
@@ -2111,7 +2131,29 @@ html, body {
     cursor: pointer;
     padding: 5px 2px;
     min-width: 0;
-    transition: background-color 0.12s ease, color 0.12s ease;
+    transition: background-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+  }
+  .metro-ab-btn:disabled {
+    opacity: 0.34;
+    cursor: default;
+    pointer-events: none;
+  }
+  .metro-ab-btn.is-saved {
+    color: var(--metro-accent);
+  }
+  .metro-ab-btn.is-saved .metro-ab-lbl {
+    color: var(--metro-accent);
+    font-weight: 600;
+  }
+  .metro-ab-btn.is-saved .save-star-svg path {
+    fill: currentColor;
+  }
+  body[data-appbar-mode="prayer"] .prayer-study-actions,
+  body[data-appbar-mode="prayer"] .prayer-reader-actions {
+    display: none;
+  }
+  body[data-appbar-mode="prayer"] #prayerReaderPane {
+    padding-bottom: 24px;
   }
   .metro-ab-svg {
     width: 24px;
@@ -2249,7 +2291,7 @@ html, body {
   top: var(--metro-header-h);
   left: 0;
   right: 0;
-  bottom: 0;
+  bottom: var(--metro-appbar-h);
   background-size: cover;
   background-position: center;
   opacity: 0;
@@ -2271,7 +2313,7 @@ body.shell-photo .start-bg { opacity: 1; }
   z-index: 1;
   max-width: 960px;
   margin: 0 auto;
-  padding: 12px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 12px max(16px, var(--sar)) calc(28px + var(--sab)) max(16px, var(--sal));
 }
 
 /* Metro Live Tile Grid */
@@ -2356,7 +2398,7 @@ body.dark .hub-status-bar {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 10px max(14px, var(--sar)) 10px max(14px, var(--sal));
   background: var(--metro-bg);
   border-bottom: 1px solid var(--border);
 }
@@ -2383,10 +2425,21 @@ body.dark .hub-status-bar {
   font-weight: 400;
   color: var(--metro-fg);
   line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .hub-subbar-count {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--metro-dim);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hub-subbar-count.is-crumb {
+  color: var(--metro-accent);
+  font-weight: 600;
 }
 .hub-action-link {
   background: transparent;
@@ -2398,8 +2451,16 @@ body.dark .hub-status-bar {
   cursor: pointer;
   flex-shrink: 0;
 }
+.hub-subbar-reset {
+  color: var(--metro-accent);
+  border: 1px solid var(--border-strong);
+  padding: 4px 9px;
+}
+.hub-subbar-reset:active {
+  background: var(--metro-accent-soft);
+}
 .hub-subpage-body {
-  padding: 12px 14px calc(48px + env(safe-area-inset-bottom, 0px));
+  padding: 12px max(14px, var(--sar)) calc(48px + var(--sab)) max(14px, var(--sal));
   max-width: 900px;
   width: 100%;
   margin: 0 auto;
@@ -2512,6 +2573,11 @@ body.dark .hub-status-bar {
   background: var(--bg-control);
   color: var(--text-primary);
   outline: none;
+}
+@media (max-width: 900px) {
+  .carol-search-input {
+    font-size: 16px;
+  }
 }
 .carol-search-input:focus {
   border-color: var(--metro-accent);
@@ -2740,15 +2806,34 @@ body.dark .hub-status-bar {
   flex-wrap: wrap;
 }
 .prayer-study-actions .btn {
-  flex: 1 1 140px;
+  flex: 1 1 130px;
   border-radius: 0;
   height: 44px;
   padding: 0 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   line-height: 1.2;
   font-weight: 600;
+}
+.prayer-save-btn .save-star-svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.prayer-save-btn.saved {
+  border-color: var(--metro-accent);
+  color: var(--metro-accent);
+  background: var(--metro-accent-soft);
+}
+.prayer-save-btn.saved .save-star-svg path {
+  fill: currentColor;
+}
+.prayer-row-star {
+  color: var(--metro-accent);
+  margin-right: 5px;
+  font-size: 12px;
 }
 
 /* Historical Reference Tools (Strong's 1890, Webster's 1828 & First Mentions / Easton's 1897) */
@@ -3998,7 +4083,7 @@ body.dark .hub-status-bar {
 
 @media (min-width: 641px) and (max-width: 900px) {
   .metro-header {
-    padding: 8px 20px 0;
+    padding: calc(8px + var(--sat)) max(20px, var(--sar)) 0 max(20px, var(--sal));
   }
   .metro-pivots-wrap {
     margin: 0;
@@ -4025,7 +4110,7 @@ body.dark .hub-status-bar {
   /* 4-column flush Metro Start & Resources tile grids */
   .start-inner {
     max-width: 860px;
-    padding: 16px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+    padding: 16px max(20px, var(--sar)) calc(32px + var(--sab)) max(20px, var(--sal));
   }
   .metro-tile-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -4045,7 +4130,7 @@ body.dark .hub-status-bar {
 
   /* Centered readable study column while keeping scrollbars flush to viewport edge */
   .reader-body {
-    padding: 14px max(24px, calc((100% - 760px) / 2)) calc(28px + env(safe-area-inset-bottom, 0px));
+    padding: 14px max(24px, var(--sar), calc((100% - 760px) / 2)) calc(28px + var(--sab)) max(24px, var(--sal), calc((100% - 760px) / 2));
   }
   .verse-share-drawer {
     width: 100%;
@@ -4059,18 +4144,18 @@ body.dark .hub-status-bar {
   }
   .hub-subpage-body {
     max-width: 780px;
-    padding: 16px 20px calc(52px + env(safe-area-inset-bottom, 0px));
+    padding: 16px max(20px, var(--sar)) calc(52px + var(--sab)) max(20px, var(--sal));
   }
   .tabbar {
-    padding: 8px 20px;
+    padding: 8px max(20px, var(--sar)) 8px max(20px, var(--sal));
     gap: 8px;
   }
   .top-panel {
-    padding: 12px 20px 14px;
+    padding: 12px max(20px, var(--sar)) 14px max(20px, var(--sal));
   }
   .metro-appbar {
-    padding-left: 24px;
-    padding-right: 24px;
+    padding-left: max(24px, var(--sal));
+    padding-right: max(24px, var(--sar));
   }
 }
 

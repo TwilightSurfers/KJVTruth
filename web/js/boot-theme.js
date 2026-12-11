@@ -18,7 +18,11 @@
     var raw = localStorage.getItem('kjvtruth_web_settings_v1');
     if (raw) {
       var s = JSON.parse(raw);
-      if (s && s.darkMode) root.classList.add('dark');
+      if (s && s.darkMode) {
+        root.classList.add('dark');
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute('content', '#000000');
+      }
       var acc = (s && ACCENTS[s.metroAccent]) || ACCENTS.cobalt;
       root.style.setProperty('--metro-accent', acc.hex);
       root.style.setProperty('--metro-accent-alt', acc.alt);

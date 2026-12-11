@@ -2,6 +2,18 @@
 
 All notable changes to **KJV Truth** by Elmer Twilley Jr. (Twilight Surfers Development).
 
+## [2.6.4] - 2026-12-11
+
+### Added & Improved
+- **Contextual Metro Bottom Bar for Prayers (`web/index.html`, `web/js/app.js`, `web/css/theme.css`):** Extended `#metroAppBar` (`<= 900px`) with a contextual **Prayer Reader** mode (`prev`, `next`, `save`/`saved`, `share`, `bible`, `strong's`) matching the flat 66px Windows Phone Metro style and accent top border, hiding duplicate bottom action rows on mobile while adding matching **Save** and **Share Prayer** controls to the Desktop `#resourcesModal`. Fixed a `z-index` layering overlap so `.start-bg` never covers `#metroAppBar`.
+- **Saved Prayers & Multi-Verse Prayer Sharing (`web/js/local-store.js`, `web/js/app.js`, `web/index.html`):** Added sync-ready `savedPrayers` persistence (timestamps, tombstones, JSON export/import merge), a **`★ Saved (N)`** category filter chip with starred list rows, and full multi-verse prayer sharing via `navigator.share` (with clipboard fallback and `/v/<book>/<chapter>/<verse>` link).
+- **Two-Line Category Breadcrumbs & Smart Return Navigation (`web/index.html`, `web/js/app.js`, `web/js/reference.js`, `web/css/theme.css`):** Added two-line `.hub-subbar` breadcrumbs (`prayers of the bible` / `Women of Faith (7)` or `Saved (N)` + `all` reset button in the list; `← Women of Faith` and `N of M • Reference` in the reader). Updated the `resources` pivot to resume your open prayer/subpage on first tap and return to the Resources Hub on a second tap, and added a **`← prayer`** back button when opening Strong's from a prayer.
+- **iPhone Standalone PWA ("Add to Home Screen") Hardening (`web/index.html`, `web/js/boot-theme.js`, `web/js/app.js`, `web/css/theme.css`):** Added `viewport-fit=cover`, switched `apple-mobile-web-app-status-bar-style` to `default`, synced `<meta name="theme-color">` dynamically to `#FFFFFF` (Light) / `#000000` (Dark) pre-paint and on toggle, wired `--sat`/`--sab`/`--sal`/`--sar` safe-area tokens across portrait and landscape (`641px–900px`) layouts with `overscroll-behavior: none`, and raised mobile search/modal inputs to `16px` to eliminate iOS Safari auto-zoom.
+
+### Security & Abuse Hardening
+- **Edge Share-Link Function (`functions/v/[[path]].js`, `docs/SHARE_LINKS.md`):** Unified request routing under `onRequest` (`GET`/`HEAD` 200, `405 Method Not Allowed` with `Allow: GET, HEAD` for other methods), guarded `decodeURIComponent` against `URIError` 500 crashes, enforced strict canonical positive integers (`/^[1-9]\d{0,2}$/`) and length limits to prevent CDN cache pollution, locked legacy `?font=` to the 9 allowlisted `SHARE_FONT_IDS`, and added full security headers (`Permissions-Policy`, CSP, `Cache-Control: no-store`) to `302`/`405` responses.
+- **Anti-ReDoS, Query Bounds, Prototype-Pollution & Static Hygiene (`web/js/highlighter.js`, `web/js/engine.worker.js`, `web/js/local-store.js`, `web/js/app.js`, `web/sw.js`, `web/_headers`, `scripts/build_data.ps1`):** Replaced RegExp wildcard matching with a linear-time `O(m + n)` two-pointer glob matcher in both `highlighter.js` and `engine.worker.js`; bounded search queries (`300` chars / `24` terms); blocked `__proto__`/`constructor`/`prototype` keys and capped imported sync collections in `local-store.js`; added a `2 MB` settings import cap and safe `decodeURIComponent` hash parsing in `app.js`; hardened the offline `/v/` Service Worker redirect; added explicit `/data/prayers.json` and `/data/carols.json` cache headers; and moved `web/build_data.ps1` out of the public web root into `scripts/build_data.ps1` (`?v=264` / `kjvtruth-shell-v264`).
+
 ## [2.6.3] - 2026-12-10
 
 ### Added

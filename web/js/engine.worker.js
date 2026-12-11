@@ -31,10 +31,31 @@ function normalizeBookKey(s) {
   return s.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
 }
 
+// Linear-time O(m + n) wildcard matcher (* and ?) — zero RegExp, immune to ReDoS
 function globMatch(pattern, str) {
-  const esc = pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
-  return new RegExp('^' + esc + '$').test(str);
+  let pi = 0, si = 0, starIdx = -1, matchIdx = 0;
+  const pLen = pattern.length;
+  const sLen = str.length;
+  while (si < sLen) {
+    if (pi < pLen && (pattern[pi] === '?' || pattern[pi] === str[si])) {
+      pi++;
+      si++;
+    } else if (pi < pLen && pattern[pi] === '*') {
+      starIdx = pi++;
+      matchIdx = si;
+    } else if (starIdx !== -1) {
+      pi = starIdx + 1;
+      si = ++matchIdx;
+    } else {
+      return false;
+    }
+  }
+  while (pi < pLen && pattern[pi] === '*') pi++;
+  return pi === pLen;
 }
+
+const MAX_QUERY_LEN = 300;
+const MAX_SEARCH_TERMS = 24;
 
 function countSubstring(sub, str) {
   if (!sub || sub.length > str.length) return 0;
@@ -562,7 +583,7 @@ class KJVEngine {
   }
 
   parseQuery(query, opt) {
-    const q = normalizeApostrophes(query || '');
+    const q = normalizeApostrophes(String(query || '').slice(0, MAX_QUERY_LEN));
     const groups = [];
     let curGroup = [];
     let cur = '';
@@ -612,6 +633,7 @@ class KJVEngine {
       const disp = grp.join(' ');
       const key = opt.caseSensitive ? disp : disp.toLowerCase();
       if (seenDisp.has(key)) continue;
+      if (terms.length >= MAX_SEARCH_TERMS) break;
       seenDisp.add(key);
       terms.push({
         display: disp,

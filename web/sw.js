@@ -2,25 +2,25 @@
 // Caches the immutable Bible corpus (KJV.txt + xrefs.bin) separately from the app shell
 // so updates never re-download 7.2 MB, and bypasses /api/* for future auth & D1 sync.
 
-const SHELL_CACHE = 'kjvtruth-shell-v255';
+const SHELL_CACHE = 'kjvtruth-shell-v264';
 const DATA_CACHE = 'kjvtruth-data-v1';
 
 const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './css/theme.css?v=255',
-  './js/boot-theme.js?v=255',
-  './js/app.js?v=255',
-  './js/settings.js?v=255',
-  './js/local-store.js?v=255',
-  './js/highlighter.js?v=255',
-  './js/verseofday.js?v=255',
-  './js/tiles.js?v=255',
-  './js/engine.worker.js?v=255',
-  './js/pdf-export.js?v=255',
-  './js/share-image.js?v=255',
-  './js/reference.js?v=255'
+  './css/theme.css?v=264',
+  './js/boot-theme.js?v=264',
+  './js/app.js?v=264',
+  './js/settings.js?v=264',
+  './js/local-store.js?v=264',
+  './js/highlighter.js?v=264',
+  './js/verseofday.js?v=264',
+  './js/tiles.js?v=264',
+  './js/engine.worker.js?v=264',
+  './js/pdf-export.js?v=264',
+  './js/share-image.js?v=264',
+  './js/reference.js?v=264'
 ];
 
 const IMMUTABLE_DATA_ASSETS = [
@@ -87,8 +87,15 @@ self.addEventListener('fetch', event => {
       try {
         return await fetch(req);
       } catch {
-        const target = new URL(`/#/${url.pathname.slice(3)}${url.search}`, self.location.origin);
-        return Response.redirect(target.href, 302);
+        try {
+          const rest = url.pathname.slice(3);
+          const safePath = /^[a-z0-9\-/]{1,120}$/i.test(rest) ? rest : '';
+          const safeSearch = url.search.length <= 256 ? url.search : '';
+          const target = new URL(safePath ? `/#/${safePath}${safeSearch}` : '/', self.location.origin);
+          return Response.redirect(target.href, 302);
+        } catch {
+          return Response.redirect(`${self.location.origin}/`, 302);
+        }
       }
     })());
     return;

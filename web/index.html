@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>KJV Truth — Free King James Bible Study, Search &amp; Cross-References</title>
   <meta name="description" content="Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting &amp; 3 &amp; 7 analysis.">
   <meta name="keywords" content="King James Bible, KJV Bible study, KJV search, Bible word count, Bible cross references, Pure Cambridge Edition, Scripture comparison, KJV Truth">
@@ -27,20 +27,20 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"KJV Truth","url":"https://kjvtruth.org/","applicationCategory":"ReferenceApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free King James Bible (KJV) study app with instant search, exact word counts, verse comparisons, OT/NT cross-references, custom name highlighting & 3 & 7 analysis.","author":{"@type":"Person","name":"Elmer Twilley Jr."}}</script>
   <link rel="icon" href="favicon.ico">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#1BA1E2">
+  <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="KJV Truth">
   <link rel="apple-touch-icon" href="icons/pwa-192.png">
   <link rel="preload" href="data/KJV.txt" as="fetch" crossorigin>
-  <link rel="modulepreload" href="js/app.js?v=255">
-  <link rel="modulepreload" href="js/settings.js?v=255">
-  <link rel="modulepreload" href="js/local-store.js?v=255">
-  <link rel="modulepreload" href="js/highlighter.js?v=255">
-  <link rel="modulepreload" href="js/verseofday.js?v=255">
-  <link rel="modulepreload" href="js/tiles.js?v=255">
-  <script src="js/boot-theme.js?v=255"></script>
-  <link rel="stylesheet" href="css/theme.css?v=255">
+  <link rel="modulepreload" href="js/app.js?v=264">
+  <link rel="modulepreload" href="js/settings.js?v=264">
+  <link rel="modulepreload" href="js/local-store.js?v=264">
+  <link rel="modulepreload" href="js/highlighter.js?v=264">
+  <link rel="modulepreload" href="js/verseofday.js?v=264">
+  <link rel="modulepreload" href="js/tiles.js?v=264">
+  <script src="js/boot-theme.js?v=264"></script>
+  <link rel="stylesheet" href="css/theme.css?v=264">
 </head>
 <body>
   <!-- Zero-Flash Windows Phone Metro Boot Splash (themed pre-paint via boot-theme.js) -->
@@ -728,6 +728,7 @@
             <span class="hub-subbar-title" id="prayersHeaderTitle">prayers of the bible</span>
             <span class="hub-subbar-count" id="prayersSummary">76 prayers</span>
           </div>
+          <button class="hub-action-link hub-subbar-reset hidden" id="btnPrayersResetFilter" type="button">all</button>
         </div>
 
         <!-- Prayers Directory / Filter List -->
@@ -737,6 +738,7 @@
           </div>
           <div class="carol-filter-chips" id="prayerCategoryFilters" role="group" aria-label="Filter by prayer category">
             <button class="carol-chip active" data-pcat="all" type="button">All (76)</button>
+            <button class="carol-chip" id="chipPrayersSaved" data-pcat="saved" type="button">&#9733; Saved (0)</button>
             <button class="carol-chip" data-pcat="jesus" type="button">Prayers of Jesus (9)</button>
             <button class="carol-chip" data-pcat="apostles" type="button">Apostles &amp; Church (16)</button>
             <button class="carol-chip" data-pcat="women" type="button">Women of Faith (7)</button>
@@ -746,7 +748,7 @@
             <button class="carol-chip" data-pcat="seekers" type="button">Humble Cries (8)</button>
           </div>
           <div class="carol-provenance-box" id="prayerProvenanceBox">
-            <strong>100% Pure Cambridge KJV Scripture</strong> &mdash; 76 recorded biblical prayers (356 verses) extracted verbatim from <code>data/KJV.txt</code> with zero edits or added doctrine. Tap any prayer to read, copy, jump into the Bible Reader, or study in Strong&rsquo;s.
+            <strong>100% Pure Cambridge KJV Scripture</strong> &mdash; 76 recorded biblical prayers (356 verses) extracted verbatim from <code>data/KJV.txt</code> with zero edits or added doctrine. Tap any prayer to read, save, share, jump into the Bible Reader, or study in Strong&rsquo;s.
           </div>
           <div class="carols-list" id="prayersList"></div>
         </div>
@@ -761,12 +763,14 @@
             <div class="prayer-theme-tags" id="prayerReaderThemes"></div>
             <div class="carol-reader-source" id="prayerReaderSource"></div>
             <div class="prayer-study-actions">
-              <button class="btn btn-accent" id="btnPrayerOpenBible" type="button">Read in Bible &rarr;</button>
+              <button class="btn prayer-save-btn" id="btnPrayerSave" type="button" aria-pressed="false"><svg class="save-star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.12 6.5L12 17.3l-5.85 3.07 1.12-6.5-4.72-4.6 6.53-.95L12 2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="save-prayer-lbl">Save</span></button>
+              <button class="btn btn-accent" id="btnPrayerShare" type="button">Share Prayer</button>
+              <button class="btn" id="btnPrayerOpenBible" type="button">Read in Bible &rarr;</button>
               <button class="btn" id="btnPrayerOpenStrongs" type="button">Study in Strong&rsquo;s</button>
             </div>
-            <div class="carol-reader-actions">
+            <div class="carol-reader-actions prayer-reader-actions">
               <button class="btn" id="btnPrayerPrev" type="button">&larr; Prev</button>
-              <button class="btn btn-accent" id="btnPrayerCopy" type="button">Copy Prayer</button>
+              <button class="btn" id="btnPrayerCopy" type="button">Copy Prayer</button>
               <button class="btn" id="btnPrayerNext" type="button">Next &rarr;</button>
             </div>
             <div class="carol-copy-feedback" id="prayerCopyFeedback" aria-live="polite"></div>
@@ -1038,32 +1042,60 @@
       <div class="status-cell status-small" id="statusTheme">LIGHT</div>
     </footer>
 
-    <!-- Flat Windows Phone Metro Bottom App Bar (visible <= 900px) -->
-    <footer class="metro-appbar" id="metroAppBar">
-      <button class="metro-ab-btn" data-maction="prevVerse" type="button" title="Previous verse">
-        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
-        <span class="metro-ab-lbl">prev</span>
-      </button>
-      <button class="metro-ab-btn metro-ab-primary" data-maction="nextVerse" type="button" title="Next verse">
-        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
-        <span class="metro-ab-lbl">next</span>
-      </button>
-      <button class="metro-ab-btn" data-maction="goTo" type="button" title="Go to verse">
-        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 4L8 20M16 4l-2 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
-        <span class="metro-ab-lbl">go to</span>
-      </button>
-      <button class="metro-ab-btn" data-maction="exportPdf" type="button" title="PDF Report">
-        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3zm8 1v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
-        <span class="metro-ab-lbl">report</span>
-      </button>
-      <button class="metro-ab-btn" data-maction="openTheme" type="button" title="Metro Theme &amp; Backdrop">
-        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="7" fill="currentColor"/><rect x="13.5" y="13.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        <span class="metro-ab-lbl">theme</span>
-      </button>
-      <button class="metro-ab-btn" data-maction="openSettings" type="button" title="Settings">
-        <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/></svg>
-        <span class="metro-ab-lbl">settings</span>
-      </button>
+    <!-- Flat Windows Phone Metro Bottom App Bar (visible <= 900px; contextual Bible / Prayer modes) -->
+    <footer class="metro-appbar" id="metroAppBar" data-mode="bible">
+      <div class="metro-appbar-group" data-bar-group="bible">
+        <button class="metro-ab-btn" data-maction="prevVerse" type="button" title="Previous verse">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+          <span class="metro-ab-lbl">prev</span>
+        </button>
+        <button class="metro-ab-btn metro-ab-primary" data-maction="nextVerse" type="button" title="Next verse">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+          <span class="metro-ab-lbl">next</span>
+        </button>
+        <button class="metro-ab-btn" data-maction="goTo" type="button" title="Go to verse">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16M10 4L8 20M16 4l-2 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+          <span class="metro-ab-lbl">go to</span>
+        </button>
+        <button class="metro-ab-btn" data-maction="exportPdf" type="button" title="PDF Report">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3zm8 1v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+          <span class="metro-ab-lbl">report</span>
+        </button>
+        <button class="metro-ab-btn" data-maction="openTheme" type="button" title="Metro Theme &amp; Backdrop">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" fill="currentColor"/><rect x="3.5" y="13.5" width="7" height="7" fill="currentColor"/><rect x="13.5" y="13.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="metro-ab-lbl">theme</span>
+        </button>
+        <button class="metro-ab-btn" data-maction="openSettings" type="button" title="Settings">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="square"/></svg>
+          <span class="metro-ab-lbl">settings</span>
+        </button>
+      </div>
+      <div class="metro-appbar-group" data-bar-group="prayer">
+        <button class="metro-ab-btn" id="btnAppBarPrayerPrev" data-maction="prayerPrev" type="button" title="Previous prayer">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+          <span class="metro-ab-lbl">prev</span>
+        </button>
+        <button class="metro-ab-btn metro-ab-primary" id="btnAppBarPrayerNext" data-maction="prayerNext" type="button" title="Next prayer">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"/></svg>
+          <span class="metro-ab-lbl">next</span>
+        </button>
+        <button class="metro-ab-btn" id="btnAppBarPrayerSave" data-maction="prayerSave" type="button" title="Save prayer" aria-pressed="false">
+          <svg class="metro-ab-svg save-star-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4l2.92 5.92 6.53.95-4.72 4.6 1.12 6.5L12 17.3l-5.85 3.07 1.12-6.5-4.72-4.6 6.53-.95L12 2.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="metro-ab-lbl">save</span>
+        </button>
+        <button class="metro-ab-btn" id="btnAppBarPrayerShare" data-maction="prayerShare" type="button" title="Share prayer">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.5" cy="5.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6.5" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="18.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.7 10.8l6.6-4M8.7 13.2l6.6 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          <span class="metro-ab-lbl">share</span>
+        </button>
+        <button class="metro-ab-btn" id="btnAppBarPrayerBible" data-maction="prayerBible" type="button" title="Read in Bible">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.5h6.5a2.5 2.5 0 0 1 2 1 2.5 2.5 0 0 1 2-1h6.5v13H14a2.5 2.5 0 0 0-2 1 2.5 2.5 0 0 0-2-1H3.5v-13zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="miter"/></svg>
+          <span class="metro-ab-lbl">bible</span>
+        </button>
+        <button class="metro-ab-btn" id="btnAppBarPrayerStrongs" data-maction="prayerStrongs" type="button" title="Study in Strong's">
+          <svg class="metro-ab-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14v17H5v-17zM8.5 3.5v17M11.5 8.5h4.5M11.5 12h4.5M11.5 15.5h3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"/></svg>
+          <span class="metro-ab-lbl">strong's</span>
+        </button>
+      </div>
     </footer>
   </div>
 
@@ -1491,6 +1523,6 @@
   </div>
 
   <input id="fileImportSettings" type="file" accept=".json" class="hidden">
-  <script type="module" src="js/app.js?v=255"></script>
+  <script type="module" src="js/app.js?v=264"></script>
 </body>
 </html>

@@ -32,9 +32,27 @@ export function liftColorForDark(hex) {
   return `#${h(r)}${h(g)}${h(b)}`;
 }
 
-function globToRegex(pat) {
-  const esc = pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
-  return new RegExp('^' + esc + '$');
+// Linear-time O(m + n) wildcard matcher (* and ?) — zero RegExp, immune to ReDoS
+function globMatchLinear(pat, str) {
+  let pi = 0, si = 0, starIdx = -1, matchIdx = 0;
+  const pLen = pat.length;
+  const sLen = str.length;
+  while (si < sLen) {
+    if (pi < pLen && (pat[pi] === '?' || pat[pi] === str[si])) {
+      pi++;
+      si++;
+    } else if (pi < pLen && pat[pi] === '*') {
+      starIdx = pi++;
+      matchIdx = si;
+    } else if (starIdx !== -1) {
+      pi = starIdx + 1;
+      si = ++matchIdx;
+    } else {
+      return false;
+    }
+  }
+  while (pi < pLen && pat[pi] === '*') pi++;
+  return pi === pLen;
 }
 
 export class KJVHighlighter {
@@ -80,18 +98,18 @@ export class KJVHighlighter {
   }
 
   compilePattern(raw, wholeWords, caseSensitive) {
-    const text = caseSensitive ? raw : raw.toLowerCase();
+    const text = (caseSensitive ? raw : raw.toLowerCase()).slice(0, 120);
     const isGlob = text.includes('*') || text.includes('?');
     return {
       text,
       isGlob,
-      re: isGlob ? globToRegex(wholeWords ? text : `*${text}*`) : null
+      globPat: isGlob ? (wholeWords ? text : `*${text}*`) : ''
     };
   }
 
   matchPattern(p, baseWord) {
     const w = this.searchCase ? baseWord : baseWord.toLowerCase();
-    if (p.isGlob) return p.re.test(w);
+    if (p.isGlob) return globMatchLinear(p.globPat, w);
     return this.searchWhole ? p.text === w : w.includes(p.text);
   }
 

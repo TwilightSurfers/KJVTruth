@@ -4,7 +4,7 @@
 //   2. Strong's Exhaustive Concordance (1890) Hebrew, Aramaic & Greek Lexicons + per-book KJV Strong's tags
 //   3. First Mentions Index (English KJV words, Strong's lemmas & Easton's 1897 Bible Dictionary)
 
-import { escapeHtml } from './highlighter.js?v=255';
+import { escapeHtml } from './highlighter.js?v=264';
 
 const $ = id => document.getElementById(id);
 const fmtNum = n => Number(n || 0).toLocaleString('en-US');
@@ -173,6 +173,7 @@ const state = {
   strongsQuery: '',
   activeStrongsId: null,
   strongsHistory: [],
+  strongsBackLabel: '&larr; resources',
   // Webster view
   websterLetter: 'G',
   websterQuery: '',
@@ -194,7 +195,7 @@ export function initReferenceUI(callbacks) {
       state.activeStrongsId = null;
       $('strongsDetailPane')?.classList.add('hidden');
       $('strongsListPane')?.classList.remove('hidden');
-      if ($('btnStrongsBack')) $('btnStrongsBack').innerHTML = '&larr; resources';
+      if ($('btnStrongsBack')) $('btnStrongsBack').innerHTML = state.strongsBackLabel || '&larr; resources';
       if ($('strongsHeaderTitle')) $('strongsHeaderTitle').textContent = "strong's concordance";
       renderStrongsList();
       if ($('resourcesScreen')) $('resourcesScreen').scrollTop = 0;
@@ -322,6 +323,10 @@ function syncFmChips() {
 // =========================================================================
 export async function openStrongsView(opts = {}) {
   state.activeStrongsId = null;
+  state.strongsBackLabel = opts.backLabel || '&larr; resources';
+  if ($('strongsView')) {
+    $('strongsView').dataset.hasReturn = opts.backLabel ? 'true' : '';
+  }
   if (opts.filter) state.strongsFilter = opts.filter;
   if (opts.query !== undefined) {
     state.strongsQuery = opts.query;
@@ -335,7 +340,7 @@ export async function openStrongsView(opts = {}) {
   }
   $('strongsDetailPane')?.classList.add('hidden');
   $('strongsListPane')?.classList.remove('hidden');
-  if ($('btnStrongsBack')) $('btnStrongsBack').innerHTML = '&larr; resources';
+  if ($('btnStrongsBack')) $('btnStrongsBack').innerHTML = state.strongsBackLabel;
   if ($('strongsHeaderTitle')) $('strongsHeaderTitle').textContent = "strong's concordance";
   await renderStrongsList();
 }
